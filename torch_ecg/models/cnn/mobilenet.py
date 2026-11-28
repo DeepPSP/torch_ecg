@@ -462,11 +462,11 @@ class MobileNetV1(nn.Sequential, SizeMixin, CitationMixin):
 
 
 class InvertedResidual(nn.Module, SizeMixin):
-    """Inverted residual block.
+    """Inverted residual block.::
 
-    expansion (via pointwise conv) --> depthwise conv --> pointwise conv (without activation) ---> output
-        |                                                                                      |
-        |----------------------- shortcut (only under certain condition) ----------------------|
+        expansion (via pointwise conv) --> depthwise conv --> pointwise conv (without activation) ---> output
+            |                                                                                      |
+            |----------------------- shortcut (only under certain condition) ----------------------|
 
     Parameters
     ----------

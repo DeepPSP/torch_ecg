@@ -1328,7 +1328,7 @@ class DataBaseInfo(CitationMixin):
         else:
             about = ["ABOUT", "-----"] + [f"{idx+1}. {line}" for idx, line in enumerate(self.about)]
             about = "\n".join(about)
-        if self.note is None:
+        if self.note is None or (isinstance(self.note, str) and not self.note.strip()):
             # note = "NOTE\n----"
             note = ""
         elif isinstance(self.note, str):
@@ -1336,7 +1336,7 @@ class DataBaseInfo(CitationMixin):
         else:
             note = ["NOTE", "----"] + [f"{idx+1}. {line}" for idx, line in enumerate(self.note)]
             note = "\n".join(note)
-        if self.issues is None:
+        if self.issues is None or (isinstance(self.issues, str) and not self.issues.strip()):
             # issues = "Issues\n------"
             issues = ""
         elif isinstance(self.issues, str):

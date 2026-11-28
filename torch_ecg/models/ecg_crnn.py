@@ -722,6 +722,7 @@ class ECG_CRNN_v1(nn.Module, CkptMixin, SizeMixin, CitationMixin):
         -------
         output : BaseOutput
             The output of the inference method, including the following items:
+
             - prob: numpy.ndarray or torch.Tensor,
               scalar predictions, (and binary predictions if `class_names` is True).
             - pred: numpy.ndarray or torch.Tensor,

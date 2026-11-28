@@ -1,4 +1,4 @@
-"""
+r"""
 data generator for feeding data into pytorch models
 
 NOTE
@@ -457,6 +457,7 @@ class CPSC2021Dataset(ReprMixin, Dataset):
         -------
         seg_ann : dict
             Annotations of the segment, containing:
+
             - rpeaks: indices of rpeaks of the segment
             - qrs_mask: mask of qrs complexes of the segment
             - af_mask: mask of af episodes of the segment
@@ -573,6 +574,7 @@ class CPSC2021Dataset(ReprMixin, Dataset):
         -------
         dict
             metadata of sequence of rr intervals, including
+
             - rr: the sequence of rr intervals, with units in seconds,
               of shape ``(self.seglen, 1)``
             - label: label of the rr intervals, 0 for normal, 1 for af,

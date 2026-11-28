@@ -3412,6 +3412,7 @@ class CBAMBlock(nn.Module, SizeMixin):
             if True, spatial gate would be skipped
         kwargs: dict, optional,
             extra parameters, including
+
             lp_norm_type: float, default 2.0,
                 norm type for the possible lp norm pooling in the channel gate
             spatial_conv_kernel_size: int, default 7,

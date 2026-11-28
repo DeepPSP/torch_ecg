@@ -328,11 +328,12 @@ class DownBranchedDoubleConv(nn.Module, SizeMixin):
 class UpTripleConv(nn.Module, SizeMixin):
     """Up sampling block in the U-Net architecture.
 
-    Upscaling then double conv, with input of corr. down layer concatenated
-    up sampling --> conv (conv --> (dropout -->) conv --> (dropout -->) conv)
-        ^
-        |
-    extra input
+    Upscaling then double conv, with input of corr. down layer concatenated::
+
+        up sampling --> conv (conv --> (dropout -->) conv --> (dropout -->) conv)
+            ^
+            |
+        extra input
 
     Channels are shrinked after up sampling.
 

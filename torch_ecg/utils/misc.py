@@ -612,7 +612,7 @@ def read_log_txt(
         Path to the log txt file.
     epoch_startswith : str, default "Train epoch_"
         Indicator of the start of the start of an epoch
-    scalar_startswith : str or Iterable[str], default "train/|test/"
+    scalar_startswith : str or Iterable[str], default ``"train/|test/"``
         Indicators of the scalar recordings.
         If is :class:`str`, should be indicators separated by ``"|"``.
 
@@ -998,6 +998,7 @@ class MovingAverage(object):
             The series data to compute its moving average.
         method : str
             method for computing moving average, can be one of
+
             - "sma", "simple", "simple moving average";
             - "ema", "ewma", "exponential", "exponential weighted",
               "exponential moving average", "exponential weighted moving average";

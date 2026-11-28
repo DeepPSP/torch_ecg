@@ -24,7 +24,7 @@ class EfficientNet(nn.Module, SizeMixin, CitationMixin):
     1. Tan, M., & Le, Q. V. (2019). Efficientnet: Rethinking model scaling for convolutional neural networks. arXiv preprint arXiv:1905.11946.
     2. https://github.com/lukemelas/EfficientNet-PyTorch/blob/master/efficientnet_pytorch/model.py
     3. https://github.com/rwightman/pytorch-image-models/blob/master/timm/models/efficientnet.py
-    3. https://github.com/google/automl
+    4. https://github.com/google/automl
 
     """
 
