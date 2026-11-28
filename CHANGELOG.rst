@@ -805,7 +805,7 @@ Changed
 
 - Let ``db_dir`` attribute of the database reader classes be absolute
   when instantiated, to avoid potential ``pathlib`` errors.
-- Update utility function `torch_ecg.utils.utils_nn.adjust_cnn_filter_lengths``:
+- Update utility function ``torch_ecg.utils.utils_nn.adjust_cnn_filter_lengths``:
   avoid assigning unnecessary fs to dict-type config items; change default
   value of the ``pattern`` argument from ``"filter_length|filt_size"`` to
   ``"filter_length|filter_size"`` to avoid unintended changement of configs
@@ -1124,7 +1124,7 @@ Changed
   (``rec``), which redirects to the record with the corresponding index
   in the ``all_records`` attribute of the database reader class.
 
-`0.0.9 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.8...v0.0.9>`__ - 2023-03-30
+`0.0.9 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.8...v0.0.9>`__ - 2022-03-30
 ----------------------------------------------------------------------------------------
 
 Added
