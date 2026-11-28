@@ -27,7 +27,7 @@ import numpy as np
 # from scipy.signal import medfilt
 # https://github.com/scipy/scipy/issues/9680
 from numpy.typing import NDArray
-from scipy.ndimage.filters import median_filter
+from scipy.ndimage import median_filter
 
 from ..cfg import CFG
 from .misc import list_sum, ms2samples
