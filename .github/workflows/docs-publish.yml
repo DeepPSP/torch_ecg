@@ -45,7 +45,13 @@ jobs:
     timeout-minutes: 45
     strategy:
       matrix:
-        python-version: ["3.12"]
+        # pinned on purpose, so that the published site does not change with
+        # whatever a floating version resolves to.  3.14 is the newest version
+        # with wheels for the whole dependency chain (h5py has no cp315 wheel,
+        # 2026-11) and is supported until 2030-10.  The docstrings themselves
+        # are checked on every version of the test matrix
+        # (test/test_docstrings.py); move this pin with the supported range
+        python-version: ["3.14"]
 
     steps:
     - uses: actions/checkout@v7
