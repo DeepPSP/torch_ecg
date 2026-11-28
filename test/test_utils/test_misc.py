@@ -205,7 +205,10 @@ def test_plot_single_lead():
 
 
 def test_get_date_str():
-    assert datetime.datetime.strptime(get_date_str(), "%m-%d_%H-%M") < datetime.datetime.now()
+    now = datetime.datetime.now()
+    # strptime rejects a day of month without a year since Python 3.15
+    date = datetime.datetime.strptime(f"{now.year}-{get_date_str()}", "%Y-%m-%d_%H-%M")
+    assert abs(now - date) < datetime.timedelta(minutes=1)
 
 
 def test_list_sum():
