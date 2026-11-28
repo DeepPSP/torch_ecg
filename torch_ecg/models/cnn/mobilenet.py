@@ -217,6 +217,7 @@ class MobileNetV1(nn.Sequential, SizeMixin, CitationMixin):
         Other hyper-parameters of the Module, ref. corresponding config file.
         key word arguments that have to be set in 3 sub-dict,
         namely in "entry_flow", "middle_flow", and "exit_flow", including
+
         - out_channels: int,
           number of channels of the output.
         - kernel_size: int,

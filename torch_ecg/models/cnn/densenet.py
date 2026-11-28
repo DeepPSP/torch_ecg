@@ -589,6 +589,7 @@ class DenseNet(nn.Sequential, SizeMixin, CitationMixin):
     config : dict
         Other hyper-parameters of the Module, ref. corresponding config file.
         Keyword arguments that must be set are as follows:
+
         - num_layers: sequence of int,
           number of building block layers of each dense (macro) block.
         - init_num_filters: sequence of int,

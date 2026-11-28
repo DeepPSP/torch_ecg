@@ -82,6 +82,7 @@ WFDB_Beat_Annotations = {
     "Q": "Unclassifiable beat",
     "?": "Beat not classified during learning",
 }
+"""WFDB annotations that mark beats, mapped to their meanings."""
 
 WFDB_Non_Beat_Annotations = {
     "[": "Start of ventricular flutter/fibrillation",
@@ -107,6 +108,7 @@ WFDB_Non_Beat_Annotations = {
     '"': "Comment annotation",
     "@": "Link to external data",
 }
+"""WFDB annotations that do not mark beats, mapped to their meanings."""
 
 WFDB_Rhythm_Annotations = {
     "(AB": "Atrial bigeminy",
@@ -125,6 +127,7 @@ WFDB_Rhythm_Annotations = {
     "(VFL": "Ventricular flutter",
     "(VT": "Ventricular tachycardia",
 }
+"""WFDB annotations that mark rhythms, mapped to their meanings."""
 
 
 if "get_version" in dir(wfdb.io.download):

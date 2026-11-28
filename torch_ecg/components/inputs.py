@@ -459,7 +459,9 @@ class _SpectralInput(BaseInput):
       The number of frequency bins.
     - fs (or sample_rate) : int
       The sample rate of the waveform.
+
     with the following optional parameters with default values:
+
     - window_size : float, default: 1 / 20
       The size of the window in seconds.
     - overlap_size : float, default: 1 / 40

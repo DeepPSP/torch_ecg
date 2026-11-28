@@ -95,6 +95,7 @@ class CINC2018(PhysioNetDataBase, PSGDataBaseMixin):
         Level of logging verbosity.
     kwargs : dict, optional
         Auxilliary key word arguments, including:
+
         - `subset` : {"training", "test"}, default "training".
           The subset of the database to use.
 
