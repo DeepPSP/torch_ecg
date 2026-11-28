@@ -7,6 +7,7 @@ import os
 import re
 import signal
 import sys
+import textwrap
 import threading
 import time
 import types
@@ -787,23 +788,24 @@ def add_docstring(doc: str, mode: Literal["replace", "append", "prepend"] = "rep
     def decorator(func_or_cls: Callable) -> Callable:
         if func_or_cls.__doc__ is None:
             func_or_cls.__doc__ = ""
-        pattern = "(\\s^\n){1,}"
         if mode.lower() == "replace":
             func_or_cls.__doc__ = doc
-        elif mode.lower() == "append":
-            tmp = re.sub(pattern, "", func_or_cls.__doc__)
-            new_lines = 1 - (len(tmp) - len(tmp.rstrip("\n")))
-            tmp = re.sub(pattern, "", doc)
-            new_lines -= len(tmp) - len(tmp.lstrip("\n"))
-            new_lines = max(0, new_lines) * "\n"
-            func_or_cls.__doc__ += new_lines + doc
-        elif mode.lower() == "prepend":
-            tmp = re.sub(pattern, "", doc)
-            new_lines = 1 - (len(tmp) - len(tmp.rstrip("\n")))
-            tmp = re.sub(pattern, "", func_or_cls.__doc__)
-            new_lines -= len(tmp) - len(tmp.lstrip("\n"))
-            new_lines = max(0, new_lines) * "\n"
-            func_or_cls.__doc__ = doc + new_lines + func_or_cls.__doc__
+        elif mode.lower() in ["append", "prepend"]:
+            # the two parts are dedented separately, and multi-line parts are separated
+            # by a blank line: ``doc`` is a plain string that keeps the indentation of the
+            # source, whereas the docstring of the decorated object keeps it only up to
+            # Python 3.12 (dedented by the compiler since 3.13), and nothing can remove
+            # a common indentation from parts with different ones
+            own_doc = textwrap.dedent(func_or_cls.__doc__).strip("\n")
+            new_doc = textwrap.dedent(doc).strip("\n")
+            if not own_doc or not new_doc:
+                func_or_cls.__doc__ = own_doc or new_doc
+            else:
+                new_lines = "\n" if "\n" not in own_doc and "\n" not in new_doc else "\n\n"
+                if mode.lower() == "prepend":
+                    func_or_cls.__doc__ = new_doc + new_lines + own_doc
+                else:
+                    func_or_cls.__doc__ = own_doc + new_lines + new_doc
         else:
             raise ValueError(f"mode `{mode}` is not supported")
         return func_or_cls

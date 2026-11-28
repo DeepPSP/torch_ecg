@@ -369,6 +369,21 @@ class RPeaksDetectionMetrics(Metrics):
         self._metrics = {"qrs_score": np.nan}
 
     @add_docstring(
+        """
+
+        Examples
+        --------
+        >>> labels = [np.array([500, 1000])]
+        >>> outputs = [np.array([500, 700, 1000])]  # a false positive at 700
+        >>> metrics = RPeaksDetectionMetrics()
+        >>> metrics = metrics.compute(labels, outputs, fs=500)
+        >>> metrics.qrs_score
+        0.7
+
+        """,
+        mode="append",
+    )
+    @add_docstring(
         QRS_score.__doc__.replace("rpeaks_truths", "labels")
         .replace("rpeaks_preds", "outputs")
         .replace(
@@ -380,19 +395,6 @@ class RPeaksDetectionMetrics(Metrics):
             "Accuracy of predictions.",
             "The metrics object itself with the computed metrics.",
         )
-        .rstrip(" \n")
-        + """
-
-        Examples
-        --------
-        >>> labels = [np.array([500, 1000])]
-        >>> outputs = [np.array([500, 700, 1000])]  # a false positive at 700
-        >>> metrics = RPeaksDetectionMetrics()
-        >>> metrics = metrics.compute(labels, outputs, fs=500)
-        >>> metrics.qrs_score
-        0.7
-
-        """
     )
     def compute(
         self,

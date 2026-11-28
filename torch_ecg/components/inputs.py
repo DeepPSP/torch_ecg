@@ -541,8 +541,9 @@ class _SpectralInput(BaseInput):
         ]
 
 
-class SpectrogramInput(_SpectralInput):
-    __doc__ = _SpectralInput.__doc__ + """
+@add_docstring(_SpectralInput.__doc__, "prepend")
+@add_docstring(
+    """
 
     Examples
     --------
@@ -567,7 +568,9 @@ class SpectrogramInput(_SpectralInput):
     >>> spectrogram.shape == inputer.compute_input_shape(waveform.shape)
     True
 
-    """
+    """,
+)
+class SpectrogramInput(_SpectralInput):
     __name__ = "SpectrogramInput"
 
     def _post_init(self) -> None:
