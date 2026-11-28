@@ -66,11 +66,27 @@ extensions = [
 # toctree entry in index.rst, and this block enter and leave the tree
 # together.
 if (project_root / "examples").is_dir():
+    from sphinx_gallery.sorting import ExplicitOrder
+
     extensions.append("sphinx_gallery.gen_gallery")
     sphinx_gallery_conf = {
         "examples_dirs": ["../../examples"],  # repo root
         "gallery_dirs": ["auto_examples"],
         "filename_pattern": "/plot_",  # only plot_-prefixed files are collected and executed
+        # the examples are listed in the order of the workflow; the default
+        # sorting (by number of code lines) does not follow it.  Examples not
+        # listed here are appended at the end
+        "within_subsection_order": ExplicitOrder(
+            [
+                "plot_read_ecg.py",
+                "plot_preprocess.py",
+                "plot_augmenters.py",
+                "plot_dataset.py",
+                "plot_models.py",
+                "plot_train_tiny.py",
+                "*",
+            ]
+        ),
         # resolved against the process working directory (docs/), not the
         # source directory, hence the absolute path
         "default_thumb_file": str(docs_root / "_static" / "images" / "ecg_thumb.png"),
