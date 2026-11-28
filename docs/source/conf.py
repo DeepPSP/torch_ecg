@@ -49,7 +49,6 @@ extensions = [
     "sphinx.ext.mathjax",
     "sphinx_copybutton",
     "sphinx_design",
-    "myst_parser",
     # "recommonmark",
     # 'sphinx.ext.autosectionlabel',
     "sphinx_emoji_favicon",

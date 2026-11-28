@@ -11,9 +11,31 @@ Versioning <https://semver.org/spec/v2.0.0.html>`__.
 `Unreleased <https://github.com/DeepPSP/torch_ecg/compare/v0.0.33...HEAD>`__
 ----------------------------------------------------------------------------
 
+Added
+~~~~~
+
+- Add a pure-Python ``boto3`` downloader for ``s3://`` URLs, used by
+  ``http_get`` when the AWS CLI is not installed.
+- Add an executable examples gallery (sphinx-gallery) to the
+  documentation: reading and plotting ECG records, preprocessing,
+  augmentation, datasets, models, and a small training run, executed on
+  the bundled sample data at documentation build time.
+
 Changed
 ~~~~~~~
 
+- Rewrite all eight contest examples under ``benchmarks/`` on the
+  modern ``torch_ecg`` APIs, runnable as
+  ``python -m benchmarks.train_*.train`` with a ``--smoke`` debug
+  mode; ``test/test_pipelines`` becomes thin wrappers over them.
+- Drop support for Python 3.10 (end-of-life since 2026-10):
+  ``requires-python >= 3.11``, and the CI matrix becomes
+  ``3.11 / 3.12 / 3.13 / 3.14 / 3.15``.
+- Remove the upper bound on ``pandas`` (``pandas >= 2.2.2``).
+- ``import torch_ecg`` no longer imports ``biosppy`` and
+  ``matplotlib``: the biosppy-based R-peak detectors,
+  ``filter_signal`` and the ``ecg_plot`` plotting stack import them at
+  first use.
 - Import-time side effects removed (import purity): the AHA aux-data
   module no longer leaves ``future.no_silent_downcasting`` flipped in
   the process-global pandas options (saved and restored around the
@@ -25,7 +47,11 @@ Changed
   log/checkpoint/model directories at import -- every consumer
   (trainer, loggers, ``CkptMixin.save``, ``http_get``) creates them on
   demand.
-
+- CI: the documentation job builds on Python 3.14, and the
+  ``test-ppl``, ``test-models`` and ``test-databases`` workflows are
+  retired in favor of the ``run-pytest`` lanes.
+- GitHub releases take the matching changelog section as the body of
+  the release notes, with GitHub's "What's Changed" list appended.
 - GitHub releases now carry the **sdist** as an asset (numpy-style: source
   on GitHub, wheels stay on PyPI); previously releases attached no files.
 - The legacy-checkpoint test asset of ``test_seq_lab_net`` moved from
@@ -36,6 +62,51 @@ Changed
 Fixed
 ~~~~~
 
+- ``import torch_ecg`` no longer fails when no home directory can be
+  determined (``HOME`` unset for a UID without a ``/etc/passwd``
+  entry, as in minimal container images or on HPC nodes). The cache
+  directory is resolved from ``TORCH_ECG_CACHE_DIR``,
+  ``XDG_CACHE_HOME``, ``~/.cache``, or a private temporary directory,
+  with one ``RuntimeWarning`` when a fallback directory is selected.
+- Fix ``CkptMixin.save`` storing only the model's inner config (a
+  regression in 0.0.32), which broke ``from_checkpoint`` for models
+  whose ``__init__`` reads the outer config (e.g. ``config.classes``):
+  it takes a ``model_config`` parameter, and
+  ``BaseTrainer.save_checkpoint`` passes the trainer's ``model_config``.
+- ``make_safe_globals`` emits a ``RuntimeWarning`` listing the config
+  fields it drops, which used to vanish silently.
+- Fix ``add_docstring`` (``append`` and ``prepend`` modes) on Python
+  3.13 and newer, where the compiler-dedented docstring and the
+  plain-string argument ended up with mixed indentation, so that
+  ``sphinx.ext.napoleon`` no longer recognised the sections of the
+  joined docstrings in the API reference.
+- Work around a ``TypeError`` of ``Annotation.get_contained_labels``
+  in wfdb 4.3.1 and older under pandas >= 3, which broke
+  ``rdann(..., summarize_labels=True)`` on the annotation objects
+  returned by the readers.
+- ``PhysioNetDataBase.version`` infers the latest version from the
+  ``s3://physionet-open`` bucket layout, and no longer falls back to
+  "1.0.0" when the PhysioNet website is unreachable (an outdated
+  version can have a file layout the reader cannot parse).
+- The ``url_`` HEAD probe of the static zip URL has a timeout and
+  falls back to the ``get-zip`` endpoint on request errors (it used
+  to hang for minutes).
+- cinc2021 ``_aggregate_stats``: fix ``KeyError: 'diagnosis'`` when no
+  cached stats file exists.
+- cpsc2020 ``compute_metrics``: fix the per-record counters printed
+  uninitialized in verbose mode.
+- Add the PhysioNet/CinC Challenge databases to the bundled list of
+  PhysioNet databases, so that the readers ``CINC2017``, ``CINC2018``,
+  ``CINC2020`` and ``CINC2021`` no longer log a missing database and
+  their ``url_`` resolves.
+- ``SequenceTaggingOutput.__name__`` is no longer overwritten by the
+  ``SequenceLabellingOutput`` alias.
+- Remove the deprecation warnings raised at import time and when
+  building the shipped model configurations (``inplace=True`` calls in
+  the database readers, ``@torch.jit.script`` on ``_GroupFC``, an
+  ``.at`` enlargement in the CPSC2018 reader, and deprecated keywords
+  passed by the ``mobilenet_v1`` backbone, ``MultiConv`` and
+  ``ECG_CRNN``); the built models are unchanged.
 - Fix a second race in the one-time ``database_citation.csv`` migration
   (the first one, the ``unlink`` race, was fixed in 0.0.33): when several
   processes import the package concurrently, one could ``read_csv`` the
@@ -50,7 +121,7 @@ Fixed
   importers crashed in the nightly full suite).
 
 `0.0.33 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.32...v0.0.33>`__ - 2026-10-11
-----------------------------------------------------------------------------
+----------------------------------------------------------------------------------------
 
 Added
 ~~~~~
@@ -165,6 +236,7 @@ Fixed
   TensorBoard event file at test time) is now marked ``db`` so the
   core CI lane stays network-free.
 - Harden ``CFG`` in place (public API unchanged):
+
   - dict-typed fields are converted with the base ``CFG`` class instead
     of ``self.__class__``, fixing the crash of CFG subclasses with
     stricter constructors (documented as ``_KNOWN_ISSUES`` in
@@ -181,7 +253,6 @@ Fixed
   - explicit ``__deepcopy__`` that bypasses subclass ``__init__`` and
     rebuilds both the item and the attribute views; the pickle format is
     untouched, so previously saved checkpoints still load
-rash, reserved keys, update)
 - ``BaselineWanderAugmenter`` is fully vectorized and no longer spawns
   two ``multiprocessing.Pool`` instances per forward call (each forward
   now takes milliseconds instead of process-pool startup costs, and the
