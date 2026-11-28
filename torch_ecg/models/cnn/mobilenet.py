@@ -369,7 +369,7 @@ class MobileNetV1(nn.Sequential, SizeMixin, CitationMixin):
                 stride=sl,
                 dilation=dl,
                 groups=groups,
-                batch_norm=batch_norm,
+                norm=batch_norm,
                 activation=activation,
                 depth_multiplier=depth_multiplier,
                 width_multiplier=width_multiplier,

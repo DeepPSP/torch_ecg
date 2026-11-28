@@ -908,10 +908,16 @@ class MultiConv(nn.Sequential, SizeMixin):
         conv_in_channels = self.__in_channels
         for idx, (oc, ks, sd, dl, dp) in enumerate(zip(self.__out_channels, kernel_sizes, strides, _dilations, _dropouts)):
             activation = self.config.activation  # type: ignore
+            ordering = self.config.ordering  # type: ignore
             if idx == 0 and not in_activation:
                 activation = None
             if idx == self.__num_convs - 1 and not out_activation:
                 activation = None
+            if activation is None:
+                # a block built without activation removes the activation
+                # from its ordering itself, with a warning; keep the two
+                # consistent up front
+                ordering = ordering.replace("a", "")
             self.add_module(
                 f"{__ordering}_{idx}",
                 Conv_Bn_Activation(
@@ -926,7 +932,7 @@ class MultiConv(nn.Sequential, SizeMixin):
                     kw_activation=self.config.kw_activation,  # type: ignore
                     kernel_initializer=self.config.kernel_initializer,  # type: ignore
                     kw_initializer=self.config.kw_initializer,  # type: ignore
-                    ordering=self.config.ordering,  # type: ignore
+                    ordering=ordering,
                     conv_type=self.config.conv_type,  # type: ignore
                     width_multiplier=self.config.width_multiplier,  # type: ignore
                 ),
