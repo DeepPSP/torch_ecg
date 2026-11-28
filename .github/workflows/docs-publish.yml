@@ -130,6 +130,35 @@ jobs:
       run: |
         cd docs
         make linkcheck
+    - name: Copy the link check report to the job summary
+      # `make linkcheck` fails on any broken link, and most of the broken
+      # links are false positives (anchors of pages rendered by JavaScript,
+      # hosts that refuse bots), so the step is allowed to fail.  Its report
+      # stays on the runner, where nobody sees it; the broken and the
+      # redirected links are copied to the summary of the job instead.
+      run: |
+        report=docs/build/linkcheck/output.txt
+        summary="$GITHUB_STEP_SUMMARY"
+        if [ ! -f "$report" ]; then
+          echo "The link check produced no report." >> "$summary"
+          exit 0
+        fi
+        count() { grep -c -E "$1" "$report" || true; }
+        {
+          echo "## Link check"
+          echo
+          echo "$(count '\[(broken|timeout)\]') broken or timed out, $(count '\[redirected') redirected."
+          echo
+          echo '```'
+          grep -E '\[(broken|timeout)\]' "$report" || echo "(none)"
+          echo '```'
+          echo "<details><summary>Redirected links</summary>"
+          echo
+          echo '```'
+          grep '\[redirected' "$report" || echo "(none)"
+          echo '```'
+          echo "</details>"
+        } >> "$summary"
     # Publish to GitHub Pages
     - name: Publish to GitHub Pages
       # publish only when pushed to 'doc' and 'master' branches or manually triggered
