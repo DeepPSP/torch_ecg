@@ -786,7 +786,7 @@ def compute_receptive_field(
     In CNNs, for any element of some layer, its receptive field refers to
     all the elements (from all the previous layers) that may affect the calculation of
     during the forward propagation [:footcite:ct:`zhang2023dive`].
-    (See `this url <https://d2l.ai/chapter_convolutional-neural-networks/conv-layer.html#feature-map-and-receptive-field>`_)
+    (See `this url <https://d2l.ai/chapter_convolutional-neural-networks/conv-layer.html#feature-maps-and-receptive-fields>`_)
 
     The receptive field is computed as follows.
     Let the layers has kernel size, stride, dilation :math:`(k_n, s_n, d_n)` respectively.
