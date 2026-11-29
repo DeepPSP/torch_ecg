@@ -33,6 +33,10 @@
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=db64d466" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/codeblock.css?v=d29e50c4" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=db64d466" />
   
@@ -47,6 +51,7 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../../_static/js/codeblock.js?v=82bf629b"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/torch_ecg.databases.CINC2021';</script>
@@ -177,15 +182,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples.html">
-    Examples
+  <a class="nav-link nav-internal" href="../../auto_examples/index.html">
+    Examples Gallery
   </a>
 </li>
 
 
-<li class="nav-item current active">
-  <a class="nav-link nav-internal" href="../index.html">
-    API Reference
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../examples.html">
+    Benchmarks
   </a>
 </li>
 
@@ -197,6 +202,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../index.html">
+    API Reference
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../CHANGELOG.html">
     Changelog
@@ -318,8 +330,15 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../auto_examples/index.html">
+    Examples Gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../examples.html">
-    Examples
+    Benchmarks
   </a>
 </li>
 
@@ -797,7 +816,7 @@ this tranche contains two subsets:</p>
 </pre></div>
 </div>
 </li>
-<li><p>the .mat files all contain digital signals, which has to be converted to physical values using adc gain, basesline, etc. in corresponding .hea files. <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v4.3.1)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a> has already done this conversion, hence greatly simplifies the data loading process. NOTE that there”s a difference when using <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v4.3.1)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a>: data from <cite>loadmat</cite> are in “channel_first” format, while <cite>wfdb.rdrecord.p_signal</cite> produces data in the “channel_last” format</p></li>
+<li><p>the .mat files all contain digital signals, which has to be converted to physical values using adc gain, basesline, etc. in corresponding .hea files. <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v5.6.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a> has already done this conversion, hence greatly simplifies the data loading process. NOTE that there”s a difference when using <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v5.6.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a>: data from <cite>loadmat</cite> are in “channel_first” format, while <cite>wfdb.rdrecord.p_signal</cite> produces data in the “channel_last” format</p></li>
 <li><p>there are 3 equivalent (2 classes are equivalent if the corr. value in the scoring matrix is 1): (RBBB, CRBBB), (PAC, SVPB), (PVC, VPB)</p></li>
 <li><p>in the newly (Feb., 2021) created dataset (ref. <a class="footnote-reference brackets" href="#id17" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>), header files of each subset were gathered into one separate compressed file. This is due to the fact that updates on the dataset are almost always done in the header files. The correct usage of ref. [7], after uncompressing, is replacing the header files in the folder <cite>All_training_WFDB</cite> by header files from the 6 folders containing all header files from the 6 subsets. This procedure has to be done, since <cite>All_training_WFDB</cite> contains the very original headers with baselines: {“A”: {1000.0}, “B”: {1000.0}, “C”: {1000.0}, “D”: {2000000.0}, “E”: {200.0}, “F”: {4880.0}} (the last 3 are NOT correct)</p></li>
 <li><p>IMPORTANT: organization of the total dataset:
@@ -823,7 +842,7 @@ or at least one moves the subsets Chapman_Shaoxing (WFDB_ChapmanShaoxing) and Ni
 <li><p>many records (headers) have duplicate labels. For example, many records in the Georgia subset has duplicate “PAC” (“284470004”) label</p></li>
 <li><p>some records in tranche G has #Dx ending with “,” (at least “JS00344”), or consecutive “,” (at least “JS03287”) in corresponding .hea file</p></li>
 <li><p>tranche G has 2 Dx (“251238007”, “6180003”) which are listed in neither of dx_mapping_scored.csv nor dx_mapping_unscored.csv</p></li>
-<li><p>about 68 records from tranche G has <cite>nan</cite> values loaded via <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v4.3.1)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a>, which might be caused by motion artefact in some leads</p></li>
+<li><p>about 68 records from tranche G has <cite>nan</cite> values loaded via <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v5.6.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a>, which might be caused by motion artefact in some leads</p></li>
 <li><p>“Q0400”, “Q2961” are completely flat (constant), while many other records have flat leads, especially V1-V6 leads</p></li>
 </ol>
 <p class="rubric">References</p>

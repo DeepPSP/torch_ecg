@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link id="favicon" rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/3a-62-65-61-74-69-6e-67-5f-68-65-61-72-74-3a.png">
-    <title>Examples &#8212; torch-ecg 0.0.33 documentation</title>
+    <title>Benchmarks &#8212; torch-ecg 0.0.33 documentation</title>
   
   
   
@@ -33,6 +33,10 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=db64d466" />
     <link rel="stylesheet" type="text/css" href="_static/css/codeblock.css?v=d29e50c4" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=db64d466" />
   
@@ -47,6 +51,7 @@
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="_static/js/codeblock.js?v=82bf629b"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'examples';</script>
@@ -54,7 +59,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="API Reference" href="api/index.html" />
-    <link rel="prev" title="Inside the trainer" href="concepts/training_internals.html" />
+    <link rel="prev" title="Online data augmentation" href="auto_examples/plot_augmenters.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -176,16 +181,16 @@
 </li>
 
 
-<li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#" aria-current="page">
-    Examples
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="auto_examples/index.html">
+    Examples Gallery
   </a>
 </li>
 
 
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="api/index.html">
-    API Reference
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Benchmarks
   </a>
 </li>
 
@@ -197,6 +202,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="api/index.html">
+    API Reference
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="CHANGELOG.html">
     Changelog
@@ -317,9 +329,16 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="auto_examples/index.html">
+    Examples Gallery
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#" aria-current="page">
-    Examples
+    Benchmarks
   </a>
 </li>
 
@@ -440,7 +459,7 @@
         <i class="fa-solid fa-house"></i>
       </a>
     </li>
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Examples</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Benchmarks</span></li>
   </ul>
 </nav>
 </div>
@@ -457,22 +476,24 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="examples">
-<span id="id1"></span><h1>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h1>
+  <section id="benchmarks">
+<span id="examples"></span><h1>Benchmarks<a class="headerlink" href="#benchmarks" title="Link to this heading">#</a></h1>
 <p>The <code class="code docutils literal notranslate"><span class="pre">benchmarks/</span></code> directory of the <a class="reference external" href="https://github.com/DeepPSP/torch_ecg/tree/master/benchmarks">repository</a> contains
 eight complete, self-contained training examples – one per challenge /
 database – written against the modern library API.  They also serve
 as the reference usage for the whole package: each one shows reader and
 dataset usage, model construction, training with the library trainer, and
-evaluation with the official challenge metrics where applicable.</p>
+evaluation with the official challenge metrics where applicable.  Minimal
+illustrations of individual library components are provided in the
+<a class="reference internal" href="auto_examples/index.html"><span class="doc">examples gallery</span></a>.</p>
 <p>Each benchmark is runnable as a module with a <code class="code docutils literal notranslate"><span class="pre">--smoke</span></code> debug mode
 (a few hundred iterations on a subset, no full training):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>benchmarks.train_crnn_cinc2021.train<span class="w"> </span>--help
 python<span class="w"> </span>-m<span class="w"> </span>benchmarks.train_crnn_cinc2021.train<span class="w"> </span>--smoke
 </pre></div>
 </div>
-<section id="the-examples">
-<h2>The examples<a class="headerlink" href="#the-examples" title="Link to this heading">#</a></h2>
+<section id="the-benchmarks">
+<h2>The benchmarks<a class="headerlink" href="#the-benchmarks" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 28.0%" />
@@ -560,12 +581,12 @@ verified against the library.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="concepts/training_internals.html"
+       href="auto_examples/plot_augmenters.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Inside the trainer</p>
+        <p class="prev-next-title">Online data augmentation</p>
       </div>
     </a>
     <a class="right-next"
@@ -596,7 +617,7 @@ verified against the library.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-examples">The examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-benchmarks">The benchmarks</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#points-to-note">Points to note</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tests-of-the-examples">Tests of the examples</a></li>
 </ul>
