@@ -566,10 +566,22 @@ class AsymmetricLoss(nn.Module):
             if self.disable_torch_grad_focal_loss:
                 prev = torch.is_grad_enabled()
                 torch.set_grad_enabled(False)
-            self.loss_pos *= torch.pow(1 - self.xs_pos, self.gamma_pos)
-            self.loss_neg *= torch.pow(self.xs_pos, self.gamma_neg)
+            w_pos = torch.pow(1 - self.xs_pos, self.gamma_pos) if self.gamma_pos > 0 else None
+            if self.gamma_neg > 0:
+                p_m = 1 - self.xs_neg
+                w_neg = torch.where(
+                    p_m > 0,
+                    torch.pow(p_m.clamp(min=self.eps), self.gamma_neg),
+                    torch.zeros_like(p_m),
+                )
+            else:
+                w_neg = None
             if self.disable_torch_grad_focal_loss:
                 torch.set_grad_enabled(prev)
+            if w_pos is not None:
+                self.loss_pos = self.loss_pos * w_pos
+            if w_neg is not None:
+                self.loss_neg = self.loss_neg * w_neg
         self.loss = -self.loss_pos - self.loss_neg
 
         if self.reduction == "mean":
