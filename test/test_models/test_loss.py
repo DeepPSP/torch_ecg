@@ -127,6 +127,54 @@ def test_asl():
         AsymmetricLoss(prob_margin=-0.1)
 
 
+@pytest.mark.parametrize("prob_margin", [0.0, 0.05])
+@pytest.mark.parametrize("disable_grad", [False, True])
+def test_asl_deep_psp_matches_alibaba_miil(prob_margin, disable_grad):
+    """deep-psp ASL must match alibaba-miil (Ridnik et al. 2021) in value and grad."""
+    logits = torch.tensor([[0.0, 0.5, -1.0, 2.0]], device=DEVICE)
+    targets = torch.tensor([[1.0, 0.0, 0.0, 1.0]], device=DEVICE)
+
+    x_miil = logits.clone().requires_grad_(True)
+    x_psp = logits.clone().requires_grad_(True)
+
+    loss_miil = AsymmetricLoss(
+        gamma_neg=4,
+        gamma_pos=1,
+        prob_margin=prob_margin,
+        disable_torch_grad_focal_loss=disable_grad,
+        implementation="alibaba-miil",
+    ).to(DEVICE)(x_miil, targets)
+    loss_psp = AsymmetricLoss(
+        gamma_neg=4,
+        gamma_pos=1,
+        prob_margin=prob_margin,
+        disable_torch_grad_focal_loss=disable_grad,
+        implementation="deep-psp",
+    ).to(DEVICE)(x_psp, targets)
+
+    assert torch.allclose(loss_psp, loss_miil, atol=1e-6)
+    loss_miil.backward()
+    loss_psp.backward()
+    assert torch.allclose(x_psp.grad, x_miil.grad, atol=1e-6)
+
+
+def test_asl_deep_psp_fractional_gamma_margin_clipped_grad():
+    """Fractional gamma_neg with p <= prob_margin must keep gradients finite."""
+    logits = torch.tensor([[-5.0, 0.5, -1.0, 2.0]], device=DEVICE, requires_grad=True)
+    targets = torch.tensor([[0.0, 0.0, 0.0, 1.0]], device=DEVICE)
+    criterion = AsymmetricLoss(
+        gamma_neg=0.2,
+        gamma_pos=0,
+        prob_margin=0.05,
+        implementation="deep-psp",
+    ).to(DEVICE)
+    loss = criterion(logits, targets)
+    loss.backward()
+    assert torch.isfinite(loss)
+    assert torch.isfinite(logits.grad).all()
+    assert logits.grad[0, 0].item() == 0.0
+
+
 def test_mbce():
     criterion_mbce = MaskedBCEWithLogitsLoss().to(DEVICE)
     weight_mask = torch.ones_like(inp).to(DEVICE)
