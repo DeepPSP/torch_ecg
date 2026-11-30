@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:12.497** total execution time for 3 files **from all galleries**:
+**00:07.041** total execution time for 3 files **from all galleries**:
 
 .. container::
 
@@ -33,11 +33,11 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_auto_examples_plot_read_ecg.py` (``../../examples/plot_read_ecg.py``)
-     - 00:06.658
+     - 00:03.713
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_preprocess.py` (``../../examples/plot_preprocess.py``)
-     - 00:04.831
+     - 00:02.848
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_augmenters.py` (``../../examples/plot_augmenters.py``)
-     - 00:01.008
+     - 00:00.480
      - 0.0
