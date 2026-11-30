@@ -7,7 +7,6 @@ import os
 import re
 import signal
 import sys
-import textwrap
 import threading
 import time
 import types
@@ -792,12 +791,15 @@ def add_docstring(doc: str, mode: Literal["replace", "append", "prepend"] = "rep
             func_or_cls.__doc__ = doc
         elif mode.lower() in ["append", "prepend"]:
             # the two parts are dedented separately, and multi-line parts are separated
-            # by a blank line: ``doc`` is a plain string that keeps the indentation of the
+            # by a blank line.  ``doc`` is a plain string that keeps the indentation of the
             # source, whereas the docstring of the decorated object keeps it only up to
-            # Python 3.12 (dedented by the compiler since 3.13), and nothing can remove
-            # a common indentation from parts with different ones
-            own_doc = textwrap.dedent(func_or_cls.__doc__).strip("\n")
-            new_doc = textwrap.dedent(doc).strip("\n")
+            # Python 3.12 (dedented by the compiler since 3.13): a plain string can be
+            # uniformly indented, and a docstring as stored up to 3.12 has its summary
+            # line at column 0 and the other lines indented.  ``inspect.cleandoc``
+            # handles both, since it removes, like the compiler, the indentation common
+            # to the lines after the first
+            own_doc = inspect.cleandoc(func_or_cls.__doc__)
+            new_doc = inspect.cleandoc(doc)
             if not own_doc or not new_doc:
                 func_or_cls.__doc__ = own_doc or new_doc
             else:

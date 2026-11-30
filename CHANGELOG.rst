@@ -75,11 +75,11 @@ Fixed
   ``BaseTrainer.save_checkpoint`` passes the trainer's ``model_config``.
 - ``make_safe_globals`` emits a ``RuntimeWarning`` listing the config
   fields it drops, which used to vanish silently.
-- Fix ``add_docstring`` (``append`` and ``prepend`` modes) on Python
-  3.13 and newer, where the compiler-dedented docstring and the
-  plain-string argument ended up with mixed indentation, so that
-  ``sphinx.ext.napoleon`` no longer recognised the sections of the
-  joined docstrings in the API reference.
+- Fix the ``append`` and ``prepend`` modes of ``add_docstring``: the
+  two parts could end up with different indentation, depending on
+  the Python version and on whether a part is a plain string or the
+  ``__doc__`` of another object, so that ``sphinx.ext.napoleon`` did
+  not recognise the sections of the joined docstrings.
 - Work around a ``TypeError`` of ``Annotation.get_contained_labels``
   in wfdb 4.3.1 and older under pandas >= 3, which broke
   ``rdann(..., summarize_labels=True)`` on the annotation objects

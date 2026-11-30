@@ -538,9 +538,10 @@ def test_add_docstring():
             return a + b
 
 
-# `append` and `prepend` join a plain string (which keeps the indentation of the source)
-# with the docstring of the decorated object, which keeps that indentation only up to
-# Python 3.12 and is dedented by the compiler since 3.13
+# `append` and `prepend` join two parts, each laid out in one of three ways: a plain
+# string indented as in the source, and the docstring of an object as the interpreter
+# stores it, which keeps that indentation only up to Python 3.12 (summary line at
+# column 0, the other lines indented) and is dedented by the compiler since 3.13
 _INDENTED_TEMPLATE = """
     Parameters
     ----------
@@ -552,6 +553,7 @@ _INDENTED_TEMPLATE = """
     metrics : dict
         The metrics.
     """
+_STORED_TEMPLATE = "Parameters\n    ----------\n    x : int\n        Desc."
 _OWN_DOCSTRING_AS_WRITTEN = """
     Summary line.
 
@@ -560,14 +562,16 @@ _OWN_DOCSTRING_AS_WRITTEN = """
     >>> pass
     """
 _OWN_DOCSTRING_AS_DEDENTED = "Summary line.\n\nExamples\n--------\n>>> pass"
+_OWN_DOCSTRING_AS_STORED = "Summary line.\n\n    Examples\n    --------\n    >>> pass"
+_OWN_DOCSTRINGS = (_OWN_DOCSTRING_AS_WRITTEN, _OWN_DOCSTRING_AS_DEDENTED, _OWN_DOCSTRING_AS_STORED)
 
 
-def _compose_docstring(own_doc, mode):
+def _compose_docstring(own_doc, mode, doc=_INDENTED_TEMPLATE):
     def func():
         return 0
 
     func.__doc__ = own_doc
-    return add_docstring(_INDENTED_TEMPLATE, mode=mode)(func).__doc__
+    return add_docstring(doc, mode=mode)(func).__doc__
 
 
 def _layout(doc):
@@ -578,9 +582,8 @@ def _layout(doc):
 
 def test_add_docstring_joins_the_parts_with_the_same_layout_on_every_python():
     for mode in ("append", "prepend"):
-        as_written = _compose_docstring(_OWN_DOCSTRING_AS_WRITTEN, mode)
-        as_dedented = _compose_docstring(_OWN_DOCSTRING_AS_DEDENTED, mode)
-        assert _layout(as_written) == _layout(as_dedented)
+        for own_doc in _OWN_DOCSTRINGS:
+            assert _layout(_compose_docstring(own_doc, mode)) == _layout(_compose_docstring(_OWN_DOCSTRING_AS_DEDENTED, mode))
 
     # multi-line parts are separated by a blank line, an object without docstring
     # gets the new one only
@@ -597,10 +600,18 @@ def test_add_docstring_sections_are_recognised_by_napoleon():
     napoleon = pytest.importorskip("sphinx.ext.napoleon")
 
     for mode in ("append", "prepend"):
-        for own_doc in (_OWN_DOCSTRING_AS_WRITTEN, _OWN_DOCSTRING_AS_DEDENTED):
+        for own_doc in _OWN_DOCSTRINGS:
             rst = "\n".join(napoleon.NumpyDocstring(_compose_docstring(own_doc, mode), napoleon.Config()).lines())
             assert ":param labels: Binary labels." in rst
             assert "\n:returns:" in rst and "The metrics." in rst
+
+        # the added docstring can be the docstring of another object
+        rst = "\n".join(
+            napoleon.NumpyDocstring(
+                _compose_docstring(_OWN_DOCSTRING_AS_STORED, mode, doc=_STORED_TEMPLATE), napoleon.Config()
+            ).lines()
+        )
+        assert ":param x: Desc." in rst
 
 
 def test_remove_parameters_returns_from_docstring():
