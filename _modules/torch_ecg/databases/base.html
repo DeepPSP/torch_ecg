@@ -212,13 +212,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -348,13 +341,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../CHANGELOG.html">
     Changelog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../history.html">
-    Version history
   </a>
 </li>
 
@@ -555,6 +541,7 @@
     <span class="s2">"Q"</span><span class="p">:</span> <span class="s2">"Unclassifiable beat"</span><span class="p">,</span>
     <span class="s2">"?"</span><span class="p">:</span> <span class="s2">"Beat not classified during learning"</span><span class="p">,</span>
 <span class="p">}</span>
+<span class="sd">"""WFDB annotations that mark beats, mapped to their meanings."""</span>
 
 <span class="n">WFDB_Non_Beat_Annotations</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"["</span><span class="p">:</span> <span class="s2">"Start of ventricular flutter/fibrillation"</span><span class="p">,</span>
@@ -580,6 +567,7 @@
     <span class="s1">'"'</span><span class="p">:</span> <span class="s2">"Comment annotation"</span><span class="p">,</span>
     <span class="s2">"@"</span><span class="p">:</span> <span class="s2">"Link to external data"</span><span class="p">,</span>
 <span class="p">}</span>
+<span class="sd">"""WFDB annotations that do not mark beats, mapped to their meanings."""</span>
 
 <span class="n">WFDB_Rhythm_Annotations</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"(AB"</span><span class="p">:</span> <span class="s2">"Atrial bigeminy"</span><span class="p">,</span>
@@ -598,6 +586,7 @@
     <span class="s2">"(VFL"</span><span class="p">:</span> <span class="s2">"Ventricular flutter"</span><span class="p">,</span>
     <span class="s2">"(VT"</span><span class="p">:</span> <span class="s2">"Ventricular tachycardia"</span><span class="p">,</span>
 <span class="p">}</span>
+<span class="sd">"""WFDB annotations that mark rhythms, mapped to their meanings."""</span>
 
 
 <span class="k">if</span> <span class="s2">"get_version"</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">(</span><span class="n">wfdb</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">download</span><span class="p">):</span>
@@ -1847,7 +1836,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">about</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ABOUT"</span><span class="p">,</span> <span class="s2">"-----"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">idx</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">about</span><span class="p">)]</span>
             <span class="n">about</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">about</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">note</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">note</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">note</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">note</span><span class="o">.</span><span class="n">strip</span><span class="p">()):</span>
             <span class="c1"># note = "NOTE\n----"</span>
             <span class="n">note</span> <span class="o">=</span> <span class="s2">""</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">note</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
@@ -1855,7 +1844,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">note</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"NOTE"</span><span class="p">,</span> <span class="s2">"----"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">idx</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">note</span><span class="p">)]</span>
             <span class="n">note</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">issues</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">issues</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">issues</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">issues</span><span class="o">.</span><span class="n">strip</span><span class="p">()):</span>
             <span class="c1"># issues = "Issues\n------"</span>
             <span class="n">issues</span> <span class="o">=</span> <span class="s2">""</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">issues</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
@@ -2121,7 +2110,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

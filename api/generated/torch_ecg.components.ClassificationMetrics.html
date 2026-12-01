@@ -215,13 +215,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -356,13 +349,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
   </ul>
 </nav></div>
           
@@ -447,9 +433,9 @@
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.BeatAnn.html">BeatAnn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.DataBaseInfo.html">DataBaseInfo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.list_databases.html">torch_ecg.databases.list_databases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Beat_Annotations.html">torch_ecg.databases.WFDB_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.WFDB_Non_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Rhythm_Annotations.html">torch_ecg.databases.WFDB_Rhythm_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Non_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Rhythm_Annotations.html">torch_ecg.databases.base.WFDB_Rhythm_Annotations</a></li>
 </ul>
 </details></li>
 
@@ -745,37 +731,37 @@ If is a float, then NaN will be filled with the specified value.</p></li>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># probability outputs (100 samples, 10 classes, multi-label)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">outputs</span> <span class="o">=</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">RNG</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span> <span class="o">=</span> <span class="n">ClassificationMetrics</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span> <span class="o">=</span> <span class="n">metrics</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">outputs</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span><span class="o">.</span><span class="n">fl_measure</span>
-<span class="go">0.5062821146226457</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span><span class="o">.</span><span class="n">set_macro</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span><span class="o">.</span><span class="n">fl_measure</span>
-<span class="go">array([0.46938776, 0.4742268 , 0.4375    , 0.52941176, 0.58      ,</span>
-<span class="go">   0.57692308, 0.55769231, 0.48351648, 0.55855856, 0.3956044 ])</span>
+<span class="go">    &gt;&gt;&gt; metrics = metrics.compute(labels, outputs)</span>
+<span class="go">    &gt;&gt;&gt; metrics.fl_measure</span>
+<span class="go">    0.5062821146226457</span>
+<span class="go">    &gt;&gt;&gt; metrics.set_macro(False)</span>
+<span class="go">    &gt;&gt;&gt; metrics.fl_measure</span>
+<span class="go">    array([0.46938776, 0.4742268 , 0.4375    , 0.52941176, 0.58      ,</span>
+<span class="go">       0.57692308, 0.55769231, 0.48351648, 0.55855856, 0.3956044 ])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># binarize outputs (100 samples, 10 classes, multi-label)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">outputs</span> <span class="o">=</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">RNG_randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># would raise</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># RuntimeWarning: `outputs` is probably binary or categorical, AUC may be incorrect</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span> <span class="o">=</span> <span class="n">ClassificationMetrics</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span> <span class="o">=</span> <span class="n">metrics</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">outputs</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span><span class="o">.</span><span class="n">fl_measure</span>
-<span class="go">0.5062821146226457</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span><span class="o">.</span><span class="n">set_macro</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span><span class="o">.</span><span class="n">fl_measure</span>
-<span class="go">array([0.46938776, 0.4742268 , 0.4375    , 0.52941176, 0.58      ,</span>
-<span class="go">   0.57692308, 0.55769231, 0.48351648, 0.55855856, 0.3956044 ])</span>
+<span class="go">    &gt;&gt;&gt; metrics = metrics.compute(labels, outputs)</span>
+<span class="go">    &gt;&gt;&gt; metrics.fl_measure</span>
+<span class="go">    0.5062821146226457</span>
+<span class="go">    &gt;&gt;&gt; metrics.set_macro(False)</span>
+<span class="go">    &gt;&gt;&gt; metrics.fl_measure</span>
+<span class="go">    array([0.46938776, 0.4742268 , 0.4375    , 0.52941176, 0.58      ,</span>
+<span class="go">       0.57692308, 0.55769231, 0.48351648, 0.55855856, 0.3956044 ])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># categorical outputs (100 samples, 10 classes)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">outputs</span> <span class="o">=</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">RNG_randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="p">(</span><span class="mi">100</span><span class="p">,))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># would raise</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># RuntimeWarning: `outputs` is probably binary or categorical, AUC may be incorrect</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span> <span class="o">=</span> <span class="n">ClassificationMetrics</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span> <span class="o">=</span> <span class="n">metrics</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">outputs</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span><span class="o">.</span><span class="n">fl_measure</span>
-<span class="go">0.5062821146226457</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span><span class="o">.</span><span class="n">set_macro</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metrics</span><span class="o">.</span><span class="n">fl_measure</span>
-<span class="go">array([0.46938776, 0.4742268 , 0.4375    , 0.52941176, 0.58      ,</span>
-<span class="go">   0.57692308, 0.55769231, 0.48351648, 0.55855856, 0.3956044 ])</span>
+<span class="go">    &gt;&gt;&gt; metrics = metrics.compute(labels, outputs)</span>
+<span class="go">    &gt;&gt;&gt; metrics.fl_measure</span>
+<span class="go">    0.5062821146226457</span>
+<span class="go">    &gt;&gt;&gt; metrics.set_macro(False)</span>
+<span class="go">    &gt;&gt;&gt; metrics.fl_measure</span>
+<span class="go">    array([0.46938776, 0.4742268 , 0.4375    , 0.52941176, 0.58      ,</span>
+<span class="go">       0.57692308, 0.55769231, 0.48351648, 0.55855856, 0.3956044 ])</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -891,7 +877,7 @@ If is a float, then NaN will be filled with the specified value.</p></li>
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

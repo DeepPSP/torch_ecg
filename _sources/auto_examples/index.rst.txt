@@ -75,6 +75,57 @@ directory of the repository.
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example builds the training and validation datasets of the CinC Challenge 2021 classification task on a temporary copy of the sample data, draws one batch through a DataLoader, and inspects the class distribution of the two splits.">
+
+.. only:: html
+
+  .. image:: /auto_examples/images/thumb/sphx_glr_plot_dataset_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/plot_dataset`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Building a dataset and inspecting a batch</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example assembles ECG_CRNN classifiers with each of the backbone configurations shipped with the library, and compares three representative models by their output shapes.">
+
+.. only:: html
+
+  .. image:: /auto_examples/images/thumb/sphx_glr_plot_models_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/plot_models`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Assembling models and checking their output shapes</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example trains an ECG_CRNN on the CinC Challenge 2021 sample data with the trainer of the library, reads the learning curves from the training log, and evaluates the best model on the validation split.">
+
+.. only:: html
+
+  .. image:: /auto_examples/images/thumb/sphx_glr_plot_train_tiny_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/plot_train_tiny`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Training and evaluating a small ECG classifier</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -88,6 +139,9 @@ directory of the repository.
    /auto_examples/plot_read_ecg
    /auto_examples/plot_preprocess
    /auto_examples/plot_augmenters
+   /auto_examples/plot_dataset
+   /auto_examples/plot_models
+   /auto_examples/plot_train_tiny
 
 
 .. only:: html

@@ -212,13 +212,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -348,13 +341,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../../CHANGELOG.html">
     Changelog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../../history.html">
-    Version history
   </a>
 </li>
 
@@ -521,31 +507,31 @@
 <span class="s2">       - metrics (Ur, scoring matrix) for classification:</span>
 
 <span class="s2">         .. tikz:: The scoring matrix for the recording-level classification result.</span>
-<span class="s2">         :align: center</span>
-<span class="s2">         :libs: positioning</span>
+<span class="s2">           :align: center</span>
+<span class="s2">           :libs: positioning</span>
 
-<span class="s2">         \tikzstyle</span><span class="si">{rect}</span><span class="s2"> = [rectangle, text width = 50, text centered, inner sep = 3pt, minimum height = 50]</span>
-<span class="s2">         \tikzstyle</span><span class="si">{txt}</span><span class="s2"> = [rectangle, text centered, inner sep = 3pt, minimum height = 1.5]</span>
+<span class="s2">           \tikzstyle</span><span class="si">{rect}</span><span class="s2"> = [rectangle, text width = 50, text centered, inner sep = 3pt, minimum height = 50]</span>
+<span class="s2">           \tikzstyle</span><span class="si">{txt}</span><span class="s2"> = [rectangle, text centered, inner sep = 3pt, minimum height = 1.5]</span>
 
-<span class="s2">         \node[rect, fill = green!25] at (0,0) (31) {$-0.5$};</span>
-<span class="s2">         \node[rect, fill = green!10, right = 0 of 31] (32) {$0$};</span>
-<span class="s2">         \node[rect, fill = red!30, right = 0 of 32] (33) {$+1$};</span>
-<span class="s2">         \node[rect, fill = green!40, above = 0 of 31] (21) {$-1$};</span>
-<span class="s2">         \node[rect, fill = red!30, above = 0 of 32] (22) {$+1$};</span>
-<span class="s2">         \node[rect, fill = green!10, above = 0 of 33] (23) {$0$};</span>
-<span class="s2">         \node[rect, fill = red!30, above = 0 of 21] (11) {$+1$};</span>
-<span class="s2">         \node[rect, fill = green!60, above = 0 of 22] (12) {$-2$};</span>
-<span class="s2">         \node[rect, fill = green!40, above = 0 of 23] (13) {$-1$};</span>
+<span class="s2">           \node[rect, fill = green!25] at (0,0) (31) {$-0.5$};</span>
+<span class="s2">           \node[rect, fill = green!10, right = 0 of 31] (32) {$0$};</span>
+<span class="s2">           \node[rect, fill = red!30, right = 0 of 32] (33) {$+1$};</span>
+<span class="s2">           \node[rect, fill = green!40, above = 0 of 31] (21) {$-1$};</span>
+<span class="s2">           \node[rect, fill = red!30, above = 0 of 32] (22) {$+1$};</span>
+<span class="s2">           \node[rect, fill = green!10, above = 0 of 33] (23) {$0$};</span>
+<span class="s2">           \node[rect, fill = red!30, above = 0 of 21] (11) {$+1$};</span>
+<span class="s2">           \node[rect, fill = green!60, above = 0 of 22] (12) {$-2$};</span>
+<span class="s2">           \node[rect, fill = green!40, above = 0 of 23] (13) {$-1$};</span>
 
-<span class="s2">         \node[txt, below = 0 of 31] </span><span class="si">{N}</span><span class="s2">;</span>
-<span class="s2">         \node[txt, below = 0 of 32] (anchor_h) {AF$_{\text</span><span class="si">{f}</span><span class="s2">}$};</span>
-<span class="s2">         \node[txt, below = 0 of 33] {AF$_{\text</span><span class="si">{p}</span><span class="s2">}$};</span>
-<span class="s2">         \node[txt, left = 0 of 31] {AF$_{\text</span><span class="si">{p}</span><span class="s2">}$};</span>
-<span class="s2">         \node[txt, left = 0 of 21] (anchor_v) {AF$_{\text</span><span class="si">{f}</span><span class="s2">}$};</span>
-<span class="s2">         \node[txt, left = 0 of 11] </span><span class="si">{N}</span><span class="s2">;</span>
+<span class="s2">           \node[txt, below = 0 of 31] </span><span class="si">{N}</span><span class="s2">;</span>
+<span class="s2">           \node[txt, below = 0 of 32] (anchor_h) {AF$_{\text</span><span class="si">{f}</span><span class="s2">}$};</span>
+<span class="s2">           \node[txt, below = 0 of 33] {AF$_{\text</span><span class="si">{p}</span><span class="s2">}$};</span>
+<span class="s2">           \node[txt, left = 0 of 31] {AF$_{\text</span><span class="si">{p}</span><span class="s2">}$};</span>
+<span class="s2">           \node[txt, left = 0 of 21] (anchor_v) {AF$_{\text</span><span class="si">{f}</span><span class="s2">}$};</span>
+<span class="s2">           \node[txt, left = 0 of 11] </span><span class="si">{N}</span><span class="s2">;</span>
 
-<span class="s2">         \node[txt, below = 0 of anchor_h] {\large\textbf{Annotation (Label)}};</span>
-<span class="s2">         \node[txt, left = 0.6 of anchor_v, rotate = 90, anchor = north] {\large\textbf</span><span class="si">{Prediction}</span><span class="s2">};</span>
+<span class="s2">           \node[txt, below = 0 of anchor_h] {\large\textbf{Annotation (Label)}};</span>
+<span class="s2">           \node[txt, left = 0.6 of anchor_v, rotate = 90, anchor = north] {\large\textbf</span><span class="si">{Prediction}</span><span class="s2">};</span>
 
 <span class="s2">       - metric (Ue) for detecting onsets and offsets for AF events (episodes): +1 if the detected onset (or offset) is within ±1 beat of the annotated position, and +0.5 if within ±2 beats.</span>
 <span class="s2">       - final score (U):</span>
@@ -907,6 +893,7 @@
 <span class="sd">            Key word arguments for functions</span>
 <span class="sd">            loading rpeaks, af_episodes, and label respectively,</span>
 <span class="sd">            including:</span>
+
 <span class="sd">            - fs: int, optional, the resampling frequency</span>
 <span class="sd">            - fmt: str, format of af_episodes, or format of label,</span>
 <span class="sd">              for more details, ref. corresponding functions.</span>
@@ -1174,6 +1161,7 @@
 <span class="sd">            Not used, to keep in accordance with other methods.</span>
 <span class="sd">        fmt : str, default "a"</span>
 <span class="sd">            Format of the label, case in-sensitive, can be one of</span>
+
 <span class="sd">            - "f", "fullname": the full name of the label</span>
 <span class="sd">            - "a", "abbr", "abbrevation": abbreviation for the label</span>
 <span class="sd">            - "n", "num", "number": class number of the label</span>
@@ -1942,7 +1930,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

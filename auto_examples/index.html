@@ -215,13 +215,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -352,13 +345,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../history.html">
-    Version history
-  </a>
-</li>
-
   </ul>
 </nav></div>
           
@@ -420,6 +406,9 @@
 <li class="toctree-l1"><a class="reference internal" href="plot_read_ecg.html">Reading an ECG record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plot_preprocess.html">Preprocessing: bandpass filtering and baseline removal</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plot_augmenters.html">Online data augmentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plot_dataset.html">Building a dataset and inspecting a batch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plot_models.html">Assembling models and checking their output shapes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plot_train_tiny.html">Training and evaluating a small ECG classifier</a></li>
 </ul>
 </div>
 </nav></div>
@@ -496,6 +485,15 @@ directory of the repository.</p>
 </div><div class="sphx-glr-thumbcontainer" tooltip="This example visualizes the effect of three waveform augmenters -- baseline wander, random masking, and stretch-compress -- on one record from the CPSC 2018 sample data."><img alt="" src="../_images/sphx_glr_plot_augmenters_thumb.png" />
 <p><a class="reference internal" href="plot_augmenters.html"><span class="doc">Online data augmentation</span></a></p>
   <div class="sphx-glr-thumbnail-title">Online data augmentation</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="This example builds the training and validation datasets of the CinC Challenge 2021 classification task on a temporary copy of the sample data, draws one batch through a DataLoader, and inspects the class distribution of the two splits."><img alt="" src="../_images/sphx_glr_plot_dataset_thumb.png" />
+<p><a class="reference internal" href="plot_dataset.html"><span class="doc">Building a dataset and inspecting a batch</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Building a dataset and inspecting a batch</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="This example assembles ECG_CRNN classifiers with each of the backbone configurations shipped with the library, and compares three representative models by their output shapes."><img alt="" src="../_images/sphx_glr_plot_models_thumb.png" />
+<p><a class="reference internal" href="plot_models.html"><span class="doc">Assembling models and checking their output shapes</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Assembling models and checking their output shapes</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="This example trains an ECG_CRNN on the CinC Challenge 2021 sample data with the trainer of the library, reads the learning curves from the training log, and evaluates the best model on the validation split."><img alt="" src="../_images/sphx_glr_plot_train_tiny_thumb.png" />
+<p><a class="reference internal" href="plot_train_tiny.html"><span class="doc">Training and evaluating a small ECG classifier</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Training and evaluating a small ECG classifier</div>
 </div></div><div class="toctree-wrapper compound">
 </div>
 <div class="sphx-glr-footer sphx-glr-footer-gallery docutils container">
@@ -576,7 +574,7 @@ directory of the repository.</p>
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

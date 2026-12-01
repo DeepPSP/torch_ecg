@@ -212,13 +212,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -351,13 +344,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../../../history.html">
-    Version history
-  </a>
-</li>
-
   </ul>
 </nav></div>
           
@@ -471,7 +457,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for torch_ecg.databases.datasets.cpsc2021.cpsc2021_dataset</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""</span>
+<span></span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">data generator for feeding data into pytorch models</span>
 
 <span class="sd">NOTE</span>
@@ -935,6 +921,7 @@
 <span class="sd">        -------</span>
 <span class="sd">        seg_ann : dict</span>
 <span class="sd">            Annotations of the segment, containing:</span>
+
 <span class="sd">            - rpeaks: indices of rpeaks of the segment</span>
 <span class="sd">            - qrs_mask: mask of qrs complexes of the segment</span>
 <span class="sd">            - af_mask: mask of af episodes of the segment</span>
@@ -1051,6 +1038,7 @@
 <span class="sd">        -------</span>
 <span class="sd">        dict</span>
 <span class="sd">            metadata of sequence of rr intervals, including</span>
+
 <span class="sd">            - rr: the sequence of rr intervals, with units in seconds,</span>
 <span class="sd">              of shape ``(self.seglen, 1)``</span>
 <span class="sd">            - label: label of the rr intervals, 0 for normal, 1 for af,</span>
@@ -2049,7 +2037,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

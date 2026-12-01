@@ -215,13 +215,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -356,13 +349,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
   </ul>
 </nav></div>
           
@@ -447,9 +433,9 @@
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.BeatAnn.html">BeatAnn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.DataBaseInfo.html">DataBaseInfo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.list_databases.html">torch_ecg.databases.list_databases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Beat_Annotations.html">torch_ecg.databases.WFDB_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.WFDB_Non_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Rhythm_Annotations.html">torch_ecg.databases.WFDB_Rhythm_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Non_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Rhythm_Annotations.html">torch_ecg.databases.base.WFDB_Rhythm_Annotations</a></li>
 </ul>
 </details></li>
 
@@ -823,12 +809,10 @@ with class names for each scalar prediction.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><p><strong>output</strong> – The output of the inference method, including the following items:
-- prob: numpy.ndarray or torch.Tensor,</p>
-<blockquote>
-<div><p>scalar predictions, (and binary predictions if <cite>class_names</cite> is True).</p>
-</div></blockquote>
+<dd class="field-even"><p><p><strong>output</strong> – The output of the inference method, including the following items:</p>
 <ul class="simple">
+<li><p>prob: numpy.ndarray or torch.Tensor,
+scalar predictions, (and binary predictions if <cite>class_names</cite> is True).</p></li>
 <li><p>pred: numpy.ndarray or torch.Tensor,
 the array (with values 0, 1 for each class) of binary prediction.</p></li>
 </ul>
@@ -936,7 +920,7 @@ the array (with values 0, 1 for each class) of binary prediction.</p></li>
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

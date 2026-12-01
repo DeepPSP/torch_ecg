@@ -215,13 +215,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -356,13 +349,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
   </ul>
 </nav></div>
           
@@ -447,9 +433,9 @@
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.BeatAnn.html">BeatAnn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.DataBaseInfo.html">DataBaseInfo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.list_databases.html">torch_ecg.databases.list_databases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Beat_Annotations.html">torch_ecg.databases.WFDB_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.WFDB_Non_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Rhythm_Annotations.html">torch_ecg.databases.WFDB_Rhythm_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Non_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Rhythm_Annotations.html">torch_ecg.databases.base.WFDB_Rhythm_Annotations</a></li>
 </ul>
 </details></li>
 
@@ -702,24 +688,26 @@ used to keep a record in the checkpoints.</p></li>
 <li><p><strong>train_config</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – <p>The configuration of the training,
 including configurations for the data loader, for the optimization, etc.
 Will also be recorded in the checkpoints.
-<cite>train_config</cite> should at least contain the following keys:
-- “monitor”: str
-- “loss”: str
-- “n_epochs”: int
-- “batch_size”: int
-- “learning_rate”: float
-- “lr_scheduler”: str</p>
-<blockquote>
-<div><ul>
+<cite>train_config</cite> should at least contain the following keys:</p>
+<ul>
+<li><p>”monitor”: str</p></li>
+<li><p>”loss”: str</p></li>
+<li><p>”n_epochs”: int</p></li>
+<li><p>”batch_size”: int</p></li>
+<li><p>”learning_rate”: float</p></li>
+<li><p>”lr_scheduler”: str</p>
+<ul>
 <li><p>”lr_step_size”: int, optional, depending on the scheduler</p></li>
 <li><p>”lr_gamma”: float, optional, depending on the scheduler</p></li>
 <li><p>”max_lr”: float, optional, depending on the scheduler</p></li>
 </ul>
-</div></blockquote>
+</li>
+<li><p>”optimizer”: str</p>
 <ul>
-<li><p>”optimizer”: str
-- “decay”: float, optional, depending on the optimizer
-- “momentum”: float, optional, depending on the optimizer</p></li>
+<li><p>”decay”: float, optional, depending on the optimizer</p></li>
+<li><p>”momentum”: float, optional, depending on the optimizer</p></li>
+</ul>
+</li>
 </ul>
 </p></li>
 <li><p><strong>collate_fn</strong> (<em>callable</em><em>, </em><em>optional</em>) – <p>The collate function for the data loader,
@@ -990,7 +978,7 @@ Returns <code class="docutils literal notranslate"><span class="pre">None</span>
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

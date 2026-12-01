@@ -215,13 +215,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -356,13 +349,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
   </ul>
 </nav></div>
           
@@ -447,9 +433,9 @@
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.BeatAnn.html">BeatAnn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.DataBaseInfo.html">DataBaseInfo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.list_databases.html">torch_ecg.databases.list_databases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Beat_Annotations.html">torch_ecg.databases.WFDB_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.WFDB_Non_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Rhythm_Annotations.html">torch_ecg.databases.WFDB_Rhythm_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Non_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Rhythm_Annotations.html">torch_ecg.databases.base.WFDB_Rhythm_Annotations</a></li>
 </ul>
 </details></li>
 
@@ -702,12 +688,10 @@ originally proposed in <a class="footnote-reference brackets" href="#v1" id="id1
 <li><p><strong>in_channels</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of channels in the input.</p></li>
 <li><p><strong>config</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – <p>Other hyper-parameters of the Module, ref. corresponding config file.
 key word arguments that have to be set in 3 sub-dict,
-namely in “entry_flow”, “middle_flow”, and “exit_flow”, including
-- out_channels: int,</p>
-<blockquote>
-<div><p>number of channels of the output.</p>
-</div></blockquote>
+namely in “entry_flow”, “middle_flow”, and “exit_flow”, including</p>
 <ul>
+<li><p>out_channels: int,
+number of channels of the output.</p></li>
 <li><p>kernel_size: int,
 kernel size of down sampling.
 If not specified, defaults to <cite>down_scale</cite>.</p></li>
@@ -885,7 +869,7 @@ of shape <code class="docutils literal notranslate"><span class="pre">(batch_siz
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

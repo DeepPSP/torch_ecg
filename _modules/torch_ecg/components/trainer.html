@@ -212,13 +212,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -348,13 +341,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../CHANGELOG.html">
     Changelog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../history.html">
-    Version history
   </a>
 </li>
 
@@ -526,18 +512,23 @@
 <span class="sd">        including configurations for the data loader, for the optimization, etc.</span>
 <span class="sd">        Will also be recorded in the checkpoints.</span>
 <span class="sd">        `train_config` should at least contain the following keys:</span>
+
 <span class="sd">        - "monitor": str</span>
 <span class="sd">        - "loss": str</span>
 <span class="sd">        - "n_epochs": int</span>
 <span class="sd">        - "batch_size": int</span>
 <span class="sd">        - "learning_rate": float</span>
 <span class="sd">        - "lr_scheduler": str</span>
+
 <span class="sd">          - "lr_step_size": int, optional, depending on the scheduler</span>
 <span class="sd">          - "lr_gamma": float, optional, depending on the scheduler</span>
 <span class="sd">          - "max_lr": float, optional, depending on the scheduler</span>
+
 <span class="sd">        - "optimizer": str</span>
+
 <span class="sd">          - "decay": float, optional, depending on the optimizer</span>
 <span class="sd">          - "momentum": float, optional, depending on the optimizer</span>
+
 <span class="sd">    collate_fn : callable, optional</span>
 <span class="sd">        The collate function for the data loader,</span>
 <span class="sd">        defaults to :meth:`default_collate_fn`.</span>
@@ -1453,7 +1444,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

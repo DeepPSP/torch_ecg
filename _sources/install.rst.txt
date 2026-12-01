@@ -27,6 +27,6 @@ or use pip directly via:
 
     :code:`torch_ecg` downloads PhysioNet databases from the
     :code:`physionet-open` AWS S3 bucket by default.  Install the `AWS
-    CLI <https://docs.aws.amazon/cli/latest/userguide/getting-started-install.html>`__
+    CLI <https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html>`__
     for the fastest download path; without it, a pure-Python
     :code:`boto3` backend is used (same source, somewhat slower).

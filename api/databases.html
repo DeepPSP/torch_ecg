@@ -215,13 +215,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -356,13 +349,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../history.html">
-    Version history
-  </a>
-</li>
-
   </ul>
 </nav></div>
           
@@ -447,9 +433,9 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.BeatAnn.html">BeatAnn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.DataBaseInfo.html">DataBaseInfo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.list_databases.html">torch_ecg.databases.list_databases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.WFDB_Beat_Annotations.html">torch_ecg.databases.WFDB_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.WFDB_Non_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.WFDB_Rhythm_Annotations.html">torch_ecg.databases.WFDB_Rhythm_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.base.WFDB_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.base.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Non_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.base.WFDB_Rhythm_Annotations.html">torch_ecg.databases.base.WFDB_Rhythm_Annotations</a></li>
 </ul>
 </details></li>
 
@@ -683,12 +669,12 @@
 <p>This module contains ECG database readers.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#base-classes" id="id8">Base classes</a></p></li>
-<li><p><a class="reference internal" href="#physionet-database-readers" id="id9">PhysioNet database readers</a></p></li>
-<li><p><a class="reference internal" href="#cpsc-database-readers" id="id10">CPSC database readers</a></p></li>
-<li><p><a class="reference internal" href="#nsrr-database-readers" id="id11">NSRR database readers</a></p></li>
-<li><p><a class="reference internal" href="#other-database-readers" id="id12">Other database readers</a></p></li>
-<li><p><a class="reference internal" href="#miscellaneous" id="id13">Miscellaneous</a></p></li>
+<li><p><a class="reference internal" href="#base-classes" id="id2">Base classes</a></p></li>
+<li><p><a class="reference internal" href="#physionet-database-readers" id="id3">PhysioNet database readers</a></p></li>
+<li><p><a class="reference internal" href="#cpsc-database-readers" id="id4">CPSC database readers</a></p></li>
+<li><p><a class="reference internal" href="#nsrr-database-readers" id="id5">NSRR database readers</a></p></li>
+<li><p><a class="reference internal" href="#other-database-readers" id="id6">Other database readers</a></p></li>
+<li><p><a class="reference internal" href="#miscellaneous" id="id7">Miscellaneous</a></p></li>
 </ul>
 </nav>
 <section id="base-classes">
@@ -810,14 +796,14 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/torch_ecg.databases.list_databases.html#torch_ecg.databases.list_databases" title="torch_ecg.databases.list_databases"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_databases</span></code></a>()</p></td>
 <td><p>List the names of all database reader classes available in this module (base classes excluded).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torch_ecg.databases.WFDB_Beat_Annotations.html#torch_ecg.databases.WFDB_Beat_Annotations" title="torch_ecg.databases.WFDB_Beat_Annotations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WFDB_Beat_Annotations</span></code></a></p></td>
-<td><p>dict() -&gt; new empty dictionary dict(mapping) -&gt; new dictionary initialized from a mapping object's     (key, value) pairs dict(iterable) -&gt; new dictionary initialized as if via:     d = {}     for k, v in iterable:         d[k] = v dict(<a href="#id1"><span class="problematic" id="id2">**</span></a>kwargs) -&gt; new dictionary initialized with the name=value pairs     in the keyword argument list. For example:  dict(one=1, two=2).</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/torch_ecg.databases.base.WFDB_Beat_Annotations.html#torch_ecg.databases.base.WFDB_Beat_Annotations" title="torch_ecg.databases.base.WFDB_Beat_Annotations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WFDB_Beat_Annotations</span></code></a></p></td>
+<td><p>WFDB annotations that mark beats, mapped to their meanings.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torch_ecg.databases.WFDB_Non_Beat_Annotations.html#torch_ecg.databases.WFDB_Non_Beat_Annotations" title="torch_ecg.databases.WFDB_Non_Beat_Annotations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WFDB_Non_Beat_Annotations</span></code></a></p></td>
-<td><p>dict() -&gt; new empty dictionary dict(mapping) -&gt; new dictionary initialized from a mapping object's     (key, value) pairs dict(iterable) -&gt; new dictionary initialized as if via:     d = {}     for k, v in iterable:         d[k] = v dict(<a href="#id3"><span class="problematic" id="id4">**</span></a>kwargs) -&gt; new dictionary initialized with the name=value pairs     in the keyword argument list. For example:  dict(one=1, two=2).</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/torch_ecg.databases.base.WFDB_Non_Beat_Annotations.html#torch_ecg.databases.base.WFDB_Non_Beat_Annotations" title="torch_ecg.databases.base.WFDB_Non_Beat_Annotations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WFDB_Non_Beat_Annotations</span></code></a></p></td>
+<td><p>WFDB annotations that do not mark beats, mapped to their meanings.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torch_ecg.databases.WFDB_Rhythm_Annotations.html#torch_ecg.databases.WFDB_Rhythm_Annotations" title="torch_ecg.databases.WFDB_Rhythm_Annotations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WFDB_Rhythm_Annotations</span></code></a></p></td>
-<td><p>dict() -&gt; new empty dictionary dict(mapping) -&gt; new dictionary initialized from a mapping object's     (key, value) pairs dict(iterable) -&gt; new dictionary initialized as if via:     d = {}     for k, v in iterable:         d[k] = v dict(<a href="#id5"><span class="problematic" id="id6">**</span></a>kwargs) -&gt; new dictionary initialized with the name=value pairs     in the keyword argument list. For example:  dict(one=1, two=2).</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/torch_ecg.databases.base.WFDB_Rhythm_Annotations.html#torch_ecg.databases.base.WFDB_Rhythm_Annotations" title="torch_ecg.databases.base.WFDB_Rhythm_Annotations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WFDB_Rhythm_Annotations</span></code></a></p></td>
+<td><p>WFDB annotations that mark rhythms, mapped to their meanings.</p></td>
 </tr>
 </tbody>
 </table>
@@ -947,7 +933,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

@@ -212,13 +212,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -348,13 +341,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../../CHANGELOG.html">
     Changelog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../../history.html">
-    Version history
   </a>
 </li>
 
@@ -682,11 +668,12 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">UpDoubleConv</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">,</span> <span class="n">SizeMixin</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Upsampling block of the U-Net architecture.</span>
 
-<span class="sd">    Upscaling then double conv, with input of corr. down layer concatenated</span>
-<span class="sd">    up sampling --&gt; conv (conv --&gt; conv)</span>
-<span class="sd">        ^</span>
-<span class="sd">        |</span>
-<span class="sd">    extra input</span>
+<span class="sd">    Upscaling then double conv, with input of corr. down layer concatenated::</span>
+
+<span class="sd">        up sampling --&gt; conv (conv --&gt; conv)</span>
+<span class="sd">            ^</span>
+<span class="sd">            |</span>
+<span class="sd">        extra input</span>
 
 <span class="sd">    Channels are shrinked after up sampling.</span>
 
@@ -1081,7 +1068,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

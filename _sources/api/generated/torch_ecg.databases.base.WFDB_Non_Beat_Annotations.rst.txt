@@ -1,0 +1,6 @@
+﻿torch\_ecg.databases.base.WFDB\_Non\_Beat\_Annotations
+======================================================
+
+.. currentmodule:: torch_ecg.databases.base
+
+.. autodata:: WFDB_Non_Beat_Annotations

@@ -212,13 +212,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -348,13 +341,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../CHANGELOG.html">
     Changelog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../history.html">
-    Version history
   </a>
 </li>
 
@@ -1099,7 +1085,7 @@
 <span class="sd">        Path to the log txt file.</span>
 <span class="sd">    epoch_startswith : str, default "Train epoch_"</span>
 <span class="sd">        Indicator of the start of the start of an epoch</span>
-<span class="sd">    scalar_startswith : str or Iterable[str], default "train/|test/"</span>
+<span class="sd">    scalar_startswith : str or Iterable[str], default ``"train/|test/"``</span>
 <span class="sd">        Indicators of the scalar recordings.</span>
 <span class="sd">        If is :class:`str`, should be indicators separated by ``"|"``.</span>
 
@@ -1280,23 +1266,27 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">func_or_cls</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="s2">""</span>
-        <span class="n">pattern</span> <span class="o">=</span> <span class="s2">"(</span><span class="se">\\</span><span class="s2">s^</span><span class="se">\n</span><span class="s2">){1,}"</span>
         <span class="k">if</span> <span class="n">mode</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"replace"</span><span class="p">:</span>
             <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">doc</span>
-        <span class="k">elif</span> <span class="n">mode</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"append"</span><span class="p">:</span>
-            <span class="n">tmp</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>
-            <span class="n">new_lines</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">tmp</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)))</span>
-            <span class="n">tmp</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">doc</span><span class="p">)</span>
-            <span class="n">new_lines</span> <span class="o">-=</span> <span class="nb">len</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">tmp</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">))</span>
-            <span class="n">new_lines</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">new_lines</span><span class="p">)</span> <span class="o">*</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">+=</span> <span class="n">new_lines</span> <span class="o">+</span> <span class="n">doc</span>
-        <span class="k">elif</span> <span class="n">mode</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"prepend"</span><span class="p">:</span>
-            <span class="n">tmp</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">doc</span><span class="p">)</span>
-            <span class="n">new_lines</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">tmp</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)))</span>
-            <span class="n">tmp</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>
-            <span class="n">new_lines</span> <span class="o">-=</span> <span class="nb">len</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">tmp</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">))</span>
-            <span class="n">new_lines</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">new_lines</span><span class="p">)</span> <span class="o">*</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">doc</span> <span class="o">+</span> <span class="n">new_lines</span> <span class="o">+</span> <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span>
+        <span class="k">elif</span> <span class="n">mode</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"append"</span><span class="p">,</span> <span class="s2">"prepend"</span><span class="p">]:</span>
+            <span class="c1"># the two parts are dedented separately, and multi-line parts are separated</span>
+            <span class="c1"># by a blank line.  ``doc`` is a plain string that keeps the indentation of the</span>
+            <span class="c1"># source, whereas the docstring of the decorated object keeps it only up to</span>
+            <span class="c1"># Python 3.12 (dedented by the compiler since 3.13): a plain string can be</span>
+            <span class="c1"># uniformly indented, and a docstring as stored up to 3.12 has its summary</span>
+            <span class="c1"># line at column 0 and the other lines indented.  ``inspect.cleandoc``</span>
+            <span class="c1"># handles both, since it removes, like the compiler, the indentation common</span>
+            <span class="c1"># to the lines after the first</span>
+            <span class="n">own_doc</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">cleandoc</span><span class="p">(</span><span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>
+            <span class="n">new_doc</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">cleandoc</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">own_doc</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">new_doc</span><span class="p">:</span>
+                <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">own_doc</span> <span class="ow">or</span> <span class="n">new_doc</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">new_lines</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">if</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">own_doc</span> <span class="ow">and</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">new_doc</span> <span class="k">else</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span>
+                <span class="k">if</span> <span class="n">mode</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"prepend"</span><span class="p">:</span>
+                    <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">new_doc</span> <span class="o">+</span> <span class="n">new_lines</span> <span class="o">+</span> <span class="n">own_doc</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">func_or_cls</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">own_doc</span> <span class="o">+</span> <span class="n">new_lines</span> <span class="o">+</span> <span class="n">new_doc</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mode `</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">` is not supported"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">func_or_cls</span>
@@ -1507,6 +1497,7 @@
 <span class="sd">            The series data to compute its moving average.</span>
 <span class="sd">        method : str</span>
 <span class="sd">            method for computing moving average, can be one of</span>
+
 <span class="sd">            - "sma", "simple", "simple moving average";</span>
 <span class="sd">            - "ema", "ewma", "exponential", "exponential weighted",</span>
 <span class="sd">              "exponential moving average", "exponential weighted moving average";</span>
@@ -2437,7 +2428,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

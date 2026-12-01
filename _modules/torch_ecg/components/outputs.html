@@ -212,13 +212,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -348,13 +341,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../CHANGELOG.html">
     Changelog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../history.html">
-    Version history
   </a>
 </li>
 
@@ -694,6 +680,8 @@
 
     <span class="vm">__name__</span> <span class="o">=</span> <span class="s2">"SequenceTaggingOutput"</span>
 
+<div class="viewcode-block" id="SequenceTaggingOutput.required_fields">
+<a class="viewcode-back" href="../../../api/generated/torch_ecg.components.SequenceTaggingOutput.html#torch_ecg.components.SequenceTaggingOutput.required_fields">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">required_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""The required fields of the output class."""</span>
         <span class="k">return</span> <span class="nb">set</span><span class="p">(</span>
@@ -702,8 +690,11 @@
                 <span class="s2">"prob"</span><span class="p">,</span>
                 <span class="s2">"pred"</span><span class="p">,</span>
             <span class="p">]</span>
-        <span class="p">)</span>
+        <span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="SequenceTaggingOutput.compute_metrics">
+<a class="viewcode-back" href="../../../api/generated/torch_ecg.components.SequenceTaggingOutput.html#torch_ecg.components.SequenceTaggingOutput.compute_metrics">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_metrics</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">macro</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ClassificationMetrics</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compute metrics from the output.</span>
 
@@ -728,12 +719,12 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">pred</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pred</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])),</span>
             <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">classes</span><span class="p">),</span>
         <span class="p">)</span></div>
+</div>
 
 
 
 <span class="c1"># alias</span>
 <span class="n">SequenceLabellingOutput</span> <span class="o">=</span> <span class="n">SequenceTaggingOutput</span>
-<span class="n">SequenceLabellingOutput</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">=</span> <span class="s2">"SequenceLabellingOutput"</span>
 
 
 <div class="viewcode-block" id="WaveDelineationOutput">
@@ -916,7 +907,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

@@ -212,13 +212,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -348,13 +341,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../CHANGELOG.html">
     Changelog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../history.html">
-    Version history
   </a>
 </li>
 
@@ -626,7 +612,9 @@
                 <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">attn_choice</span><span class="p">:</span>
                     <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"transformer"</span><span class="p">,</span> <span class="s2">"transformer_encoder"</span><span class="p">]:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">input_size</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"sa"</span><span class="p">,</span> <span class="s2">"self_attention"</span><span class="p">,</span> <span class="s2">"multi_head_attention"</span><span class="p">,</span> <span class="s2">"attentive_pooling"</span><span class="p">]:</span>
+                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"sa"</span><span class="p">,</span> <span class="s2">"self_attention"</span><span class="p">,</span> <span class="s2">"multi_head_attention"</span><span class="p">]:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">embed_dim</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
+                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"attentive_pooling"</span><span class="p">:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">in_features</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
                     <span class="k">else</span><span class="p">:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">in_channels</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
@@ -793,6 +781,7 @@
 <span class="sd">        -------</span>
 <span class="sd">        output : BaseOutput</span>
 <span class="sd">            The output of the inference method, including the following items:</span>
+
 <span class="sd">            - prob: numpy.ndarray or torch.Tensor,</span>
 <span class="sd">              scalar predictions, (and binary predictions if `class_names` is True).</span>
 <span class="sd">            - pred: numpy.ndarray or torch.Tensor,</span>
@@ -1030,7 +1019,9 @@
                 <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">attn_choice</span><span class="p">:</span>
                     <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"transformer"</span><span class="p">,</span> <span class="s2">"transformer_encoder"</span><span class="p">]:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">input_size</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"sa"</span><span class="p">,</span> <span class="s2">"self_attention"</span><span class="p">,</span> <span class="s2">"multi_head_attention"</span><span class="p">,</span> <span class="s2">"attentive_pooling"</span><span class="p">]:</span>
+                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"sa"</span><span class="p">,</span> <span class="s2">"self_attention"</span><span class="p">,</span> <span class="s2">"multi_head_attention"</span><span class="p">]:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">embed_dim</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
+                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"attentive_pooling"</span><span class="p">:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">in_features</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
                     <span class="k">else</span><span class="p">:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">in_channels</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
@@ -1205,6 +1196,7 @@
 <span class="sd">        -------</span>
 <span class="sd">        output : BaseOutput</span>
 <span class="sd">            The output of the inference method, including the following items:</span>
+
 <span class="sd">            - prob: numpy.ndarray or torch.Tensor,</span>
 <span class="sd">              scalar predictions, (and binary predictions if `class_names` is True).</span>
 <span class="sd">            - pred: numpy.ndarray or torch.Tensor,</span>
@@ -1314,7 +1306,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

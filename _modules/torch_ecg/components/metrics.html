@@ -212,13 +212,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -348,13 +341,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../CHANGELOG.html">
     Changelog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../history.html">
-    Version history
   </a>
 </li>
 
@@ -855,6 +841,21 @@
 <div class="viewcode-block" id="RPeaksDetectionMetrics.compute">
 <a class="viewcode-back" href="../../../api/generated/torch_ecg.components.RPeaksDetectionMetrics.html#torch_ecg.components.RPeaksDetectionMetrics.compute">[docs]</a>
     <span class="nd">@add_docstring</span><span class="p">(</span>
+<span class="w">        </span><span class="sd">"""</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; labels = [np.array([500, 1000])]</span>
+<span class="sd">        &gt;&gt;&gt; outputs = [np.array([500, 700, 1000])]  # a false positive at 700</span>
+<span class="sd">        &gt;&gt;&gt; metrics = RPeaksDetectionMetrics()</span>
+<span class="sd">        &gt;&gt;&gt; metrics = metrics.compute(labels, outputs, fs=500)</span>
+<span class="sd">        &gt;&gt;&gt; metrics.qrs_score</span>
+<span class="sd">        0.7</span>
+
+<span class="sd">        """</span><span class="p">,</span>
+        <span class="n">mode</span><span class="o">=</span><span class="s2">"append"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="nd">@add_docstring</span><span class="p">(</span>
         <span class="n">QRS_score</span><span class="o">.</span><span class="vm">__doc__</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"rpeaks_truths"</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">)</span>
         <span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"rpeaks_preds"</span><span class="p">,</span> <span class="s2">"outputs"</span><span class="p">)</span>
         <span class="o">.</span><span class="n">replace</span><span class="p">(</span>
@@ -866,19 +867,6 @@
             <span class="s2">"Accuracy of predictions."</span><span class="p">,</span>
             <span class="s2">"The metrics object itself with the computed metrics."</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">" </span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-        <span class="o">+</span> <span class="s2">"""</span>
-
-<span class="s2">        Examples</span>
-<span class="s2">        --------</span>
-<span class="s2">        &gt;&gt;&gt; labels = [np.array([500, 1000])]</span>
-<span class="s2">        &gt;&gt;&gt; outputs = [np.array([500, 700, 1000])]  # a false positive at 700</span>
-<span class="s2">        &gt;&gt;&gt; metrics = RPeaksDetectionMetrics()</span>
-<span class="s2">        &gt;&gt;&gt; metrics = metrics.compute(labels, outputs, fs=500)</span>
-<span class="s2">        &gt;&gt;&gt; metrics.qrs_score</span>
-<span class="s2">        0.7</span>
-
-<span class="s2">        """</span>
     <span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -1183,7 +1171,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       

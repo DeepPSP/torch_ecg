@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link id="favicon" rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/3a-62-65-61-74-69-6e-67-5f-68-65-61-72-74-3a.png">
-    <title>torch_ecg.databases.WFDB_Beat_Annotations &#8212; torch-ecg 0.0.33 documentation</title>
+    <title>torch_ecg.databases.base.WFDB_Beat_Annotations &#8212; torch-ecg 0.0.33 documentation</title>
   
   
   
@@ -54,11 +54,11 @@
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../../_static/js/codeblock.js?v=82bf629b"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/torch_ecg.databases.WFDB_Beat_Annotations';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/torch_ecg.databases.base.WFDB_Beat_Annotations';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="torch_ecg.databases.WFDB_Non_Beat_Annotations" href="torch_ecg.databases.WFDB_Non_Beat_Annotations.html" />
+    <link rel="next" title="torch_ecg.databases.base.WFDB_Non_Beat_Annotations" href="torch_ecg.databases.base.WFDB_Non_Beat_Annotations.html" />
     <link rel="prev" title="torch_ecg.databases.list_databases" href="torch_ecg.databases.list_databases.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -215,13 +215,6 @@
   </a>
 </li>
 
-
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
                 </ul>
             </li>
             
@@ -356,13 +349,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../history.html">
-    Version history
-  </a>
-</li>
-
   </ul>
 </nav></div>
           
@@ -447,9 +433,9 @@
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.BeatAnn.html">BeatAnn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.DataBaseInfo.html">DataBaseInfo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.list_databases.html">torch_ecg.databases.list_databases</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">torch_ecg.databases.WFDB_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.WFDB_Non_Beat_Annotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.WFDB_Rhythm_Annotations.html">torch_ecg.databases.WFDB_Rhythm_Annotations</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">torch_ecg.databases.base.WFDB_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Non_Beat_Annotations.html">torch_ecg.databases.base.WFDB_Non_Beat_Annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base.WFDB_Rhythm_Annotations.html">torch_ecg.databases.base.WFDB_Rhythm_Annotations</a></li>
 </ul>
 </details></li>
 
@@ -664,7 +650,7 @@
     
     <li class="breadcrumb-item"><a href="../databases.html" class="nav-link">torch_ecg.databases</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">torch_ecg.databases.WFDB_Beat_Annotations</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">torch_ecg.databases.base.WFDB_Beat_Annotations</span></li>
   </ul>
 </nav>
 </div>
@@ -681,26 +667,12 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="torch-ecg-databases-wfdb-beat-annotations">
-<h1>torch_ecg.databases.WFDB_Beat_Annotations<a class="headerlink" href="#torch-ecg-databases-wfdb-beat-annotations" title="Link to this heading">#</a></h1>
+  <section id="torch-ecg-databases-base-wfdb-beat-annotations">
+<h1>torch_ecg.databases.base.WFDB_Beat_Annotations<a class="headerlink" href="#torch-ecg-databases-base-wfdb-beat-annotations" title="Link to this heading">#</a></h1>
 <dl class="py data">
-<dt class="sig sig-object py" id="torch_ecg.databases.WFDB_Beat_Annotations">
-<span class="sig-prename descclassname"><span class="pre">torch_ecg.databases.</span></span><span class="sig-name descname"><span class="pre">WFDB_Beat_Annotations</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'/':</span> <span class="pre">'Paced</span> <span class="pre">beat',</span> <span class="pre">'?':</span> <span class="pre">'Beat</span> <span class="pre">not</span> <span class="pre">classified</span> <span class="pre">during</span> <span class="pre">learning',</span> <span class="pre">'A':</span> <span class="pre">'Atrial</span> <span class="pre">premature</span> <span class="pre">beat',</span> <span class="pre">'B':</span> <span class="pre">'Bundle</span> <span class="pre">branch</span> <span class="pre">block</span> <span class="pre">beat</span> <span class="pre">(unspecified)',</span> <span class="pre">'E':</span> <span class="pre">'Ventricular</span> <span class="pre">escape</span> <span class="pre">beat',</span> <span class="pre">'F':</span> <span class="pre">'Fusion</span> <span class="pre">of</span> <span class="pre">ventricular</span> <span class="pre">and</span> <span class="pre">normal</span> <span class="pre">beat',</span> <span class="pre">'J':</span> <span class="pre">'Nodal</span> <span class="pre">(junctional)</span> <span class="pre">premature</span> <span class="pre">beat',</span> <span class="pre">'L':</span> <span class="pre">'Left</span> <span class="pre">bundle</span> <span class="pre">branch</span> <span class="pre">block</span> <span class="pre">beat',</span> <span class="pre">'N':</span> <span class="pre">'Normal</span> <span class="pre">beat',</span> <span class="pre">'Q':</span> <span class="pre">'Unclassifiable</span> <span class="pre">beat',</span> <span class="pre">'R':</span> <span class="pre">'Right</span> <span class="pre">bundle</span> <span class="pre">branch</span> <span class="pre">block</span> <span class="pre">beat',</span> <span class="pre">'S':</span> <span class="pre">'Supraventricular</span> <span class="pre">premature</span> <span class="pre">or</span> <span class="pre">ectopic</span> <span class="pre">beat</span> <span class="pre">(atrial</span> <span class="pre">or</span> <span class="pre">nodal)',</span> <span class="pre">'V':</span> <span class="pre">'Premature</span> <span class="pre">ventricular</span> <span class="pre">contraction',</span> <span class="pre">'a':</span> <span class="pre">'Aberrated</span> <span class="pre">atrial</span> <span class="pre">premature</span> <span class="pre">beat',</span> <span class="pre">'e':</span> <span class="pre">'Atrial</span> <span class="pre">escape</span> <span class="pre">beat',</span> <span class="pre">'f':</span> <span class="pre">'Fusion</span> <span class="pre">of</span> <span class="pre">paced</span> <span class="pre">and</span> <span class="pre">normal</span> <span class="pre">beat',</span> <span class="pre">'j':</span> <span class="pre">'Nodal</span> <span class="pre">(junctional)</span> <span class="pre">escape</span> <span class="pre">beat',</span> <span class="pre">'n':</span> <span class="pre">'Supraventricular</span> <span class="pre">escape</span> <span class="pre">beat</span> <span class="pre">(atrial</span> <span class="pre">or</span> <span class="pre">nodal)',</span> <span class="pre">'r':</span> <span class="pre">'R-on-T</span> <span class="pre">premature</span> <span class="pre">ventricular</span> <span class="pre">contraction'}</span></span><a class="headerlink" href="#torch_ecg.databases.WFDB_Beat_Annotations" title="Link to this definition">#</a></dt>
-<dd><p>dict() -&gt; new empty dictionary
-dict(mapping) -&gt; new dictionary initialized from a mapping object’s</p>
-<blockquote>
-<div><p>(key, value) pairs</p>
-</div></blockquote>
-<dl>
-<dt>dict(iterable) -&gt; new dictionary initialized as if via:</dt><dd><p>d = {}
-for k, v in iterable:</p>
-<blockquote>
-<div><p>d[k] = v</p>
-</div></blockquote>
-</dd>
-<dt>dict(<a href="#id1"><span class="problematic" id="id2">**</span></a>kwargs) -&gt; new dictionary initialized with the name=value pairs</dt><dd><p>in the keyword argument list.  For example:  dict(one=1, two=2)</p>
-</dd>
-</dl>
+<dt class="sig sig-object py" id="torch_ecg.databases.base.WFDB_Beat_Annotations">
+<span class="sig-prename descclassname"><span class="pre">torch_ecg.databases.base.</span></span><span class="sig-name descname"><span class="pre">WFDB_Beat_Annotations</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'/':</span> <span class="pre">'Paced</span> <span class="pre">beat',</span> <span class="pre">'?':</span> <span class="pre">'Beat</span> <span class="pre">not</span> <span class="pre">classified</span> <span class="pre">during</span> <span class="pre">learning',</span> <span class="pre">'A':</span> <span class="pre">'Atrial</span> <span class="pre">premature</span> <span class="pre">beat',</span> <span class="pre">'B':</span> <span class="pre">'Bundle</span> <span class="pre">branch</span> <span class="pre">block</span> <span class="pre">beat</span> <span class="pre">(unspecified)',</span> <span class="pre">'E':</span> <span class="pre">'Ventricular</span> <span class="pre">escape</span> <span class="pre">beat',</span> <span class="pre">'F':</span> <span class="pre">'Fusion</span> <span class="pre">of</span> <span class="pre">ventricular</span> <span class="pre">and</span> <span class="pre">normal</span> <span class="pre">beat',</span> <span class="pre">'J':</span> <span class="pre">'Nodal</span> <span class="pre">(junctional)</span> <span class="pre">premature</span> <span class="pre">beat',</span> <span class="pre">'L':</span> <span class="pre">'Left</span> <span class="pre">bundle</span> <span class="pre">branch</span> <span class="pre">block</span> <span class="pre">beat',</span> <span class="pre">'N':</span> <span class="pre">'Normal</span> <span class="pre">beat',</span> <span class="pre">'Q':</span> <span class="pre">'Unclassifiable</span> <span class="pre">beat',</span> <span class="pre">'R':</span> <span class="pre">'Right</span> <span class="pre">bundle</span> <span class="pre">branch</span> <span class="pre">block</span> <span class="pre">beat',</span> <span class="pre">'S':</span> <span class="pre">'Supraventricular</span> <span class="pre">premature</span> <span class="pre">or</span> <span class="pre">ectopic</span> <span class="pre">beat</span> <span class="pre">(atrial</span> <span class="pre">or</span> <span class="pre">nodal)',</span> <span class="pre">'V':</span> <span class="pre">'Premature</span> <span class="pre">ventricular</span> <span class="pre">contraction',</span> <span class="pre">'a':</span> <span class="pre">'Aberrated</span> <span class="pre">atrial</span> <span class="pre">premature</span> <span class="pre">beat',</span> <span class="pre">'e':</span> <span class="pre">'Atrial</span> <span class="pre">escape</span> <span class="pre">beat',</span> <span class="pre">'f':</span> <span class="pre">'Fusion</span> <span class="pre">of</span> <span class="pre">paced</span> <span class="pre">and</span> <span class="pre">normal</span> <span class="pre">beat',</span> <span class="pre">'j':</span> <span class="pre">'Nodal</span> <span class="pre">(junctional)</span> <span class="pre">escape</span> <span class="pre">beat',</span> <span class="pre">'n':</span> <span class="pre">'Supraventricular</span> <span class="pre">escape</span> <span class="pre">beat</span> <span class="pre">(atrial</span> <span class="pre">or</span> <span class="pre">nodal)',</span> <span class="pre">'r':</span> <span class="pre">'R-on-T</span> <span class="pre">premature</span> <span class="pre">ventricular</span> <span class="pre">contraction'}</span></span><a class="headerlink" href="#torch_ecg.databases.base.WFDB_Beat_Annotations" title="Link to this definition">#</a></dt>
+<dd><p>WFDB annotations that mark beats, mapped to their meanings.</p>
 </dd></dl>
 
 </section>
@@ -725,11 +697,11 @@ for k, v in iterable:</p>
       </div>
     </a>
     <a class="right-next"
-       href="torch_ecg.databases.WFDB_Non_Beat_Annotations.html"
+       href="torch_ecg.databases.base.WFDB_Non_Beat_Annotations.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">torch_ecg.databases.WFDB_Non_Beat_Annotations</p>
+        <p class="prev-next-title">torch_ecg.databases.base.WFDB_Non_Beat_Annotations</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -752,7 +724,7 @@ for k, v in iterable:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#torch_ecg.databases.WFDB_Beat_Annotations"><code class="docutils literal notranslate"><span class="pre">WFDB_Beat_Annotations</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#torch_ecg.databases.base.WFDB_Beat_Annotations"><code class="docutils literal notranslate"><span class="pre">WFDB_Beat_Annotations</span></code></a></li>
 </ul>
   </nav></div>
 
@@ -790,7 +762,7 @@ for k, v in iterable:</p>
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
   </p>
 </div>
       
