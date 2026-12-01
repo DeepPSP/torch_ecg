@@ -62,6 +62,11 @@ Changed
 Fixed
 ~~~~~
 
+- Fix ``AsymmetricLoss`` with ``implementation="deep-psp"``: the
+  focusing factor of the negative term used the unshifted probability
+  instead of ``max(p - prob_margin, 0)``, and with
+  ``disable_torch_grad_focal_loss=True`` the focal weights were
+  missing from the gradients.
 - ``import torch_ecg`` no longer fails when no home directory can be
   determined (``HOME`` unset for a UID without a ``/etc/passwd``
   entry, as in minimal container images or on HPC nodes). The cache
