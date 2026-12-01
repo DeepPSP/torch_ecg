@@ -207,7 +207,7 @@ with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.St
         train_config=train_config,
         device=DEFAULTS.device,
     )
-    best_state_dict = trainer.train()
+    trainer.train()
 
 print(f"training set: {trainer.n_train} records, validation set: {trainer.n_val} records")
 print(f"best model: epoch {trainer.best_epoch}, {train_config.monitor} = {trainer.best_eval_res[train_config.monitor]:.3f}")
