@@ -62,6 +62,11 @@ Changed
 Fixed
 ~~~~~
 
+- Follow the CPSC challenge websites to their new addresses
+  (``https://www.pastconf.com/icbeb/``) in the readers and the
+  READMEs. ``CPSC2018`` downloads its labels from there; the
+  archives of its training set are still missing at the links of
+  the website.
 - Fix ``AsymmetricLoss`` with ``implementation="deep-psp"``: the
   focusing factor of the negative term used the unshifted probability
   instead of ``max(p - prob_margin, 0)``, and with

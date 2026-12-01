@@ -1,6 +1,6 @@
 # CPSC2019: multi-architecture R-peak detection benchmark
 
-Benchmark example for [CPSC2019](http://2019.icbeb.org/Challenge.html)
+Benchmark example for [CPSC2019](https://www.pastconf.com/icbeb/2019/Challenge.html)
 (single-lead ECG R-peak detection), with **three architectures** to
 compare (hence "multi"): a sequence-labelling CRNN
 (`--arch seq_lab_crnn`), a plain UNet (`--arch unet`) and a

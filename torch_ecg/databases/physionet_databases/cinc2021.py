@@ -180,7 +180,7 @@ _CINC2021_INFO = DataBaseInfo(
         "https://moody-challenge.physionet.org/2021/",
         "https://physionet.org/content/challenge-2021/",
         "https://moody-challenge.physionet.org/2020/",
-        "http://2018.icbeb.org/",
+        "https://www.pastconf.com/icbeb/2018/Challenge.html",
         "https://physionet.org/content/incartdb/",
         "https://physionet.org/content/ptbdb/",
         "https://physionet.org/content/ptb-xl/",

@@ -8,7 +8,7 @@ The task-specific model configurations are kept here.
 
 References
 ----------
-[1] http://2020.icbeb.org/CSPC2021
+[1] https://www.pastconf.com/icbeb/2021/CPSC2021.html
 """
 
 from copy import deepcopy

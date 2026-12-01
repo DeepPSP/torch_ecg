@@ -1,7 +1,7 @@
 # CPSC2020: premature beat detection benchmark
 
 Benchmark example for the [3rd China Physiological Signal Challenge
-2020](http://www.icbeb.org/CSPC2020) — searching for premature
+2020](https://www.pastconf.com/icbeb/2020/CSPC2020.html) — searching for premature
 ventricular contractions (PVC) and supraventricular premature beats
 (SPB) from long-term single-lead ECGs — built on the library: the
 reader and the official challenge score come from `torch_ecg`
@@ -73,7 +73,7 @@ Observations:
 
 ## Evaluation result
 
-[Evaluation result](http://www.icbeb.org/CSPC2020) on the final full
+[Evaluation result](https://www.pastconf.com/icbeb/2020/CSPC2020.html) on the final full
 hidden test set (not fully listed)
 
 ![final_eval_img](images/CPSC2020_final_result.png)
