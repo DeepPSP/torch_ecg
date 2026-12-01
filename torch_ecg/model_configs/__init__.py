@@ -25,18 +25,19 @@ architecture family (``fs``, ``cnn``, ``rnn``, ``attn``, ``clf``, ...);
 its ``cnn`` / ``rnn`` / ``attn`` entries accept any of the building
 blocks catalogued below.
 
-===================  =========================================================
-Config               Architecture
-===================  =========================================================
-ECG_CRNN_CONFIG      :class:`~torch_ecg.models.ECG_CRNN` (CNN + RNN + attention classifier)
-ECG_SEQ_LAB_NET_CONFIG  :class:`~torch_ecg.models.ECG_SEQ_LAB_NET` (per-sample sequence labeling)
-ECG_UNET_VANILLA_CONFIG  :class:`~torch_ecg.models.ECG_UNET` (U-Net segmentation)
+========================  =========================================================
+Config                    Architecture
+========================  =========================================================
+ECG_CRNN_CONFIG           :class:`~torch_ecg.models.ECG_CRNN` (CNN + RNN + attention classifier)
+ECG_SEQ_LAB_NET_CONFIG    :class:`~torch_ecg.models.ECG_SEQ_LAB_NET` (per-sample sequence labeling)
+ECG_UNET_VANILLA_CONFIG   :class:`~torch_ecg.models.ECG_UNET` (U-Net segmentation)
 ECG_SUBTRACT_UNET_CONFIG  subtractive U-Net (segmentation, e.g. QRS detection)
-RR_LSTM_CONFIG       :class:`~torch_ecg.models.RR_LSTM` (RR-interval LSTM)
-RR_AF_VANILLA_CONFIG / RR_AF_CRF_CONFIG  RR-LSTM heads: vanilla / CRF
-ATI_CNN_CONFIG       Atari-CNN style small classifier
-ECG_YOLO_CONFIG      YOLO-style detection
-===================  =========================================================
+RR_LSTM_CONFIG            :class:`~torch_ecg.models.RR_LSTM` (RR-interval LSTM)
+RR_AF_VANILLA_CONFIG      RR-LSTM head: vanilla
+RR_AF_CRF_CONFIG          RR-LSTM head: CRF
+ATI_CNN_CONFIG            Atari-CNN style small classifier
+ECG_YOLO_CONFIG           YOLO-style detection
+========================  =========================================================
 
 CNN building blocks (``cnn`` submodule)
 ---------------------------------------

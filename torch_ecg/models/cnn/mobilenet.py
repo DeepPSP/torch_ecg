@@ -217,6 +217,7 @@ class MobileNetV1(nn.Sequential, SizeMixin, CitationMixin):
         Other hyper-parameters of the Module, ref. corresponding config file.
         key word arguments that have to be set in 3 sub-dict,
         namely in "entry_flow", "middle_flow", and "exit_flow", including
+
         - out_channels: int,
           number of channels of the output.
         - kernel_size: int,
@@ -369,7 +370,7 @@ class MobileNetV1(nn.Sequential, SizeMixin, CitationMixin):
                 stride=sl,
                 dilation=dl,
                 groups=groups,
-                batch_norm=batch_norm,
+                norm=batch_norm,
                 activation=activation,
                 depth_multiplier=depth_multiplier,
                 width_multiplier=width_multiplier,
@@ -461,11 +462,11 @@ class MobileNetV1(nn.Sequential, SizeMixin, CitationMixin):
 
 
 class InvertedResidual(nn.Module, SizeMixin):
-    """Inverted residual block.
+    """Inverted residual block.::
 
-    expansion (via pointwise conv) --> depthwise conv --> pointwise conv (without activation) ---> output
-        |                                                                                      |
-        |----------------------- shortcut (only under certain condition) ----------------------|
+        expansion (via pointwise conv) --> depthwise conv --> pointwise conv (without activation) ---> output
+            |                                                                                      |
+            |----------------------- shortcut (only under certain condition) ----------------------|
 
     Parameters
     ----------

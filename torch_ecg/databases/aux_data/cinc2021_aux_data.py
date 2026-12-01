@@ -539,6 +539,7 @@ def get_class_weight(
     fmt : str, default "a"
         Format of the names of the classes in the returned dict,
         can be one of the following (case insensitive):
+
         - "a", abbreviations
         - "f", full names
         - "s", SNOMED CT Code
@@ -546,8 +547,8 @@ def get_class_weight(
         Minimum value of the weight of all classes,
         or equivalently the weight of the largest class.
 
-    Returns:
-    --------
+    Returns
+    -------
     class_weight : dict
         key: class in the format of `fmt`,
         value: weight of a class in `tranches`.

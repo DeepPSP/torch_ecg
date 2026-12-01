@@ -459,7 +459,9 @@ class _SpectralInput(BaseInput):
       The number of frequency bins.
     - fs (or sample_rate) : int
       The sample rate of the waveform.
+
     with the following optional parameters with default values:
+
     - window_size : float, default: 1 / 20
       The size of the window in seconds.
     - overlap_size : float, default: 1 / 40
@@ -541,8 +543,9 @@ class _SpectralInput(BaseInput):
         ]
 
 
-class SpectrogramInput(_SpectralInput):
-    __doc__ = _SpectralInput.__doc__ + """
+@add_docstring(_SpectralInput.__doc__, "prepend")
+@add_docstring(
+    """
 
     Examples
     --------
@@ -567,7 +570,9 @@ class SpectrogramInput(_SpectralInput):
     >>> spectrogram.shape == inputer.compute_input_shape(waveform.shape)
     True
 
-    """
+    """,
+)
+class SpectrogramInput(_SpectralInput):
     __name__ = "SpectrogramInput"
 
     def _post_init(self) -> None:

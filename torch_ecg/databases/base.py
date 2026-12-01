@@ -82,6 +82,7 @@ WFDB_Beat_Annotations = {
     "Q": "Unclassifiable beat",
     "?": "Beat not classified during learning",
 }
+"""WFDB annotations that mark beats, mapped to their meanings."""
 
 WFDB_Non_Beat_Annotations = {
     "[": "Start of ventricular flutter/fibrillation",
@@ -107,6 +108,7 @@ WFDB_Non_Beat_Annotations = {
     '"': "Comment annotation",
     "@": "Link to external data",
 }
+"""WFDB annotations that do not mark beats, mapped to their meanings."""
 
 WFDB_Rhythm_Annotations = {
     "(AB": "Atrial bigeminy",
@@ -125,6 +127,7 @@ WFDB_Rhythm_Annotations = {
     "(VFL": "Ventricular flutter",
     "(VT": "Ventricular tachycardia",
 }
+"""WFDB annotations that mark rhythms, mapped to their meanings."""
 
 
 if "get_version" in dir(wfdb.io.download):
@@ -1325,7 +1328,7 @@ class DataBaseInfo(CitationMixin):
         else:
             about = ["ABOUT", "-----"] + [f"{idx+1}. {line}" for idx, line in enumerate(self.about)]
             about = "\n".join(about)
-        if self.note is None:
+        if self.note is None or (isinstance(self.note, str) and not self.note.strip()):
             # note = "NOTE\n----"
             note = ""
         elif isinstance(self.note, str):
@@ -1333,7 +1336,7 @@ class DataBaseInfo(CitationMixin):
         else:
             note = ["NOTE", "----"] + [f"{idx+1}. {line}" for idx, line in enumerate(self.note)]
             note = "\n".join(note)
-        if self.issues is None:
+        if self.issues is None or (isinstance(self.issues, str) and not self.issues.strip()):
             # issues = "Issues\n------"
             issues = ""
         elif isinstance(self.issues, str):

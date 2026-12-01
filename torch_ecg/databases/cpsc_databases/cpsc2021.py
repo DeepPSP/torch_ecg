@@ -48,31 +48,31 @@ _CPSC2021_INFO = DataBaseInfo(
        - metrics (Ur, scoring matrix) for classification:
 
          .. tikz:: The scoring matrix for the recording-level classification result.
-         :align: center
-         :libs: positioning
+           :align: center
+           :libs: positioning
 
-         \tikzstyle{rect} = [rectangle, text width = 50, text centered, inner sep = 3pt, minimum height = 50]
-         \tikzstyle{txt} = [rectangle, text centered, inner sep = 3pt, minimum height = 1.5]
+           \tikzstyle{rect} = [rectangle, text width = 50, text centered, inner sep = 3pt, minimum height = 50]
+           \tikzstyle{txt} = [rectangle, text centered, inner sep = 3pt, minimum height = 1.5]
 
-         \node[rect, fill = green!25] at (0,0) (31) {$-0.5$};
-         \node[rect, fill = green!10, right = 0 of 31] (32) {$0$};
-         \node[rect, fill = red!30, right = 0 of 32] (33) {$+1$};
-         \node[rect, fill = green!40, above = 0 of 31] (21) {$-1$};
-         \node[rect, fill = red!30, above = 0 of 32] (22) {$+1$};
-         \node[rect, fill = green!10, above = 0 of 33] (23) {$0$};
-         \node[rect, fill = red!30, above = 0 of 21] (11) {$+1$};
-         \node[rect, fill = green!60, above = 0 of 22] (12) {$-2$};
-         \node[rect, fill = green!40, above = 0 of 23] (13) {$-1$};
+           \node[rect, fill = green!25] at (0,0) (31) {$-0.5$};
+           \node[rect, fill = green!10, right = 0 of 31] (32) {$0$};
+           \node[rect, fill = red!30, right = 0 of 32] (33) {$+1$};
+           \node[rect, fill = green!40, above = 0 of 31] (21) {$-1$};
+           \node[rect, fill = red!30, above = 0 of 32] (22) {$+1$};
+           \node[rect, fill = green!10, above = 0 of 33] (23) {$0$};
+           \node[rect, fill = red!30, above = 0 of 21] (11) {$+1$};
+           \node[rect, fill = green!60, above = 0 of 22] (12) {$-2$};
+           \node[rect, fill = green!40, above = 0 of 23] (13) {$-1$};
 
-         \node[txt, below = 0 of 31] {N};
-         \node[txt, below = 0 of 32] (anchor_h) {AF$_{\text{f}}$};
-         \node[txt, below = 0 of 33] {AF$_{\text{p}}$};
-         \node[txt, left = 0 of 31] {AF$_{\text{p}}$};
-         \node[txt, left = 0 of 21] (anchor_v) {AF$_{\text{f}}$};
-         \node[txt, left = 0 of 11] {N};
+           \node[txt, below = 0 of 31] {N};
+           \node[txt, below = 0 of 32] (anchor_h) {AF$_{\text{f}}$};
+           \node[txt, below = 0 of 33] {AF$_{\text{p}}$};
+           \node[txt, left = 0 of 31] {AF$_{\text{p}}$};
+           \node[txt, left = 0 of 21] (anchor_v) {AF$_{\text{f}}$};
+           \node[txt, left = 0 of 11] {N};
 
-         \node[txt, below = 0 of anchor_h] {\large\textbf{Annotation (Label)}};
-         \node[txt, left = 0.6 of anchor_v, rotate = 90, anchor = north] {\large\textbf{Prediction}};
+           \node[txt, below = 0 of anchor_h] {\large\textbf{Annotation (Label)}};
+           \node[txt, left = 0.6 of anchor_v, rotate = 90, anchor = north] {\large\textbf{Prediction}};
 
        - metric (Ue) for detecting onsets and offsets for AF events (episodes): +1 if the detected onset (or offset) is within ±1 beat of the annotated position, and +0.5 if within ±2 beats.
        - final score (U):
@@ -424,6 +424,7 @@ class CPSC2021(PhysioNetDataBase):
             Key word arguments for functions
             loading rpeaks, af_episodes, and label respectively,
             including:
+
             - fs: int, optional, the resampling frequency
             - fmt: str, format of af_episodes, or format of label,
               for more details, ref. corresponding functions.
@@ -679,6 +680,7 @@ class CPSC2021(PhysioNetDataBase):
             Not used, to keep in accordance with other methods.
         fmt : str, default "a"
             Format of the label, case in-sensitive, can be one of
+
             - "f", "fullname": the full name of the label
             - "a", "abbr", "abbrevation": abbreviation for the label
             - "n", "num", "number": class number of the label

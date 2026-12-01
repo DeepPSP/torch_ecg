@@ -70,6 +70,9 @@ Other database readers
 
 Miscellaneous
 -------------
+.. The mappings are defined in ``torch_ecg.databases.base``; data is only
+   documented with its docstring in the module that defines it, hence the prefix.
+
 .. autosummary::
     :toctree: generated/
     :recursive:
@@ -77,9 +80,9 @@ Miscellaneous
     BeatAnn
     DataBaseInfo
     list_databases
-    WFDB_Beat_Annotations
-    WFDB_Non_Beat_Annotations
-    WFDB_Rhythm_Annotations
+    ~base.WFDB_Beat_Annotations
+    ~base.WFDB_Non_Beat_Annotations
+    ~base.WFDB_Rhythm_Annotations
 
 """
 

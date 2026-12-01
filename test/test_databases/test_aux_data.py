@@ -9,15 +9,22 @@ tables are the same either way, which is what these tests pin down.
 
 The tables are module-level state, so every regime below is imported in a
 fresh subprocess.
+
+The second topic is the bundled list of PhysioNet databases: the readers
+check their database name against it when they are created.
 """
 
+import logging
 import os
 import pickle
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from pandas.testing import assert_frame_equal
+
+from torch_ecg.databases.aux_data import get_physionet_dbs
 
 _CWD = Path(__file__).absolute().parents[1]
 
@@ -25,6 +32,11 @@ _CWD = Path(__file__).absolute().parents[1]
 _PYTHONPATH = os.pathsep.join(p for p in sys.path if p)
 
 _OPTION = "future.no_silent_downcasting"
+
+# the PhysioNet/CinC Challenge databases are projects of their own on
+# physionet.org; they are not part of the database index the bundled list
+# was taken from
+_CHALLENGE_DATABASES = ("challenge-2017", "challenge-2018", "challenge-2020", "challenge-2021")
 
 # parses the tables under one regime and pickles them together with the
 # value of the option before and after the import
@@ -124,3 +136,34 @@ def test_import_does_not_warn_about_downcasting_option():
     )
     assert result.returncode == 0, result.stderr
     assert _OPTION not in result.stderr
+
+
+def test_bundled_physionet_list():
+    """The bundled list loads with its two columns, without missing values,
+    and covers the challenge databases read by the library."""
+    db_list = get_physionet_dbs()
+    assert list(db_list.columns) == ["db_name", "db_description"]
+    assert not db_list.isna().any().any()
+    for name in _CHALLENGE_DATABASES:
+        assert name in set(db_list["db_name"])
+
+
+def test_challenge_reader_knows_its_database(caplog):
+    """Creating a reader of a challenge database neither warns that the
+    database is missing from the list, nor leaves the download URL unset.
+    Both happened while the list lacked the challenge databases."""
+    sample_dir = _CWD.parent / "sample-data" / "cinc2021"
+    if not sample_dir.is_dir():
+        pytest.skip("sample data not available")
+
+    from torch_ecg.databases import CINC2021
+
+    with caplog.at_level(logging.WARNING):
+        reader = CINC2021(sample_dir, verbose=0)
+        # positive control: a record of the very same logger is captured
+        reader.logger.warning("probe-sentinel-record")
+    assert "probe-sentinel-record" in caplog.text
+    assert not [record for record in caplog.records if "database list" in record.getMessage()]
+
+    assert reader.db_name in set(reader.df_all_db_info["db_name"])
+    assert reader.url_ is not None

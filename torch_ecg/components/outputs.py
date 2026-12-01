@@ -242,7 +242,6 @@ class SequenceTaggingOutput(BaseOutput):
 
 # alias
 SequenceLabellingOutput = SequenceTaggingOutput
-SequenceLabellingOutput.__name__ = "SequenceLabellingOutput"
 
 
 class WaveDelineationOutput(SequenceTaggingOutput):

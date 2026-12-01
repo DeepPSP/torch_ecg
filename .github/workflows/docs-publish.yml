@@ -40,9 +40,18 @@ jobs:
     if: github.repository_owner == 'DeepPSP'
 
     runs-on: ubuntu-22.04
+    # sphinx-gallery has no per-example timeout: an example that hangs would
+    # otherwise run until GitHub's 6-hour limit
+    timeout-minutes: 45
     strategy:
       matrix:
-        python-version: ["3.12"]
+        # pinned on purpose, so that the published site does not change with
+        # whatever a floating version resolves to.  3.14 is the newest version
+        # with wheels for the whole dependency chain (h5py has no cp315 wheel,
+        # 2026-11) and is supported until 2030-10.  The docstrings themselves
+        # are checked on every version of the test matrix
+        # (test/test_docstrings.py); move this pin with the supported range
+        python-version: ["3.14"]
 
     steps:
     - uses: actions/checkout@v7
@@ -103,6 +112,15 @@ jobs:
       run: |
         sudo apt install latexmk -y
         sudo apt install texlive-pictures texlive-latex-extra pdf2svg -y
+    - name: Skip the execution of the gallery examples in pull-request builds
+      # The examples gallery executes at build time.  Pull-request builds
+      # only render its pages (`plot_gallery=0` turns the execution off), so
+      # that a slow or failing example cannot delay the feedback of a PR;
+      # the builds of the published branches and the scheduled builds execute
+      # it.  The Makefile passes the environment variable SPHINXOPTS on to
+      # sphinx-build.  This is the only place where the flag is set.
+      if: github.event_name == 'pull_request'
+      run: echo "SPHINXOPTS=-D plot_gallery=0" >> "$GITHUB_ENV"
     - name: Build docs with Sphinx
       run: |
         cd docs
@@ -112,6 +130,35 @@ jobs:
       run: |
         cd docs
         make linkcheck
+    - name: Copy the link check report to the job summary
+      # `make linkcheck` fails on any broken link, and most of the broken
+      # links are false positives (anchors of pages rendered by JavaScript,
+      # hosts that refuse bots), so the step is allowed to fail.  Its report
+      # stays on the runner, where nobody sees it; the broken and the
+      # redirected links are copied to the summary of the job instead.
+      run: |
+        report=docs/build/linkcheck/output.txt
+        summary="$GITHUB_STEP_SUMMARY"
+        if [ ! -f "$report" ]; then
+          echo "The link check produced no report." >> "$summary"
+          exit 0
+        fi
+        count() { grep -c -E "$1" "$report" || true; }
+        {
+          echo "## Link check"
+          echo
+          echo "$(count '\[(broken|timeout)\]') broken or timed out, $(count '\[redirected') redirected."
+          echo
+          echo '```'
+          grep -E '\[(broken|timeout)\]' "$report" || echo "(none)"
+          echo '```'
+          echo "<details><summary>Redirected links</summary>"
+          echo
+          echo '```'
+          grep '\[redirected' "$report" || echo "(none)"
+          echo '```'
+          echo "</details>"
+        } >> "$summary"
     # Publish to GitHub Pages
     - name: Publish to GitHub Pages
       # publish only when pushed to 'doc' and 'master' branches or manually triggered

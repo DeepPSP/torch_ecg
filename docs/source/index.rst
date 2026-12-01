@@ -26,7 +26,6 @@ The overall system design is depicted in
    Benchmarks <examples>
    API Reference <api/index>
    Changelog <CHANGELOG>
-   Version history <history>
 
 Citation
 =========

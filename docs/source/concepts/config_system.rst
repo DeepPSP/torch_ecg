@@ -54,7 +54,7 @@ the ``dict`` API (``copy``, ``get``, ``update``, ...) are rejected
 with an error rather than silently breaking the container.
 
 ``copy()`` versus ``deepcopy()``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``CFG`` inherits ``dict.copy``, which returns a **plain ``dict``**:
 the attribute view is gone, and so is recursive isolation. Always use

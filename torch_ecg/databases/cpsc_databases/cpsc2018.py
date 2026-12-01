@@ -211,7 +211,7 @@ class CPSC2018(CPSCDataBase):
                 RuntimeWarning,
             )
             for c in ["labels_n", "labels_a", "labels_f"]:
-                self._df_records.at[self._df_records.index, c] = None
+                self._df_records[c] = None
         else:
             df_ann = pd.read_csv(ann_file[0])
             label_mat = df_ann[df_ann.columns[1:]].values

@@ -212,11 +212,12 @@ class DownDoubleConv(nn.Sequential, SizeMixin):
 class UpDoubleConv(nn.Module, SizeMixin):
     """Upsampling block of the U-Net architecture.
 
-    Upscaling then double conv, with input of corr. down layer concatenated
-    up sampling --> conv (conv --> conv)
-        ^
-        |
-    extra input
+    Upscaling then double conv, with input of corr. down layer concatenated::
+
+        up sampling --> conv (conv --> conv)
+            ^
+            |
+        extra input
 
     Channels are shrinked after up sampling.
 

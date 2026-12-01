@@ -154,7 +154,9 @@ class ECG_CRNN(nn.Module, CkptMixin, SizeMixin, CitationMixin):
                 if name.lower() in attn_choice:
                     if name.lower() in ["transformer", "transformer_encoder"]:
                         self.attn = ATTN_LAYERS.build(name, input_size=attn_input_size, **attn_config)
-                    elif name.lower() in ["sa", "self_attention", "multi_head_attention", "attentive_pooling"]:
+                    elif name.lower() in ["sa", "self_attention", "multi_head_attention"]:
+                        self.attn = ATTN_LAYERS.build(name, embed_dim=attn_input_size, **attn_config)
+                    elif name.lower() == "attentive_pooling":
                         self.attn = ATTN_LAYERS.build(name, in_features=attn_input_size, **attn_config)
                     else:
                         self.attn = ATTN_LAYERS.build(name, in_channels=attn_input_size, **attn_config)
@@ -313,6 +315,7 @@ class ECG_CRNN(nn.Module, CkptMixin, SizeMixin, CitationMixin):
         -------
         output : BaseOutput
             The output of the inference method, including the following items:
+
             - prob: numpy.ndarray or torch.Tensor,
               scalar predictions, (and binary predictions if `class_names` is True).
             - pred: numpy.ndarray or torch.Tensor,
@@ -542,7 +545,9 @@ class ECG_CRNN_v1(nn.Module, CkptMixin, SizeMixin, CitationMixin):
                 if name.lower() in attn_choice:
                     if name.lower() in ["transformer", "transformer_encoder"]:
                         self.attn = ATTN_LAYERS.build(name, input_size=attn_input_size, **attn_config)
-                    elif name.lower() in ["sa", "self_attention", "multi_head_attention", "attentive_pooling"]:
+                    elif name.lower() in ["sa", "self_attention", "multi_head_attention"]:
+                        self.attn = ATTN_LAYERS.build(name, embed_dim=attn_input_size, **attn_config)
+                    elif name.lower() == "attentive_pooling":
                         self.attn = ATTN_LAYERS.build(name, in_features=attn_input_size, **attn_config)
                     else:
                         self.attn = ATTN_LAYERS.build(name, in_channels=attn_input_size, **attn_config)
@@ -717,6 +722,7 @@ class ECG_CRNN_v1(nn.Module, CkptMixin, SizeMixin, CitationMixin):
         -------
         output : BaseOutput
             The output of the inference method, including the following items:
+
             - prob: numpy.ndarray or torch.Tensor,
               scalar predictions, (and binary predictions if `class_names` is True).
             - pred: numpy.ndarray or torch.Tensor,

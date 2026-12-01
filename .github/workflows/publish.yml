@@ -92,13 +92,13 @@ jobs:
           packages-dir: ${{ env.ARTIFACT_DIR }}
 
   github-release:
-    # GitHub release: the release's CHANGELOG.md section as the preamble,
-    # GitHub's auto-generated "What's Changed" PR list appended (no PR labels
-    # required), and the sdist attached as an asset.  The body and the
-    # generated notes must be provided in the SAME create call
-    # (`body_path` + `generate_release_notes`): GitHub only generates
-    # "What's Changed" at creation time, and PATCHing the body of an existing
-    # release never re-appends it.
+    # GitHub release: the release's section of CHANGELOG.rst (converted to
+    # Markdown) as the preamble, GitHub's auto-generated "What's Changed" PR
+    # list appended (no PR labels required), and the sdist attached as an
+    # asset.  The body and the generated notes must be provided in the SAME
+    # create call (`body_path` + `generate_release_notes`): GitHub only
+    # generates "What's Changed" at creation time, and PATCHing the body of an
+    # existing release never re-appends it.
     needs: build
     runs-on: ubuntu-22.04
     if: startsWith(github.ref, 'refs/tags/v')
@@ -111,29 +111,131 @@ jobs:
           name: ${{ env.ARTIFACT_NAME }}
           path: ${{ env.ARTIFACT_DIR }}
       - name: Extract changelog section for this release
-        # this repository keeps a Keep-a-Changelog markdown history (released
-        # sections headed `## [<version>] - <YYYY-MM-DD>`) and does not use
-        # PR labels, so the previous label-driven changelog builder produced
-        # near-empty notes; the section extraction needs no labels and no
-        # extra permissions
+        # The changelog is the reStructuredText file CHANGELOG.rst: one
+        # dash-underlined section per release, tilde-underlined Added / Changed
+        # / ... subsections, bullet lists, ``literals``, `text <url>`__ links
+        # and *emphasis* as the only markup.  The repository uses no PR labels,
+        # so the previous label-driven changelog builder produced near-empty
+        # notes; this extraction needs no labels and no extra permissions.  It
+        # converts exactly that markup; anything else in the section would end
+        # up mangled, so the job warns and falls back to a link to the file.
         run: |
           python3 - <<'PY'
           import os, re
 
           tag = os.environ["GITHUB_REF_NAME"]  # e.g. v0.0.34
           ver = tag.lstrip("v")
-          text = open("CHANGELOG.md", encoding="utf-8").read()
-          pat = re.compile(r"^## \[(?P<v>\d[\w.]*)\] - \d{4}-\d{2}-\d{2}$", re.M)
-          matches = list(pat.finditer(text))
-          body = ""
-          for i, m in enumerate(matches):
-              if m.group("v") == ver:
-                  start = m.end()
-                  end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-                  body = text[start:end].strip()
-                  break
-          if not body:
-              body = "See [CHANGELOG.md](https://github.com/DeepPSP/torch_ecg/blob/master/CHANGELOG.md)."
+          lines = open("CHANGELOG.rst", encoding="utf-8").read().splitlines()
+          fallback = "See [CHANGELOG.rst](https://github.com/DeepPSP/torch_ecg/blob/master/CHANGELOG.rst)."
+
+
+          def convert(section):
+              """Markdown for the bullet lists, paragraphs and tilde-underlined
+              subsection titles of one release section; ValueError for other markup."""
+              codes = []
+
+              def protect(m):
+                  codes.append(m.group(1))
+                  return f"\x00{len(codes) - 1}\x00"
+
+              def inline(text):
+                  # literals are parked, so that the conversions leave them alone
+                  text = re.sub(r"``(.+?)``", protect, text)
+                  text = re.sub(r"`([^`]+?) <([^>]+)>`__", r"[\1](\2)", text)
+                  # a single-backtick span is interpreted text in reST, written as code
+                  text = re.sub(r"(?<!`)`([^`]+)`(?![_`])", protect, text)
+                  return text.replace("--", "\u2013")  # as docutils smartquotes do
+
+              # wrapped lines are joined; a block is a bullet, a paragraph, or a title
+              blocks = []  # (indent, is a bullet, text, preceded by a blank line)
+              para, indent, is_bullet, before = [], 0, False, False
+              blank = False  # blank lines seen since the end of the previous block
+
+              def flush():
+                  nonlocal para
+                  if para:
+                      blocks.append((indent, is_bullet, inline(" ".join(para)), before))
+                      para = []
+
+              def start(new_indent, new_is_bullet, first_line):
+                  nonlocal para, indent, is_bullet, before
+                  flush()
+                  indent, is_bullet, before = new_indent, new_is_bullet, blank
+                  para = [first_line]
+
+              n = 0
+              while n < len(section):
+                  line = section[n]
+                  if not line.strip():
+                      flush()
+                      blank = True
+                  elif n + 1 < len(section) and re.fullmatch(r"~{3,}", section[n + 1]):
+                      flush()
+                      blocks.append((0, None, "## " + inline(line.strip()), blank))
+                      n += 1
+                      blank = False
+                  elif m := re.fullmatch(r"( *)- (.*)", line):
+                      start(len(m.group(1)), True, m.group(2))
+                      blank = False
+                  else:
+                      if not para:
+                          start(len(line) - len(line.lstrip()), False, line.strip())
+                      else:
+                          para.append(line.strip())
+                      blank = False
+                  n += 1
+              flush()
+
+              out = []
+              for ind, bullet, text, before in blocks:
+                  if out and before:
+                      out.append("")
+                  out.append(" " * ind + ("- " if bullet else "") + text)
+
+              # markup outside the converted subset: a role (seen while the literal
+              # that follows it is parked), a stray backtick, a directive, a table, ...
+              parked = "\x00(\\d+)\x00"
+              leftover = re.compile(r"`|\x00|::\s*$|^\s*(\.\. |\|)|^\s*[-=~+]{3,}\s*$")
+              odd = [
+                  line
+                  for line in out
+                  if re.search(r":[a-z-]+:\x00", line) or leftover.search(re.sub(parked, "", line))
+              ]
+              if not out or odd:
+                  raise ValueError(odd)
+
+              def restore(m):
+                  code = codes[int(m.group(1))]
+                  fence = "`" * (max((len(run) for run in re.findall(r"`+", code)), default=0) + 1)
+                  pad = " " if code.startswith("`") or code.endswith("`") else ""
+                  return f"{fence}{pad}{code}{pad}{fence}"
+
+              return re.sub(parked, restore, "\n".join(out))
+
+
+          # a release heading: a title line followed by a line of dashes
+          title = re.compile(r"`?(?P<v>\w[\w.]*)"  # `0.0.34`, 0.0.24, Unreleased
+                             r"(?: <[^>]+>`__)?"   # the compare link
+                             r"(?: - \d{4}-\d{2}-\d{2}(?: \[YANKED\])?)?$")
+          heads = []  # (line number of the title, version)
+          for n in range(1, len(lines)):
+              if re.fullmatch(r"-{4,}", lines[n]) and (m := title.fullmatch(lines[n - 1])):
+                  heads.append((n - 1, m.group("v")))
+          found = [k for k, (_, v) in enumerate(heads) if v == ver]
+
+          body = fallback
+          if len(found) != 1:
+              print(f"::warning::{ver}: {len(found)} release headings in CHANGELOG.rst, expected 1")
+          else:
+              k = found[0]
+              end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
+              try:
+                  body = convert(lines[heads[k][0] + 2:end])
+              except ValueError as odd:
+                  print(f"::warning::markup not converted in the {ver} section of CHANGELOG.rst:")
+                  for line in odd.args[0]:
+                      print(f"::warning::  {line}")
+
           with open("release_notes.md", "w", encoding="utf-8") as f:
               f.write(f"# Changes in {tag}\n\n{body}\n")
           PY
