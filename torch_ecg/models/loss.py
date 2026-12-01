@@ -528,6 +528,32 @@ class AsymmetricLoss(nn.Module):
         else:
             return self._forward_deep_psp(input, target)
 
+    def _focal_weight(self, base: Tensor, exponent: Union[int, float, Tensor]) -> Tensor:
+        """The focusing factor ``base ** exponent`` of one term of the loss.
+
+        The factor is 0 together with its gradient where the base is 0, i.e.
+        at a negative label with ``p <= prob_margin`` and at a positive label
+        with ``p == 1``.  The term of the loss vanishes there and its gradient
+        tends to 0, whereas differentiating ``base ** exponent`` at 0 gives
+        ``0 ** (exponent - 1)``, which is inf for an exponent below 1 and turns
+        the gradient into NaN.
+
+        Parameters
+        ----------
+        base : torch.Tensor
+            The base, ``p_m`` for a negative label and ``1 - p`` for a positive
+            one.
+        exponent : int or float or torch.Tensor
+            The exponent, ``gamma_neg`` or ``gamma_pos``.
+
+        Returns
+        -------
+        torch.Tensor
+            The factor, of the same shape as ``base``.
+
+        """
+        return torch.where(base > 0, torch.pow(base.clamp(min=self.eps), exponent), torch.zeros_like(base))
+
     def _forward_deep_psp(self, input: Tensor, target: Tensor) -> Tensor:
         """Forward pass of DeepPSP implementation.
 
@@ -566,16 +592,8 @@ class AsymmetricLoss(nn.Module):
             if self.disable_torch_grad_focal_loss:
                 prev = torch.is_grad_enabled()
                 torch.set_grad_enabled(False)
-            w_pos = torch.pow(1 - self.xs_pos, self.gamma_pos) if self.gamma_pos > 0 else None
-            if self.gamma_neg > 0:
-                p_m = 1 - self.xs_neg
-                w_neg = torch.where(
-                    p_m > 0,
-                    torch.pow(p_m.clamp(min=self.eps), self.gamma_neg),
-                    torch.zeros_like(p_m),
-                )
-            else:
-                w_neg = None
+            w_pos = self._focal_weight(1 - self.xs_pos, self.gamma_pos) if self.gamma_pos > 0 else None
+            w_neg = self._focal_weight(1 - self.xs_neg, self.gamma_neg) if self.gamma_neg > 0 else None
             if self.disable_torch_grad_focal_loss:
                 torch.set_grad_enabled(prev)
             if w_pos is not None:
@@ -631,7 +649,7 @@ class AsymmetricLoss(nn.Module):
                 torch.set_grad_enabled(False)
             self.xs_pos = self.xs_pos * self.targets  # p * y
             self.xs_neg = self.xs_neg * self.anti_targets  # (1-p) * (1-y)
-            self.asymmetric_w = torch.pow(
+            self.asymmetric_w = self._focal_weight(
                 1 - self.xs_pos - self.xs_neg,
                 self.gamma_pos * self.targets + self.gamma_neg * self.anti_targets,
             )
