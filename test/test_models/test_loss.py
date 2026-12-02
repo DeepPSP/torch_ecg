@@ -175,17 +175,19 @@ def test_asl_deep_psp_fractional_gamma_margin_clipped_grad():
     assert logits.grad[0, 0].item() == 0.0
 
 
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float16])
 @pytest.mark.parametrize("implementation", ["alibaba-miil", "deep-psp"])
 @pytest.mark.parametrize("disable_grad", [False, True])
 @pytest.mark.parametrize("gamma_pos", [1, 0.5])
 @pytest.mark.parametrize("gamma_neg", [4, 0.5])
-def test_asl_gradients_are_finite_for_vanishing_terms(implementation, disable_grad, gamma_pos, gamma_neg):
+def test_asl_gradients_are_finite_for_vanishing_terms(implementation, disable_grad, gamma_pos, gamma_neg, dtype):
     """A negative label with p <= prob_margin and a positive label with p == 1 do not
     contribute to the loss, whatever the exponents: their gradients are 0, and used to be
-    NaN for an exponent below 1 when the focal weight is differentiated."""
+    NaN for an exponent below 1 when the focal weight is differentiated.  float16 is
+    included, where ``eps`` is not representable."""
     # p = 0.0067, 1.0 (the sigmoid saturates), and 0.62
-    logits = torch.tensor([[-5.0, 100.0, 0.5]], device=DEVICE, requires_grad=True)
-    targets = torch.tensor([[0.0, 1.0, 0.0]], device=DEVICE)
+    logits = torch.tensor([[-5.0, 100.0, 0.5]], device=DEVICE, dtype=dtype, requires_grad=True)
+    targets = torch.tensor([[0.0, 1.0, 0.0]], device=DEVICE, dtype=dtype)
     criterion = AsymmetricLoss(
         gamma_neg=gamma_neg,
         gamma_pos=gamma_pos,

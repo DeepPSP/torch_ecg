@@ -552,7 +552,12 @@ class AsymmetricLoss(nn.Module):
             The factor, of the same shape as ``base``.
 
         """
-        return torch.where(base > 0, torch.pow(base.clamp(min=self.eps), exponent), torch.zeros_like(base))
+        # the base is set to 1 where the factor is 0, so that the power is
+        # differentiated at 1: clamping to `eps` alone leaves an inf derivative
+        # in float16, where `eps` is 0
+        positive = base > 0
+        base = torch.where(positive, base, torch.ones_like(base)).clamp(min=self.eps)
+        return torch.where(positive, torch.pow(base, exponent), torch.zeros_like(base))
 
     def _forward_deep_psp(self, input: Tensor, target: Tensor) -> Tensor:
         """Forward pass of DeepPSP implementation.
