@@ -62,6 +62,11 @@ Changed
 Fixed
 ~~~~~
 
+- Follow the CPSC challenge websites to their new addresses
+  (``https://www.pastconf.com/icbeb/``) in the readers and the
+  READMEs. ``CPSC2018`` downloads its labels from there; the
+  archives of its training set are still missing at the links of
+  the website.
 - Fix NaN gradients of ``AsymmetricLoss`` with ``gamma_neg`` or
   ``gamma_pos`` below 1: the focusing factor and its gradient are 0
   where their base is 0 (a negative label with ``p <= prob_margin``,

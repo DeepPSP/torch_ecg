@@ -21,10 +21,10 @@ After migration, all should be tested again, the progression:
 | MITDB         | [PhysioNet](https://physionet.org/content/mitdb/1.0.0/)          | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | QTDB          | [PhysioNet](https://physionet.org/content/qtdb/1.0.0/)           | :heavy_check_mark: | :heavy_check_mark: | :x:                |
 | SHHS          | [NSRR](https://sleepdata.org/datasets/shhs)                      | :heavy_check_mark: | :x:                | :x:                |
-| CPSC2018      | [CPSC](http://2018.icbeb.org/Challenge.html)                     | :heavy_check_mark: | :heavy_check_mark: | :x:                |
-| CPSC2019      | [CPSC](http://2019.icbeb.org/Challenge.html)                     | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| CPSC2020      | [CPSC](http://2020.icbeb.org/CSPC2020)                           | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| CPSC2021[^2]  | [CPSC](http://2021.icbeb.org/CPSC2021)                           | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| CPSC2018      | [CPSC](https://www.pastconf.com/icbeb/2018/Challenge.html)       | :heavy_check_mark: | :heavy_check_mark: | :x:                |
+| CPSC2019      | [CPSC](https://www.pastconf.com/icbeb/2019/Challenge.html)       | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| CPSC2020      | [CPSC](https://www.pastconf.com/icbeb/2020/CSPC2020.html)        | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| CPSC2021[^2]  | [CPSC](https://www.pastconf.com/icbeb/2021/CPSC2021.html)        | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | SPH           | [Figshare](https://doi.org/10.6084/m9.figshare.c.5779802.v1)     | :heavy_check_mark: | :heavy_check_mark: | :x:                |
 | CACHET-CADB   | [DTU](https://data.dtu.dk/articles/dataset/CACHET-CADB/14547264) | :heavy_check_mark: | :x:                | :x:                |
 

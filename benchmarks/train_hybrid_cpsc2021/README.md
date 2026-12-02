@@ -1,7 +1,7 @@
 # CPSC2021: hybrid benchmark (paroxysmal AF event detection)
 
 Benchmark example for the [4th China Physiological Signal Challenge
-2021](http://2021.icbeb.org/CPSC2021) — paroxysmal atrial fibrillation
+2021](https://www.pastconf.com/icbeb/2021/CPSC2021.html) — paroxysmal atrial fibrillation
 (AF) event detection from long-term dynamic ECG recordings — built
 directly on the library: the reader, dataset, trainer machinery,
 backbones and the official challenge score all come from `torch_ecg`
@@ -48,7 +48,7 @@ given `--seed` fully determines a run.
 
 ## Data
 
-- original challenge data: see the [challenge website](http://2021.icbeb.org/CPSC2021);
+- original challenge data: see the [challenge website](https://www.pastconf.com/icbeb/2021/CPSC2021.html);
 - `train.py` prepares the training data offline on first use
   (bandpass filtering, slicing into 30 s segments around AF transitions,
   RR-interval sequences) via `CPSC2021Dataset.persistence()`, which is
@@ -66,7 +66,7 @@ given `--seed` fully determines a run.
 
 ![res_pht](images/cpsc2021-final_test.png)
 
-Check the [official website](http://2021.icbeb.org/CPSC2021) for the full list.
+Check the [official website](https://www.pastconf.com/icbeb/2021/CPSC2021.html) for the full list.
 
 ### Results on the validation set
 
@@ -99,4 +99,4 @@ Raw results are gathered into one zip file, the `val_res.zip` in the [`results`]
 
 ## References
 
-1. <http://2021.icbeb.org/CPSC2021>
+1. <https://www.pastconf.com/icbeb/2021/CPSC2021.html>

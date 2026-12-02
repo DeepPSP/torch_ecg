@@ -217,7 +217,7 @@ _CPSC2020_INFO = DataBaseInfo(
 
     """,
     references=[
-        "http://icbeb2020.pastconf.com/CSPC2020",
+        "https://www.pastconf.com/icbeb/2020/CSPC2020.html",
     ],
     doi="10.1166/jmihi.2020.3289",
 )
@@ -746,7 +746,7 @@ class CPSC2020(CPSCDataBase):
 
     @property
     def webpage(self) -> str:
-        return "http://2020.icbeb.org/CSPC2020"
+        return "https://www.pastconf.com/icbeb/2020/CSPC2020.html"
 
 
 def compute_metrics(

@@ -61,7 +61,7 @@ _CPSC2019_INFO = DataBaseInfo(
     3. official scoring function has errors, which would falsely omit the interval between the 0-th and the 1-st ref rpeaks, thus potentially missing false positive
     """,
     references=[
-        "http://2019.icbeb.org/Challenge.html",
+        "https://www.pastconf.com/icbeb/2019/Challenge.html",
     ],
     doi="10.1166/jmihi.2019.2800",
 )
@@ -393,7 +393,7 @@ class CPSC2019(CPSCDataBase):
 
     @property
     def webpage(self) -> str:
-        return "http://2019.icbeb.org/Challenge.html"
+        return "https://www.pastconf.com/icbeb/2019/Challenge.html"
 
 
 def compute_metrics(

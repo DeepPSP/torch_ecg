@@ -70,12 +70,15 @@ _CPSC2018_INFO = DataBaseInfo(
     1. Ages of records A0608, A1549, A1876, A2299, A5990 are "NaN".
     2. CINC2020 (ref. [2]_) released totally 3453 unused training data of CPSC2018, whose filenames start with "Q".
        These file names are not "continuous". The last record is "Q3581".
+    3. The archives of the training set linked on the challenge website (``url`` of the reader) were no longer
+       available in December 2026 (HTTP 404), so that ``download()`` cannot fetch the records; the label file
+       ``REFERENCE.csv`` is still available there.
     """,
     usage=[
         "ECG arrythmia detection",
     ],
     references=[
-        "http://2018.icbeb.org/",
+        "https://www.pastconf.com/icbeb/2018/Challenge.html",
         "https://moody-challenge.physionet.org/2020/",
     ],
     doi="10.1166/jmihi.2018.2442",
@@ -476,10 +479,10 @@ class CPSC2018(CPSCDataBase):
 
     @property
     def webpage(self) -> str:
-        return "http://2018.icbeb.org/Challenge.html"
+        return "https://www.pastconf.com/icbeb/2018/Challenge.html"
 
     def _download_labels(self) -> None:
-        label_url = "http://2018.icbeb.org/file/REFERENCE.csv"
+        label_url = "https://www.pastconf.com/icbeb/2018/file/REFERENCE.csv"
         http_get(label_url, self.db_dir, extract=False)
 
     def download(self) -> None:
