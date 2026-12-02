@@ -62,6 +62,11 @@ Changed
 Fixed
 ~~~~~
 
+- Fix NaN gradients of ``AsymmetricLoss`` with ``gamma_neg`` or
+  ``gamma_pos`` below 1: the focusing factor and its gradient are 0
+  where their base is 0 (a negative label with ``p <= prob_margin``,
+  a positive label with ``p == 1``), where the term of the loss
+  vanishes anyway.
 - Fix ``AsymmetricLoss`` with ``implementation="deep-psp"``: the
   focusing factor of the negative term used the unshifted probability
   instead of ``max(p - prob_margin, 0)``, and with
