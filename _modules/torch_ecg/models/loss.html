@@ -1013,6 +1013,37 @@
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward_deep_psp</span><span class="p">(</span><span class="nb">input</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span></div>
 
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_focal_weight</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">exponent</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The focusing factor ``base ** exponent`` of one term of the loss.</span>
+
+<span class="sd">        The factor is 0 together with its gradient where the base is 0, i.e.</span>
+<span class="sd">        at a negative label with ``p &lt;= prob_margin`` and at a positive label</span>
+<span class="sd">        with ``p == 1``.  The term of the loss vanishes there and its gradient</span>
+<span class="sd">        tends to 0, whereas differentiating ``base ** exponent`` at 0 gives</span>
+<span class="sd">        ``0 ** (exponent - 1)``, which is inf for an exponent below 1 and turns</span>
+<span class="sd">        the gradient into NaN.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        base : torch.Tensor</span>
+<span class="sd">            The base, ``p_m`` for a negative label and ``1 - p`` for a positive</span>
+<span class="sd">            one.</span>
+<span class="sd">        exponent : int or float or torch.Tensor</span>
+<span class="sd">            The exponent, ``gamma_neg`` or ``gamma_pos``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        torch.Tensor</span>
+<span class="sd">            The factor, of the same shape as ``base``.</span>
+
+<span class="sd">        """</span>
+        <span class="c1"># the base is set to 1 where the factor is 0, so that the power is</span>
+        <span class="c1"># differentiated at 1: clamping to `eps` alone leaves an inf derivative</span>
+        <span class="c1"># in float16, where `eps` is 0</span>
+        <span class="n">positive</span> <span class="o">=</span> <span class="n">base</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">positive</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">base</span><span class="p">))</span><span class="o">.</span><span class="n">clamp</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">positive</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">exponent</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">base</span><span class="p">))</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_forward_deep_psp</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">input</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Forward pass of DeepPSP implementation.</span>
 
@@ -1051,16 +1082,8 @@
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">disable_torch_grad_focal_loss</span><span class="p">:</span>
                 <span class="n">prev</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">is_grad_enabled</span><span class="p">()</span>
                 <span class="n">torch</span><span class="o">.</span><span class="n">set_grad_enabled</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-            <span class="n">w_pos</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">xs_pos</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_pos</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_pos</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_neg</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">p_m</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">xs_neg</span>
-                <span class="n">w_neg</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
-                    <span class="n">p_m</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span>
-                    <span class="n">torch</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="n">p_m</span><span class="o">.</span><span class="n">clamp</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">eps</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_neg</span><span class="p">),</span>
-                    <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">p_m</span><span class="p">),</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">w_neg</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">w_pos</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_focal_weight</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">xs_pos</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_pos</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_pos</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="n">w_neg</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_focal_weight</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">xs_neg</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_neg</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_neg</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">disable_torch_grad_focal_loss</span><span class="p">:</span>
                 <span class="n">torch</span><span class="o">.</span><span class="n">set_grad_enabled</span><span class="p">(</span><span class="n">prev</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">w_pos</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -1116,7 +1139,7 @@
                 <span class="n">torch</span><span class="o">.</span><span class="n">set_grad_enabled</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">xs_pos</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">xs_pos</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">targets</span>  <span class="c1"># p * y</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">xs_neg</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">xs_neg</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">anti_targets</span>  <span class="c1"># (1-p) * (1-y)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">asymmetric_w</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">asymmetric_w</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_focal_weight</span><span class="p">(</span>
                 <span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">xs_pos</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">xs_neg</span><span class="p">,</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">gamma_pos</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">targets</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma_neg</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">anti_targets</span><span class="p">,</span>
             <span class="p">)</span>

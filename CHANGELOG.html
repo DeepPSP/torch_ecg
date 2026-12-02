@@ -523,6 +523,16 @@ as-is instead of the expected <code class="docutils literal notranslate"><span c
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p>Follow the CPSC challenge websites to their new addresses
+(<code class="docutils literal notranslate"><span class="pre">https://www.pastconf.com/icbeb/</span></code>) in the readers and the
+READMEs. <code class="docutils literal notranslate"><span class="pre">CPSC2018</span></code> downloads its labels from there; the
+archives of its training set are still missing at the links of
+the website.</p></li>
+<li><p>Fix NaN gradients of <code class="docutils literal notranslate"><span class="pre">AsymmetricLoss</span></code> with <code class="docutils literal notranslate"><span class="pre">gamma_neg</span></code> or
+<code class="docutils literal notranslate"><span class="pre">gamma_pos</span></code> below 1: the focusing factor and its gradient are 0
+where their base is 0 (a negative label with <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">&lt;=</span> <span class="pre">prob_margin</span></code>,
+a positive label with <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">==</span> <span class="pre">1</span></code>), where the term of the loss
+vanishes anyway.</p></li>
 <li><p>Fix <code class="docutils literal notranslate"><span class="pre">AsymmetricLoss</span></code> with <code class="docutils literal notranslate"><span class="pre">implementation=&quot;deep-psp&quot;</span></code>: the
 focusing factor of the negative term used the unshifted probability
 instead of <code class="docutils literal notranslate"><span class="pre">max(p</span> <span class="pre">-</span> <span class="pre">prob_margin,</span> <span class="pre">0)</span></code>, and with

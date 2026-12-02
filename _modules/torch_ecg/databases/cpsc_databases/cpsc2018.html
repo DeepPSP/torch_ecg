@@ -529,12 +529,15 @@
 <span class="s2">    1. Ages of records A0608, A1549, A1876, A2299, A5990 are "NaN".</span>
 <span class="s2">    2. CINC2020 (ref. [2]_) released totally 3453 unused training data of CPSC2018, whose filenames start with "Q".</span>
 <span class="s2">       These file names are not "continuous". The last record is "Q3581".</span>
+<span class="s2">    3. The archives of the training set linked on the challenge website (``url`` of the reader) were no longer</span>
+<span class="s2">       available in December 2026 (HTTP 404), so that ``download()`` cannot fetch the records; the label file</span>
+<span class="s2">       ``REFERENCE.csv`` is still available there.</span>
 <span class="s2">    """</span><span class="p">,</span>
     <span class="n">usage</span><span class="o">=</span><span class="p">[</span>
         <span class="s2">"ECG arrythmia detection"</span><span class="p">,</span>
     <span class="p">],</span>
     <span class="n">references</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"http://2018.icbeb.org/"</span><span class="p">,</span>
+        <span class="s2">"https://www.pastconf.com/icbeb/2018/Challenge.html"</span><span class="p">,</span>
         <span class="s2">"https://moody-challenge.physionet.org/2020/"</span><span class="p">,</span>
     <span class="p">],</span>
     <span class="n">doi</span><span class="o">=</span><span class="s2">"10.1166/jmihi.2018.2442"</span><span class="p">,</span>
@@ -955,10 +958,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">webpage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">"http://2018.icbeb.org/Challenge.html"</span>
+        <span class="k">return</span> <span class="s2">"https://www.pastconf.com/icbeb/2018/Challenge.html"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_download_labels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">label_url</span> <span class="o">=</span> <span class="s2">"http://2018.icbeb.org/file/REFERENCE.csv"</span>
+        <span class="n">label_url</span> <span class="o">=</span> <span class="s2">"https://www.pastconf.com/icbeb/2018/file/REFERENCE.csv"</span>
         <span class="n">http_get</span><span class="p">(</span><span class="n">label_url</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">db_dir</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <div class="viewcode-block" id="CPSC2018.download">
