@@ -192,6 +192,9 @@ if _version_match:
         "version_match": _version_match,
     }
     html_theme_options["check_switcher"] = False
+    # The pages that are not of the latest release say so in a banner, with a
+    # link to the same page in that release (the entry marked `preferred`).
+    html_theme_options["show_version_warning_banner"] = True
     html_js_files = ["js/versions.js"]
 
 # Add any paths that contain custom static files (such as style sheets) here,
