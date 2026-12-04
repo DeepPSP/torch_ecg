@@ -8,3 +8,4 @@ sphinxcontrib-tikz
 sphinxcontrib-bibtex
 sphinx-gallery
 joblib
+pyyaml
