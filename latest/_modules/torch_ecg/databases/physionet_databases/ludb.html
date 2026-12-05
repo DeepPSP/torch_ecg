@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>torch_ecg.databases.physionet_databases.ludb &#8212; torch-ecg 0.0.33 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=db64d466" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/codeblock.css?v=d29e50c4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=db64d466" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../../../_static/documentation_options.js?v=565bc8c8"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../../../_static/js/codeblock.js?v=82bf629b"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/torch_ecg/databases/physionet_databases/ludb';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'latest';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../../../_static/js/versions.js?v=fe7256a1"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.33" />
+  
+    
+    <script src="../../../../_static/searchtools.js"></script>
+    <script src="../../../../_static/language_data.js"></script>
+    <script src="../../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../../_static/deep-psp-logo.png" class="logo__image only-light" alt=""/>
+    <img src="../../../../_static/deep-psp-logo.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">torch-ecg</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../tutorial.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../user_guide/index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../concepts/index.html">
+    Concepts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../auto_examples/index.html">
+    Examples Gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples.html">
+    Benchmarks
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../api/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../CHANGELOG.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/DeepPSP/torch_ecg" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../tutorial.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../user_guide/index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../concepts/index.html">
+    Concepts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../auto_examples/index.html">
+    Examples Gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples.html">
+    Benchmarks
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../CHANGELOG.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/DeepPSP/torch_ecg" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../../index.html" class="nav-link">Module code</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="../../databases.html" class="nav-link">torch_ecg.databases</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">torch_ecg.databases.physionet_databases.ludb</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for torch_ecg.databases.physionet_databases.ludb</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">wfdb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">...cfg</span><span class="w"> </span><span class="kn">import</span> <span class="n">CFG</span><span class="p">,</span> <span class="n">DEFAULTS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAK</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_docstring</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.utils_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ECGWaveForm</span><span class="p">,</span> <span class="n">masks_to_waveforms</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..base</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataBaseInfo</span><span class="p">,</span> <span class="n">PhysioNetDataBase</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"LUDB"</span><span class="p">,</span>
+    <span class="s2">"compute_metrics"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="n">_LUDB_INFO</span> <span class="o">=</span> <span class="n">DataBaseInfo</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    Lobachevsky University Electrocardiography Database</span>
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">about</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    1. consist of 200 10-second conventional 12-lead (i, ii, iii, avr, avl, avf, v1, v2, v3, v4, v5, v6) ECG signal records, with sampling frequency 500 Hz</span>
+<span class="s2">    2. boundaries of P, T waves and QRS complexes were manually annotated by cardiologists, and with the corresponding diagnosis</span>
+<span class="s2">    3. annotated are 16797 P waves, 21966 QRS complexes, 19666 T waves (in total, 58429 annotated waves)</span>
+<span class="s2">    4. distributions of data:</span>
+
+<span class="s2">        - rhythm distribution:</span>
+
+<span class="s2">            +-------------------------+----------------+</span>
+<span class="s2">            | Rhythms                 | Number of ECGs |</span>
+<span class="s2">            +=========================+================+</span>
+<span class="s2">            | Sinus rhythm            | 143            |</span>
+<span class="s2">            +-------------------------+----------------+</span>
+<span class="s2">            | Sinus tachycardia       | 4              |</span>
+<span class="s2">            +-------------------------+----------------+</span>
+<span class="s2">            | Sinus bradycardia       | 25             |</span>
+<span class="s2">            +-------------------------+----------------+</span>
+<span class="s2">            | Sinus arrhythmia        | 8              |</span>
+<span class="s2">            +-------------------------+----------------+</span>
+<span class="s2">            | Irregular sinus rhythm  | 2              |</span>
+<span class="s2">            +-------------------------+----------------+</span>
+<span class="s2">            | Abnormal rhythm         | 19             |</span>
+<span class="s2">            +-------------------------+----------------+</span>
+
+<span class="s2">        - electrical axis distribution:</span>
+
+<span class="s2">            +----------------------------+----------------+</span>
+<span class="s2">            | Heart electric axis        | Number of ECGs |</span>
+<span class="s2">            +============================+================+</span>
+<span class="s2">            | Normal                     | 75             |</span>
+<span class="s2">            +----------------------------+----------------+</span>
+<span class="s2">            | Left axis deviation (LAD)  | 66             |</span>
+<span class="s2">            +----------------------------+----------------+</span>
+<span class="s2">            | Vertical                   | 26             |</span>
+<span class="s2">            +----------------------------+----------------+</span>
+<span class="s2">            | Horizontal                 | 20             |</span>
+<span class="s2">            +----------------------------+----------------+</span>
+<span class="s2">            | Right axis deviation (RAD) | 3              |</span>
+<span class="s2">            +----------------------------+----------------+</span>
+<span class="s2">            | Undetermined               | 10             |</span>
+<span class="s2">            +----------------------------+----------------+</span>
+
+<span class="s2">        - distribution of records with conduction abnomalities (totally 79):</span>
+
+<span class="s2">            +------------------------------------------------+----------------+</span>
+<span class="s2">            | Conduction abnormalities                       | Number of ECGs |</span>
+<span class="s2">            +================================================+================+</span>
+<span class="s2">            | Sinoatrial blockade, undetermined              | 1              |</span>
+<span class="s2">            +------------------------------------------------+----------------+</span>
+<span class="s2">            | I degree AV block                              | 10             |</span>
+<span class="s2">            +------------------------------------------------+----------------+</span>
+<span class="s2">            | III degree AV-block                            | 5              |</span>
+<span class="s2">            +------------------------------------------------+----------------+</span>
+<span class="s2">            | Incomplete right bundle branch block           | 29             |</span>
+<span class="s2">            +------------------------------------------------+----------------+</span>
+<span class="s2">            | Incomplete left bundle branch block            | 6              |</span>
+<span class="s2">            +------------------------------------------------+----------------+</span>
+<span class="s2">            | Left anterior hemiblock                        | 16             |</span>
+<span class="s2">            +------------------------------------------------+----------------+</span>
+<span class="s2">            | Complete right bundle branch block             | 4              |</span>
+<span class="s2">            +------------------------------------------------+----------------+</span>
+<span class="s2">            | Complete left bundle branch block              | 4              |</span>
+<span class="s2">            +------------------------------------------------+----------------+</span>
+<span class="s2">            | Non-specific intravintricular conduction delay | 4              |</span>
+<span class="s2">            +------------------------------------------------+----------------+</span>
+
+<span class="s2">        - distribution of records with extrasystoles (totally 35):</span>
+
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Extrasystoles                                                    | Number of ECGs |</span>
+<span class="s2">            +==================================================================+================+</span>
+<span class="s2">            | Atrial extrasystole, undetermined                                | 2              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Atrial extrasystole, low atrial                                  | 1              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Atrial extrasystole, left atrial                                 | 2              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Atrial extrasystole, SA-nodal extrasystole                       | 3              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Atrial extrasystole, type: single PAC                            | 4              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Atrial extrasystole, type: bigemini                              | 1              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Atrial extrasystole, type: quadrigemini                          | 1              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Atrial extrasystole, type: allorhythmic pattern                  | 1              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ventricular extrasystole, morphology: polymorphic                | 2              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ventricular extrasystole, localisation: RVOT, anterior wall      | 3              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ventricular extrasystole, localisation: RVOT, antero-septal part | 1              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ventricular extrasystole, localisation: IVS, middle part         | 1              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ventricular extrasystole, localisation: LVOT, LVS                | 2              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ventricular extrasystole, localisation: LV, undefined            | 1              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ventricular extrasystole, type: single PVC                       | 6              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ventricular extrasystole, type: intercalary PVC                  | 2              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ventricular extrasystole, type: couplet                          | 2              |</span>
+<span class="s2">            +------------------------------------------------------------------+----------------+</span>
+
+<span class="s2">        - distribution of records with hypertrophies (totally 253):</span>
+
+<span class="s2">            +-------------------------------+----------------+</span>
+<span class="s2">            | Hypertrophies                 | Number of ECGs |</span>
+<span class="s2">            +===============================+================+</span>
+<span class="s2">            | Right atrial hypertrophy      | 1              |</span>
+<span class="s2">            +-------------------------------+----------------+</span>
+<span class="s2">            | Left atrial hypertrophy       | 102            |</span>
+<span class="s2">            +-------------------------------+----------------+</span>
+<span class="s2">            | Right atrial overload         | 17             |</span>
+<span class="s2">            +-------------------------------+----------------+</span>
+<span class="s2">            | Left atrial overload          | 11             |</span>
+<span class="s2">            +-------------------------------+----------------+</span>
+<span class="s2">            | Left ventricular hypertrophy  | 108            |</span>
+<span class="s2">            +-------------------------------+----------------+</span>
+<span class="s2">            | Right ventricular hypertrophy | 3              |</span>
+<span class="s2">            +-------------------------------+----------------+</span>
+<span class="s2">            | Left ventricular overload     | 11             |</span>
+<span class="s2">            +-------------------------------+----------------+</span>
+
+<span class="s2">        - distribution of records of pacing rhythms (totally 12):</span>
+
+<span class="s2">            +------------------------------+----------------+</span>
+<span class="s2">            | Cardiac pacing               | Number of ECGs |</span>
+<span class="s2">            +==============================+================+</span>
+<span class="s2">            | UNIpolar atrial pacing       | 1              |</span>
+<span class="s2">            +------------------------------+----------------+</span>
+<span class="s2">            | UNIpolar ventricular pacing  | 6              |</span>
+<span class="s2">            +------------------------------+----------------+</span>
+<span class="s2">            | BIpolar ventricular pacing   | 2              |</span>
+<span class="s2">            +------------------------------+----------------+</span>
+<span class="s2">            | Biventricular pacing         | 1              |</span>
+<span class="s2">            +------------------------------+----------------+</span>
+<span class="s2">            | P-synchrony                  | 2              |</span>
+<span class="s2">            +------------------------------+----------------+</span>
+
+<span class="s2">        - distribution of records with ischemia (totally 141):</span>
+
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ischemia                                              | Number of ECGs |</span>
+<span class="s2">            +=======================================================+================+</span>
+<span class="s2">            | STEMI: anterior wall                                  | 8              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | STEMI: lateral wall                                   | 7              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | STEMI: septal                                         | 8              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | STEMI: inferior wall                                  | 1              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | STEMI: apical                                         | 5              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ischemia: anterior wall                               | 5              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ischemia: lateral wall                                | 8              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ischemia: septal                                      | 4              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ischemia: inferior wall                               | 10             |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ischemia: posterior wall                              | 2              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Ischemia: apical                                      | 6              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Scar formation: lateral wall                          | 3              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Scar formation: septal                                | 9              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Scar formation: inferior wall                         | 3              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Scar formation: posterior wall                        | 6              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Scar formation: apical                                | 5              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Undefined ischemia/scar/supp.NSTEMI: anterior wall    | 12             |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Undefined ischemia/scar/supp.NSTEMI: lateral wall     | 16             |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Undefined ischemia/scar/supp.NSTEMI: septal           | 5              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Undefined ischemia/scar/supp.NSTEMI: inferior wall    | 3              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Undefined ischemia/scar/supp.NSTEMI: posterior wall   | 4              |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+<span class="s2">            | Undefined ischemia/scar/supp.NSTEMI: apical           | 11             |</span>
+<span class="s2">            +-------------------------------------------------------+----------------+</span>
+
+<span class="s2">        - distribution of records with non-specific repolarization abnormalities (totally 85):</span>
+
+<span class="s2">            +-------------------------------------------+----------------+</span>
+<span class="s2">            | Non-specific repolarization abnormalities | Number of ECGs |</span>
+<span class="s2">            +===========================================+================+</span>
+<span class="s2">            | Anterior wall                             |      18        |</span>
+<span class="s2">            +-------------------------------------------+----------------+</span>
+<span class="s2">            | Lateral wall                              |      13        |</span>
+<span class="s2">            +-------------------------------------------+----------------+</span>
+<span class="s2">            | Septal                                    |      15        |</span>
+<span class="s2">            +-------------------------------------------+----------------+</span>
+<span class="s2">            | Inferior wall                             |      19        |</span>
+<span class="s2">            +-------------------------------------------+----------------+</span>
+<span class="s2">            | Posterior wall                            |      9         |</span>
+<span class="s2">            +-------------------------------------------+----------------+</span>
+<span class="s2">            | Apical                                    |      11        |</span>
+<span class="s2">            +-------------------------------------------+----------------+</span>
+
+<span class="s2">        - there are also 9 records with early repolarization syndrome</span>
+
+<span class="s2">       there might well be records with multiple conditions.</span>
+<span class="s2">    5. ludb.csv stores information about the subjects (gender, age, rhythm type, direction of the electrical axis of the heart, the presence of a cardiac pacemaker, etc.)</span>
+<span class="s2">    6. Webpage of the database on PhysioNet [1]_. Paper describing the database [2]_.</span>
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">usage</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"ECG wave delineation"</span><span class="p">,</span>
+        <span class="s2">"ECG arrhythmia classification"</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="n">issues</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    1. (version 1.0.0, fixed in version 1.0.1) ADC gain might be wrong, either `units` should be μV, or `adc_gain` should be 1000 times larger</span>
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">references</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"https://physionet.org/content/ludb/1.0.1/"</span><span class="p">,</span>
+        <span class="s2">"Kalyakulina, A., Yusipov, I., Moskalenko, V., Nikolskiy, A., Kozlov, A., Kosonogov, K., Zolotykh, N., &amp; Ivanchenko, M. (2020). Lobachevsky University Electrocardiography Database (version 1.0.1)."</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="n">doi</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"10.1109/ACCESS.2020.3029211"</span><span class="p">,</span>
+        <span class="s2">"10.13026/eegm-h675"</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="LUDB">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.LUDB.html#torch_ecg.databases.LUDB">[docs]</a>
+<span class="nd">@add_docstring</span><span class="p">(</span><span class="n">_LUDB_INFO</span><span class="o">.</span><span class="n">format_database_docstring</span><span class="p">(),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"prepend"</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LUDB</span><span class="p">(</span><span class="n">PhysioNetDataBase</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    db_dir : `path-like`, optional</span>
+<span class="sd">        Storage path of the database.</span>
+<span class="sd">        If not specified, data will be fetched from Physionet.</span>
+<span class="sd">    working_dir : `path-like`, optional</span>
+<span class="sd">        Working directory, to store intermediate files and log files.</span>
+<span class="sd">    verbose : int, default 1</span>
+<span class="sd">        Level of logging verbosity.</span>
+<span class="sd">    kwargs : dict, optional</span>
+<span class="sd">        Auxilliary key word arguments.</span>
+
+<span class="sd">    """</span>
+
+    <span class="vm">__name__</span> <span class="o">=</span> <span class="s2">"LUDB"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">db_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">working_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">db_name</span><span class="o">=</span><span class="s2">"ludb"</span><span class="p">,</span>
+            <span class="n">db_dir</span><span class="o">=</span><span class="n">db_dir</span><span class="p">,</span>
+            <span class="n">working_dir</span><span class="o">=</span><span class="n">working_dir</span><span class="p">,</span>
+            <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fs</span> <span class="o">=</span> <span class="mi">500</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spacing</span> <span class="o">=</span> <span class="mi">1000</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_ext</span> <span class="o">=</span> <span class="s2">"dat"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">all_leads</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">EAK</span><span class="o">.</span><span class="n">Standard12Leads</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">all_leads_lower</span> <span class="o">=</span> <span class="p">[</span><span class="n">ld</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_leads</span><span class="p">]</span>
+        <span class="c1"># Version 1.0.0 has different beat_ann_ext: [f"atr_{item}" for item in self.all_leads_lower]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">beat_ann_ext</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_leads_lower</span><span class="p">]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_all_symbols</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"("</span><span class="p">,</span> <span class="s2">")"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">]</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        this can be obtained using the following code:</span>
+<span class="sd">        &gt;&gt;&gt; data_gen = LUDB(db_dir="/home/wenhao71/data/PhysioNet/ludb/1.0.1/")</span>
+<span class="sd">        &gt;&gt;&gt; all_symbols = set()</span>
+<span class="sd">        &gt;&gt;&gt; for rec in data_gen.all_records:</span>
+<span class="sd">        ...     for ext in data_gen.beat_ann_ext:</span>
+<span class="sd">        ...         ann = wfdb.rdann(data_gen.get_absolute_path(rec), extension=ext)</span>
+<span class="sd">        ...         all_symbols.update(ann.symbol)</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_symbol_to_wavename</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="n">N</span><span class="o">=</span><span class="s2">"qrs"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="s2">"pwave"</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="s2">"twave"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_wavename_to_symbol</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">({</span><span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_symbol_to_wavename</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">class_map</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># an extra isoelectric</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_ls_rec</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ls_rec</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
+<span class="w">        </span><span class="sd">"""Find all records in the database directory</span>
+<span class="sd">        and store them (path, metadata, etc.) in some private attributes.</span>
+<span class="sd">        """</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_ls_rec</span><span class="p">()</span>
+        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db_dir</span> <span class="o">/</span> <span class="s2">"ludb.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+            <span class="c1"># newly added in version 1.0.1</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db_dir</span> <span class="o">/</span> <span class="s2">"ludb.csv"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">ID</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">ID</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">Sex</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">Sex</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">Age</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">Age</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+                <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+                    <span class="s2">"ID"</span><span class="p">,</span>
+                    <span class="s2">"Sex"</span><span class="p">,</span>
+                    <span class="s2">"Age"</span><span class="p">,</span>
+                    <span class="s2">"Rhythms"</span><span class="p">,</span>
+                    <span class="s2">"Electric axis of the heart"</span><span class="p">,</span>
+                    <span class="s2">"Conduction abnormalities"</span><span class="p">,</span>
+                    <span class="s2">"Extrasystolies"</span><span class="p">,</span>
+                    <span class="s2">"Hypertrophies"</span><span class="p">,</span>
+                    <span class="s2">"Cardiac pacing"</span><span class="p">,</span>
+                    <span class="s2">"Ischemia"</span><span class="p">,</span>
+                    <span class="s2">"Non-specific repolarization abnormalities"</span><span class="p">,</span>
+                    <span class="s2">"Other states"</span><span class="p">,</span>
+                <span class="p">]</span>
+            <span class="p">)</span>
+
+<div class="viewcode-block" id="LUDB.get_subject_id">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.LUDB.html#torch_ecg.databases.LUDB.get_subject_id">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_subject_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Attach a unique subject ID for the record.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        int</span>
+<span class="sd">            Subject ID associated with the record.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LUDB.get_absolute_path">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.LUDB.html#torch_ecg.databases.LUDB.get_absolute_path">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_absolute_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">extension</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Get the absolute path of the record.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        extension : str, optional</span>
+<span class="sd">            Extension of the file.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pathlib.Path</span>
+<span class="sd">            Absolute path of the file.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">extension</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">extension</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">):</span>
+            <span class="n">extension</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">extension</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">db_dir</span> <span class="o">/</span> <span class="s2">"data"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="si">}{</span><span class="n">extension</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+<div class="viewcode-block" id="LUDB.load_ann">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.LUDB.html#torch_ecg.databases.LUDB.load_ann">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_ann</span><span class="p">(</span>  <span class="c1"># type: ignore</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">leads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">metadata</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Load the wave delineation, along with metadata if specified.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        leads : str or int or List[str] or List[int], optional</span>
+<span class="sd">            The leads of the wave delineation to be loaded.</span>
+<span class="sd">        metadata : bool, default False</span>
+<span class="sd">            If True, metadata will be loaded from corresponding head file.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        ann_dict : dict</span>
+<span class="sd">            The wave delineation annotations.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="n">ann_dict</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">()</span>
+        <span class="n">rec_fp</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_absolute_path</span><span class="p">(</span><span class="n">rec</span><span class="p">))</span>
+
+        <span class="c1"># wave delineation annotations</span>
+        <span class="n">_leads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize_leads</span><span class="p">(</span><span class="n">leads</span><span class="p">)</span>
+        <span class="n">_ann_ext</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ld</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">]</span>  <span class="c1"># for Version 1.0.0, it is f"{ld.lower()}"</span>
+        <span class="n">ann_dict</span><span class="p">[</span><span class="s2">"waves"</span><span class="p">]</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">({</span><span class="n">ld</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">})</span>
+        <span class="k">for</span> <span class="n">ld</span><span class="p">,</span> <span class="n">ext</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">_leads</span><span class="p">,</span> <span class="n">_ann_ext</span><span class="p">):</span>
+            <span class="n">ann</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdann</span><span class="p">(</span><span class="n">rec_fp</span><span class="p">,</span> <span class="n">extension</span><span class="o">=</span><span class="n">ext</span><span class="p">)</span>
+            <span class="n">df_lead_ann</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+            <span class="n">symbols</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ann</span><span class="o">.</span><span class="n">symbol</span><span class="p">)</span>
+            <span class="n">peak_inds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">symbols</span><span class="p">,</span> <span class="p">[</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">]))[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">df_lead_ann</span><span class="p">[</span><span class="s2">"peak"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ann</span><span class="o">.</span><span class="n">sample</span><span class="p">[</span><span class="n">peak_inds</span><span class="p">]</span>
+            <span class="n">df_lead_ann</span><span class="p">[</span><span class="s2">"onset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+            <span class="n">df_lead_ann</span><span class="p">[</span><span class="s2">"offset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+                <span class="n">peak_idx</span> <span class="o">=</span> <span class="n">peak_inds</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                <span class="k">if</span> <span class="n">peak_idx</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"onset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"peak"</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                    <span class="k">if</span> <span class="n">symbols</span><span class="p">[</span><span class="n">peak_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">")"</span><span class="p">:</span>
+                        <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ann</span><span class="o">.</span><span class="n">sample</span><span class="p">[</span><span class="n">peak_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"peak"</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                <span class="k">elif</span> <span class="n">peak_idx</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">symbols</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"peak"</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                    <span class="k">if</span> <span class="n">symbols</span><span class="p">[</span><span class="n">peak_idx</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"("</span><span class="p">:</span>
+                        <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"onset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ann</span><span class="o">.</span><span class="n">sample</span><span class="p">[</span><span class="n">peak_idx</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"onset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"peak"</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">symbols</span><span class="p">[</span><span class="n">peak_idx</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"("</span><span class="p">:</span>
+                        <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"onset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ann</span><span class="o">.</span><span class="n">sample</span><span class="p">[</span><span class="n">peak_idx</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"onset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"peak"</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                    <span class="k">if</span> <span class="n">symbols</span><span class="p">[</span><span class="n">peak_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">")"</span><span class="p">:</span>
+                        <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ann</span><span class="o">.</span><span class="n">sample</span><span class="p">[</span><span class="n">peak_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"peak"</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+            <span class="c1"># df_lead_ann["onset"] = ann.sample[np.where(symbols=="(")[0]]</span>
+            <span class="c1"># df_lead_ann["offset"] = ann.sample[np.where(symbols==")")[0]]</span>
+
+            <span class="n">df_lead_ann</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df_lead_ann</span><span class="p">[</span><span class="s2">"offset"</span><span class="p">]</span> <span class="o">-</span> <span class="n">df_lead_ann</span><span class="p">[</span><span class="s2">"onset"</span><span class="p">])</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">spacing</span>
+
+            <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">[</span><span class="n">peak_inds</span><span class="p">]</span>
+
+            <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"peak"</span><span class="p">,</span> <span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]:</span>
+                <span class="n">df_lead_ann</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_lead_ann</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">df_lead_ann</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+                <span class="n">w</span> <span class="o">=</span> <span class="n">ECGWaveForm</span><span class="p">(</span>
+                    <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_symbol_to_wavename</span><span class="p">[</span><span class="n">row</span><span class="o">.</span><span class="n">name</span><span class="p">],</span>
+                    <span class="n">onset</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">onset</span><span class="p">),</span>
+                    <span class="n">offset</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">offset</span><span class="p">),</span>
+                    <span class="n">peak</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">peak</span><span class="p">),</span>
+                    <span class="n">duration</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">ann_dict</span><span class="p">[</span><span class="s2">"waves"</span><span class="p">][</span><span class="n">ld</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">metadata</span><span class="p">:</span>
+            <span class="n">header_dict</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_header</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
+            <span class="n">ann_dict</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">header_dict</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">ann_dict</span></div>
+
+
+<div class="viewcode-block" id="LUDB.load_diagnoses">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.LUDB.html#torch_ecg.databases.LUDB.load_diagnoses">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_diagnoses</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Load diagnoses of the record.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        diagnoses : List[str]</span>
+<span class="sd">            List of diagnoses of the record.</span>
+
+<span class="sd">        """</span>
+        <span class="n">diagnoses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_header</span><span class="p">(</span><span class="n">rec</span><span class="p">)[</span><span class="s2">"diagnoses"</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">diagnoses</span></div>
+
+
+<div class="viewcode-block" id="LUDB.load_masks">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.LUDB.html#torch_ecg.databases.LUDB.load_masks">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_masks</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">leads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">mask_format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"channel_first"</span><span class="p">,</span>
+        <span class="n">class_map</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Load the wave delineation in the form of masks.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        leads : str or int or List[str] or List[int], optional</span>
+<span class="sd">            The leads of the wave delineation to be loaded.</span>
+<span class="sd">        mask_format : str, default "channel_first"</span>
+<span class="sd">            Format of the mask,</span>
+<span class="sd">            "channel_last" (alias "lead_last"), or</span>
+<span class="sd">            "channel_first" (alias "lead_first").</span>
+<span class="sd">        class_map : dict, optional</span>
+<span class="sd">            Custom class map.</span>
+<span class="sd">            If not set, `self.class_map` will be used.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        masks : numpy.ndarray</span>
+<span class="sd">            The masks corresponding to the wave delineation annotations</span>
+<span class="sd">            of the record.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="n">_class_map</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="n">class_map</span><span class="p">)</span> <span class="k">if</span> <span class="n">class_map</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">class_map</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_data</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">leads</span><span class="o">=</span><span class="n">leads</span><span class="p">,</span> <span class="n">data_format</span><span class="o">=</span><span class="s2">"channel_first"</span><span class="p">)</span>
+        <span class="n">masks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">_class_map</span><span class="o">.</span><span class="n">i</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+        <span class="n">waves</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_ann</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">leads</span><span class="o">=</span><span class="n">leads</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span><span class="s2">"waves"</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="p">(</span><span class="n">l</span><span class="p">,</span> <span class="n">l_w</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">waves</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+            <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">l_w</span><span class="p">:</span>
+                <span class="n">masks</span><span class="p">[</span><span class="n">idx</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">onset</span> <span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">offset</span><span class="p">]</span> <span class="o">=</span> <span class="n">_class_map</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_wavename_to_symbol</span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">name</span><span class="p">]]</span>
+        <span class="k">if</span> <span class="n">mask_format</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span>
+            <span class="s2">"channel_first"</span><span class="p">,</span>
+            <span class="s2">"lead_first"</span><span class="p">,</span>
+        <span class="p">]:</span>
+            <span class="n">masks</span> <span class="o">=</span> <span class="n">masks</span><span class="o">.</span><span class="n">T</span>
+        <span class="k">return</span> <span class="n">masks</span></div>
+
+
+<div class="viewcode-block" id="LUDB.from_masks">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.LUDB.html#torch_ecg.databases.LUDB.from_masks">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_masks</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">masks</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span>
+        <span class="n">mask_format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"channel_first"</span><span class="p">,</span>
+        <span class="n">leads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">class_map</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">fs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">ECGWaveForm</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Convert masks into lists of waveforms.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        masks : numpy.ndarray</span>
+<span class="sd">            Wave delineation in the form of masks,</span>
+<span class="sd">            of shape ``(n_leads, seq_len)`` or ``(seq_len,)``.</span>
+<span class="sd">        mask_format : str, default "channel_first"</span>
+<span class="sd">            Format of the mask, used only when ``masks.ndim = 2``.</span>
+<span class="sd">            One of "channel_last" (alias "lead_last"), or</span>
+<span class="sd">            "channel_first" (alias "lead_first").</span>
+<span class="sd">        leads : str or int or List[str] or List[int], optional</span>
+<span class="sd">            The leads of the wave delineation to be loaded.</span>
+<span class="sd">        class_map : dict, optional</span>
+<span class="sd">            Custom class map.</span>
+<span class="sd">            If not set, `self.class_map` will be used.</span>
+<span class="sd">        fs : float or int, optional</span>
+<span class="sd">            Sampling frequency of the signal corresponding to the `masks`,</span>
+<span class="sd">            If is None, `self.fs` will be used,</span>
+<span class="sd">            to compute `duration` of the ECG waveforms.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        waves : dict</span>
+<span class="sd">            The wave delineation annotations of the record.</span>
+<span class="sd">            Each item value of the dict is a list</span>
+<span class="sd">            containing the :class:`ECGWaveForm` corr. to the lead (item key).</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">masks</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">_masks</span> <span class="o">=</span> <span class="n">masks</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">masks</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">mask_format</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span>
+                <span class="s2">"channel_first"</span><span class="p">,</span>
+                <span class="s2">"lead_first"</span><span class="p">,</span>
+            <span class="p">]:</span>
+                <span class="n">_masks</span> <span class="o">=</span> <span class="n">masks</span><span class="o">.</span><span class="n">T</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">_masks</span> <span class="o">=</span> <span class="n">masks</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"masks should be of dim 1 or 2, but got a </span><span class="si">{</span><span class="n">masks</span><span class="o">.</span><span class="n">ndim</span><span class="si">}</span><span class="s2">d array"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">leads</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_leads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize_leads</span><span class="p">(</span><span class="n">leads</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">_leads</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"lead_</span><span class="si">{</span><span class="n">idx</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_masks</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">_leads</span><span class="p">)</span> <span class="o">==</span> <span class="n">_masks</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">_class_map</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="n">class_map</span><span class="p">)</span> <span class="k">if</span> <span class="n">class_map</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">class_map</span>
+
+        <span class="n">_fs</span> <span class="o">=</span> <span class="n">fs</span> <span class="k">if</span> <span class="n">fs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+
+        <span class="n">waves</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">({</span><span class="n">lead_name</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">lead_name</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">})</span>
+        <span class="k">for</span> <span class="n">channel_idx</span><span class="p">,</span> <span class="n">lead_name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">_leads</span><span class="p">):</span>
+            <span class="n">current_mask</span> <span class="o">=</span> <span class="n">_masks</span><span class="p">[</span><span class="n">channel_idx</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">wave_symbol</span><span class="p">,</span> <span class="n">wave_number</span> <span class="ow">in</span> <span class="n">_class_map</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">wave_symbol</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span>
+                    <span class="s2">"p"</span><span class="p">,</span>
+                    <span class="s2">"N"</span><span class="p">,</span>
+                    <span class="s2">"t"</span><span class="p">,</span>
+                <span class="p">]:</span>
+                    <span class="k">continue</span>
+                <span class="n">wave_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_symbol_to_wavename</span><span class="p">[</span><span class="n">wave_symbol</span><span class="p">]</span>
+                <span class="n">current_wave_inds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">current_mask</span> <span class="o">==</span> <span class="n">wave_number</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_wave_inds</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">current_wave_inds</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span>
+                <span class="n">split_inds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">current_wave_inds</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+                <span class="n">split_inds</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">split_inds</span> <span class="o">+</span> <span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">split_inds</span><span class="p">])</span>
+                <span class="n">split_inds</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">split_inds</span> <span class="o">+</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">current_wave_inds</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">split_inds</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">):</span>
+                    <span class="n">itv_start</span> <span class="o">=</span> <span class="n">current_wave_inds</span><span class="p">[</span><span class="n">split_inds</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">i</span><span class="p">]]</span>
+                    <span class="n">itv_end</span> <span class="o">=</span> <span class="n">current_wave_inds</span><span class="p">[</span><span class="n">split_inds</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]]</span> <span class="o">+</span> <span class="mi">1</span>
+                    <span class="n">w</span> <span class="o">=</span> <span class="n">ECGWaveForm</span><span class="p">(</span>
+                        <span class="n">name</span><span class="o">=</span><span class="n">wave_name</span><span class="p">,</span>
+                        <span class="n">onset</span><span class="o">=</span><span class="n">itv_start</span><span class="p">,</span>
+                        <span class="n">offset</span><span class="o">=</span><span class="n">itv_end</span><span class="p">,</span>
+                        <span class="n">peak</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                        <span class="n">duration</span><span class="o">=</span><span class="mi">1000</span> <span class="o">*</span> <span class="p">(</span><span class="n">itv_end</span> <span class="o">-</span> <span class="n">itv_start</span><span class="p">)</span> <span class="o">/</span> <span class="n">_fs</span><span class="p">,</span>  <span class="c1"># ms</span>
+                    <span class="p">)</span>
+                    <span class="n">waves</span><span class="p">[</span><span class="n">lead_name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+            <span class="n">waves</span><span class="p">[</span><span class="n">lead_name</span><span class="p">]</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">w</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">onset</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">waves</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_load_header</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Load header data of a record into a dict.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        header_dict : dict</span>
+<span class="sd">            The header data of the record.</span>
+
+<span class="sd">        """</span>
+        <span class="n">header_dict</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">({})</span>
+        <span class="n">rec_fp</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_absolute_path</span><span class="p">(</span><span class="n">rec</span><span class="p">))</span>
+        <span class="n">header_reader</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdheader</span><span class="p">(</span><span class="n">rec_fp</span><span class="p">)</span>
+        <span class="n">header_dict</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="n">header_reader</span><span class="o">.</span><span class="n">units</span>
+        <span class="n">header_dict</span><span class="p">[</span><span class="s2">"baseline"</span><span class="p">]</span> <span class="o">=</span> <span class="n">header_reader</span><span class="o">.</span><span class="n">baseline</span>
+        <span class="n">header_dict</span><span class="p">[</span><span class="s2">"adc_gain"</span><span class="p">]</span> <span class="o">=</span> <span class="n">header_reader</span><span class="o">.</span><span class="n">adc_gain</span>
+        <span class="n">header_dict</span><span class="p">[</span><span class="s2">"record_fmt"</span><span class="p">]</span> <span class="o">=</span> <span class="n">header_reader</span><span class="o">.</span><span class="n">fmt</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">header_dict</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">([</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">header_reader</span><span class="o">.</span><span class="n">comments</span> <span class="k">if</span> <span class="s2">"&lt;age&gt;"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">": "</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>  <span class="c1"># type: ignore</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">header_dict</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">header_dict</span><span class="p">[</span><span class="s2">"sex"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">header_reader</span><span class="o">.</span><span class="n">comments</span> <span class="k">if</span> <span class="s2">"&lt;sex&gt;"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">": "</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">header_dict</span><span class="p">[</span><span class="s2">"sex"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="n">d_start</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">header_reader</span><span class="o">.</span><span class="n">comments</span><span class="p">)</span> <span class="k">if</span> <span class="s2">"&lt;diagnoses&gt;"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>  <span class="c1"># type: ignore</span>
+        <span class="n">header_dict</span><span class="p">[</span><span class="s2">"diagnoses"</span><span class="p">]</span> <span class="o">=</span> <span class="n">header_reader</span><span class="o">.</span><span class="n">comments</span><span class="p">[</span><span class="n">d_start</span><span class="p">:]</span>  <span class="c1"># type: ignore</span>
+        <span class="k">return</span> <span class="n">header_dict</span>
+
+<div class="viewcode-block" id="LUDB.load_subject_info">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.LUDB.html#torch_ecg.databases.LUDB.load_subject_info">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_subject_info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">fields</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Load subject info of a record.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        fields : str or Sequence[str], optional</span>
+<span class="sd">            Field(s) of the subject info of record.</span>
+<span class="sd">            If not specified, all fields of the subject info will be loaded.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        info : dict or str</span>
+<span class="sd">            Subject info of the given fields of the record.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">ID</span> <span class="o">==</span> <span class="n">rec</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+        <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">{}</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">info</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">fields</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="k">assert</span> <span class="n">fields</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"No field `</span><span class="si">{</span><span class="n">fields</span><span class="si">}</span><span class="s2">`"</span>  <span class="c1"># type: ignore</span>
+                <span class="n">info</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="n">fields</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span>
+                    <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+                <span class="p">),</span> <span class="sa">f</span><span class="s2">"No field(s) </span><span class="si">{</span><span class="nb">set</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_df_subject_info</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span>  <span class="c1"># type: ignore</span>
+                <span class="n">info</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">info</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">info</span></div>
+
+
+<div class="viewcode-block" id="LUDB.plot">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.LUDB.html#torch_ecg.databases.LUDB.plot">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">ticks_granularity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">leads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">same_range</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">waves</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ECGWaveForm</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Plot the signals of a record or external signals (units in μV),</span>
+<span class="sd">        with metadata (fs, labels, tranche, etc.),</span>
+<span class="sd">        possibly also along with wave delineations.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        data : numpy.ndarray, optional</span>
+<span class="sd">            12-lead ECG signal to plot.</span>
+<span class="sd">            If is not None, data of `rec` will not be used.</span>
+<span class="sd">            This is useful when plotting filtered data</span>
+<span class="sd">        ticks_granularity : int, default 0</span>
+<span class="sd">            Granularity to plot axis ticks, the higher the more ticks.</span>
+<span class="sd">            0 (no ticks) --&gt; 1 (major ticks) --&gt; 2 (major + minor ticks)</span>
+<span class="sd">        leads : str or int or List[str] or List[int], optional</span>
+<span class="sd">            The leads of the ECG signal to plot.</span>
+<span class="sd">        same_range : bool, default False</span>
+<span class="sd">            If True, all leads are forced to have the same y range.</span>
+<span class="sd">        waves : ECGWaveForm, optional</span>
+<span class="sd">            The waves (p waves, t waves, qrs complexes) to plot.</span>
+<span class="sd">        kwargs : dict, optional</span>
+<span class="sd">            Additional keyword arguments to pass to :func:`matplotlib.pyplot.plot`.</span>
+
+<span class="sd">        TODO</span>
+<span class="sd">        ----</span>
+<span class="sd">        1. Slice too long records, and plot separately for each segment.</span>
+<span class="sd">        2. Plot waves using :func:`matplotlib.pyplot.axvspan`.</span>
+
+<span class="sd">        NOTE</span>
+<span class="sd">        ----</span>
+<span class="sd">        `Locator` of ``plt`` has default `MAXTICKS` of 1000.</span>
+<span class="sd">        If not modifying this number, at most 40 seconds of signal could be plotted once.</span>
+
+<span class="sd">        Contributors: Jeethan, and WEN Hao</span>
+
+<span class="sd">        """</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultipleLocator</span>
+
+        <span class="n">MultipleLocator</span><span class="o">.</span><span class="n">MAXTICKS</span> <span class="o">=</span> <span class="mi">3000</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">assert</span> <span class="n">leads</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"`leads` must be specified when `data` is given"</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="n">_leads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize_leads</span><span class="p">(</span><span class="n">leads</span><span class="p">)</span>
+            <span class="n">_lead_indices</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">all_leads</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">ld</span><span class="p">)</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+            <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">_leads</span><span class="p">)</span> <span class="o">==</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"number of leads must match data"</span>
+            <span class="n">units</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_auto_infer_units</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"input data is auto detected to have units in </span><span class="si">{</span><span class="n">units</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+            <span class="k">if</span> <span class="n">units</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"mv"</span><span class="p">:</span>
+                <span class="n">_data</span> <span class="o">=</span> <span class="mi">1000</span> <span class="o">*</span> <span class="n">data</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">_data</span> <span class="o">=</span> <span class="n">data</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">_leads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize_leads</span><span class="p">(</span><span class="n">leads</span><span class="p">)</span>
+            <span class="n">_lead_indices</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">all_leads</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">ld</span><span class="p">)</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+            <span class="n">_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_data</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">data_format</span><span class="o">=</span><span class="s2">"channel_first"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"μV"</span><span class="p">)[</span><span class="n">_lead_indices</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+
+        <span class="k">if</span> <span class="n">same_range</span><span class="p">:</span>
+            <span class="n">y_ranges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">_data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">_data</span><span class="p">))</span> <span class="o">+</span> <span class="mi">100</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">y_ranges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">_data</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">100</span>
+
+        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">waves</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">waves</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_ann</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">leads</span><span class="o">=</span><span class="n">_leads</span><span class="p">)[</span><span class="s2">"waves"</span><span class="p">]</span>
+
+        <span class="n">pwaves</span> <span class="o">=</span> <span class="p">{</span><span class="n">ld</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">}</span>
+        <span class="n">qrs</span> <span class="o">=</span> <span class="p">{</span><span class="n">ld</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">}</span>
+        <span class="n">twaves</span> <span class="o">=</span> <span class="p">{</span><span class="n">ld</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">waves</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">l_idx</span><span class="p">,</span> <span class="n">l_w</span> <span class="ow">in</span> <span class="n">waves</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">for</span> <span class="n">wv</span> <span class="ow">in</span> <span class="n">l_w</span><span class="p">:</span>
+                    <span class="n">itv</span> <span class="o">=</span> <span class="p">[</span><span class="n">wv</span><span class="o">.</span><span class="n">onset</span><span class="p">,</span> <span class="n">wv</span><span class="o">.</span><span class="n">offset</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="n">wv</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_symbol_to_wavename</span><span class="p">[</span><span class="s2">"p"</span><span class="p">]:</span>
+                        <span class="n">pwaves</span><span class="p">[</span><span class="n">l_idx</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">itv</span><span class="p">)</span>
+                    <span class="k">elif</span> <span class="n">wv</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_symbol_to_wavename</span><span class="p">[</span><span class="s2">"N"</span><span class="p">]:</span>
+                        <span class="n">qrs</span><span class="p">[</span><span class="n">l_idx</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">itv</span><span class="p">)</span>
+                    <span class="k">elif</span> <span class="n">wv</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_symbol_to_wavename</span><span class="p">[</span><span class="s2">"t"</span><span class="p">]:</span>
+                        <span class="n">twaves</span><span class="p">[</span><span class="n">l_idx</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">itv</span><span class="p">)</span>
+
+        <span class="n">palette</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"pwaves"</span><span class="p">:</span> <span class="s2">"cyan"</span><span class="p">,</span>
+            <span class="s2">"qrs"</span><span class="p">:</span> <span class="s2">"green"</span><span class="p">,</span>
+            <span class="s2">"twaves"</span><span class="p">:</span> <span class="s2">"yellow"</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="n">plot_alpha</span> <span class="o">=</span> <span class="mf">0.4</span>
+
+        <span class="n">diagnoses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_diagnoses</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
+
+        <span class="n">nb_leads</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">_leads</span><span class="p">)</span>
+
+        <span class="n">seg_len</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span> <span class="o">*</span> <span class="mi">25</span>  <span class="c1"># 25 seconds</span>
+        <span class="n">nb_segs</span> <span class="o">=</span> <span class="n">_data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">//</span> <span class="n">seg_len</span>
+
+        <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">_data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+        <span class="n">duration</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+        <span class="n">fig_sz_w</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mf">4.8</span> <span class="o">*</span> <span class="n">duration</span><span class="p">))</span>
+        <span class="n">fig_sz_h</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">y_ranges</span> <span class="o">/</span> <span class="mi">1500</span>
+        <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">nb_leads</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="n">fig_sz_w</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">fig_sz_h</span><span class="p">)))</span>
+        <span class="k">if</span> <span class="n">nb_leads</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">axes</span> <span class="o">=</span> <span class="p">[</span><span class="n">axes</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nb_leads</span><span class="p">):</span>
+            <span class="n">lead_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_leads</span><span class="p">[</span><span class="n">_lead_indices</span><span class="p">[</span><span class="n">idx</span><span class="p">]]</span>
+            <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+                <span class="n">t</span><span class="p">,</span>
+                <span class="n">_data</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span>
+                <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
+                <span class="n">linewidth</span><span class="o">=</span><span class="s2">"2.0"</span><span class="p">,</span>
+                <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"lead - </span><span class="si">{</span><span class="n">lead_name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="s2">"1.0"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">)</span>
+            <span class="c1"># NOTE that `Locator` has default `MAXTICKS` equal to 1000</span>
+            <span class="k">if</span> <span class="n">ticks_granularity</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mf">0.2</span><span class="p">))</span>
+                <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mi">500</span><span class="p">))</span>
+                <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">which</span><span class="o">=</span><span class="s2">"major"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="s2">"0.5"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">ticks_granularity</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_minor_locator</span><span class="p">(</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mf">0.04</span><span class="p">))</span>
+                <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_minor_locator</span><span class="p">(</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>
+                <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">which</span><span class="o">=</span><span class="s2">"minor"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="s2">"0.5"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">)</span>
+            <span class="c1"># add extra info. to legend</span>
+            <span class="c1"># https://stackoverflow.com/questions/16826711/is-it-possible-to-add-a-string-as-a-legend-item-in-matplotlib</span>
+            <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">diagnoses</span><span class="p">:</span>
+                <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">([],</span> <span class="p">[],</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">d</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">lead_itvs</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"pwaves"</span><span class="p">:</span> <span class="n">pwaves</span><span class="p">,</span> <span class="s2">"qrs"</span><span class="p">:</span> <span class="n">qrs</span><span class="p">,</span> <span class="s2">"twaves"</span><span class="p">:</span> <span class="n">twaves</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">for</span> <span class="n">itv</span> <span class="ow">in</span> <span class="n">lead_itvs</span><span class="p">[</span><span class="n">lead_name</span><span class="p">]:</span>
+                    <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span>
+                        <span class="n">itv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span><span class="p">,</span>
+                        <span class="n">itv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span><span class="p">,</span>
+                        <span class="n">color</span><span class="o">=</span><span class="n">palette</span><span class="p">[</span><span class="n">w</span><span class="p">],</span>
+                        <span class="n">alpha</span><span class="o">=</span><span class="n">plot_alpha</span><span class="p">,</span>
+                    <span class="p">)</span>
+            <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">)</span>
+            <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+            <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">y_ranges</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="n">y_ranges</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span>
+            <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time [s]"</span><span class="p">)</span>
+            <span class="n">axes</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Voltage [μV]"</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">hspace</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"save_path"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">kwargs</span><span class="p">[</span><span class="s2">"save_path"</span><span class="p">],</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">database_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataBaseInfo</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_LUDB_INFO</span></div>
+
+
+
+<span class="n">__TOLERANCE</span> <span class="o">=</span> <span class="mi">150</span>  <span class="c1"># ms</span>
+<span class="n">__WaveNames</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"pwave"</span><span class="p">,</span> <span class="s2">"qrs"</span><span class="p">,</span> <span class="s2">"twave"</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_metrics</span><span class="p">(</span>
+    <span class="n">truth_masks</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
+    <span class="n">pred_masks</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
+    <span class="n">class_map</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+    <span class="n">fs</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+    <span class="n">mask_format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"channel_first"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Compute metrics for the wave delineation task.</span>
+
+<span class="sd">    Compute metrics</span>
+<span class="sd">    (sensitivity, precision, f1_score, mean error</span>
+<span class="sd">    and standard deviation of the mean errors)</span>
+<span class="sd">    for multiple evaluations</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    truth_masks : Sequence[numpy.ndarray]</span>
+<span class="sd">        A sequence of ground truth masks,</span>
+<span class="sd">        each of which can also hold multiple masks</span>
+<span class="sd">        from different samples (differ by record or by lead).</span>
+<span class="sd">    pred_masks : Sequence[numpy.ndarray]</span>
+<span class="sd">        Predictions corresponding to `truth_masks`</span>
+<span class="sd">    class_map : Dict[str, int]</span>
+<span class="sd">        Class map, mapping names to waves to numbers from 0 to n_classes-1,</span>
+<span class="sd">        the keys should contain "pwave", "qrs", "twave".</span>
+<span class="sd">    fs : float or int</span>
+<span class="sd">        Sampling frequency of the signal corresponding to the masks,</span>
+<span class="sd">        used to compute the duration of each waveform,</span>
+<span class="sd">        hence the error and standard deviations of errors.</span>
+<span class="sd">    mask_format : str, default "channel_first"</span>
+<span class="sd">        Format of the mask, one of the following:</span>
+<span class="sd">        "channel_last" (alias "lead_last"), or</span>
+<span class="sd">        "channel_first" (alias "lead_first").</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    scorings : dict</span>
+<span class="sd">        A dictionary containing the scorings of onsets and offsets</span>
+<span class="sd">        of pwaves, qrs complexes, twaves.</span>
+<span class="sd">        Each scoring is a dict consisting of the following metrics:</span>
+<span class="sd">        sensitivity, precision, f1_score, mean_error, standard_deviation.</span>
+
+<span class="sd">    """</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">truth_masks</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">pred_masks</span><span class="p">)</span>
+    <span class="n">truth_waveforms</span><span class="p">,</span> <span class="n">pred_waveforms</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="c1"># compute for each element</span>
+    <span class="k">for</span> <span class="n">tm</span><span class="p">,</span> <span class="n">pm</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">truth_masks</span><span class="p">,</span> <span class="n">pred_masks</span><span class="p">):</span>
+        <span class="n">n_masks</span> <span class="o">=</span> <span class="n">tm</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">mask_format</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"channel_first"</span><span class="p">,</span> <span class="s2">"lead_first"</span><span class="p">]</span> <span class="k">else</span> <span class="n">tm</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+        <span class="n">new_t</span> <span class="o">=</span> <span class="n">masks_to_waveforms</span><span class="p">(</span><span class="n">tm</span><span class="p">,</span> <span class="n">class_map</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">mask_format</span><span class="p">)</span>
+        <span class="n">new_t</span> <span class="o">=</span> <span class="p">[</span><span class="n">new_t</span><span class="p">[</span><span class="sa">f</span><span class="s2">"lead_</span><span class="si">{</span><span class="n">idx</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_masks</span><span class="p">)]</span>  <span class="c1"># list of list of `ECGWaveForm`s</span>
+        <span class="n">truth_waveforms</span> <span class="o">+=</span> <span class="n">new_t</span>
+
+        <span class="n">new_p</span> <span class="o">=</span> <span class="n">masks_to_waveforms</span><span class="p">(</span><span class="n">pm</span><span class="p">,</span> <span class="n">class_map</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">mask_format</span><span class="p">)</span>
+        <span class="n">new_p</span> <span class="o">=</span> <span class="p">[</span><span class="n">new_p</span><span class="p">[</span><span class="sa">f</span><span class="s2">"lead_</span><span class="si">{</span><span class="n">idx</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_masks</span><span class="p">)]</span>  <span class="c1"># list of list of `ECGWaveForm`s</span>
+        <span class="n">pred_waveforms</span> <span class="o">+=</span> <span class="n">new_p</span>
+
+    <span class="n">scorings</span> <span class="o">=</span> <span class="n">compute_metrics_waveform</span><span class="p">(</span><span class="n">truth_waveforms</span><span class="p">,</span> <span class="n">pred_waveforms</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">scorings</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_metrics_waveform</span><span class="p">(</span>
+    <span class="n">truth_waveforms</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">ECGWaveForm</span><span class="p">]],</span>
+    <span class="n">pred_waveforms</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">ECGWaveForm</span><span class="p">]],</span>
+    <span class="n">fs</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Compute the sensitivity, precision, f1_score, mean error</span>
+<span class="sd">    and standard deviation of the mean errors,</span>
+<span class="sd">    of evaluations on a multiple samples (differ by records, or leads).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    truth_waveforms : Sequence[Sequence[ECGWaveForm]]</span>
+<span class="sd">        The ground truth. Each element is a sequence of</span>
+<span class="sd">        :class:`ECGWaveForm` from the same sample.</span>
+<span class="sd">    pred_waveforms : Sequence[Sequence[ECGWaveForm]]</span>
+<span class="sd">        The predictions corresponding to `truth_waveforms`.</span>
+<span class="sd">        Each element is a sequence of :class:`ECGWaveForm`</span>
+<span class="sd">        from the same sample.</span>
+<span class="sd">    fs : float or int</span>
+<span class="sd">        Sampling frequency of the signal corresponding to the waveforms,</span>
+<span class="sd">        used to compute the duration of each waveform,</span>
+<span class="sd">        hence the error and standard deviations of errors.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    scorings : dict</span>
+<span class="sd">        A dictionary containing the scorings of onsets and offsets</span>
+<span class="sd">        of pwaves, qrs complexes, twaves.</span>
+<span class="sd">        Each scoring is a dict consisting of the following metrics:</span>
+<span class="sd">        sensitivity, precision, f1_score, mean_error, standard_deviation.</span>
+
+<span class="sd">    """</span>
+    <span class="n">truth_positive</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="p">[</span>
+                <span class="s2">"pwave"</span><span class="p">,</span>
+                <span class="s2">"qrs"</span><span class="p">,</span>
+                <span class="s2">"twave"</span><span class="p">,</span>
+            <span class="p">]</span>
+            <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">false_positive</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="p">[</span>
+                <span class="s2">"pwave"</span><span class="p">,</span>
+                <span class="s2">"qrs"</span><span class="p">,</span>
+                <span class="s2">"twave"</span><span class="p">,</span>
+            <span class="p">]</span>
+            <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">false_negative</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="p">[</span>
+                <span class="s2">"pwave"</span><span class="p">,</span>
+                <span class="s2">"qrs"</span><span class="p">,</span>
+                <span class="s2">"twave"</span><span class="p">,</span>
+            <span class="p">]</span>
+            <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="p">[</span>
+                <span class="s2">"pwave"</span><span class="p">,</span>
+                <span class="s2">"qrs"</span><span class="p">,</span>
+                <span class="s2">"twave"</span><span class="p">,</span>
+            <span class="p">]</span>
+            <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="c1"># accumulating results</span>
+    <span class="k">for</span> <span class="n">tw</span><span class="p">,</span> <span class="n">pw</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">truth_waveforms</span><span class="p">,</span> <span class="n">pred_waveforms</span><span class="p">):</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">_compute_metrics_waveform</span><span class="p">(</span><span class="n">tw</span><span class="p">,</span> <span class="n">pw</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="p">[</span>
+            <span class="s2">"pwave"</span><span class="p">,</span>
+            <span class="s2">"qrs"</span><span class="p">,</span>
+            <span class="s2">"twave"</span><span class="p">,</span>
+        <span class="p">]:</span>
+            <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]:</span>
+                <span class="n">truth_positive</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">+=</span> <span class="n">s</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">][</span><span class="s2">"truth_positive"</span><span class="p">]</span>
+                <span class="n">false_positive</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">+=</span> <span class="n">s</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">][</span><span class="s2">"false_positive"</span><span class="p">]</span>
+                <span class="n">false_negative</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">+=</span> <span class="n">s</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">][</span><span class="s2">"false_negative"</span><span class="p">]</span>
+                <span class="n">errors</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">+=</span> <span class="n">s</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">][</span><span class="s2">"errors"</span><span class="p">]</span>
+    <span class="n">scorings</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="p">[</span>
+        <span class="s2">"pwave"</span><span class="p">,</span>
+        <span class="s2">"qrs"</span><span class="p">,</span>
+        <span class="s2">"twave"</span><span class="p">,</span>
+    <span class="p">]:</span>
+        <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]:</span>
+            <span class="n">tp</span> <span class="o">=</span> <span class="n">truth_positive</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+            <span class="n">fp</span> <span class="o">=</span> <span class="n">false_positive</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+            <span class="n">fn</span> <span class="o">=</span> <span class="n">false_negative</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+            <span class="n">err</span> <span class="o">=</span> <span class="n">errors</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+            <span class="n">sensitivity</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="p">(</span><span class="n">tp</span> <span class="o">+</span> <span class="n">fn</span> <span class="o">+</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
+            <span class="n">precision</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="p">(</span><span class="n">tp</span> <span class="o">+</span> <span class="n">fp</span> <span class="o">+</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
+            <span class="n">f1_score</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">sensitivity</span> <span class="o">*</span> <span class="n">precision</span> <span class="o">/</span> <span class="p">(</span><span class="n">sensitivity</span> <span class="o">+</span> <span class="n">precision</span> <span class="o">+</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
+            <span class="n">mean_error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">err</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">/</span> <span class="n">fs</span>
+            <span class="n">standard_deviation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">err</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">/</span> <span class="n">fs</span>
+            <span class="n">scorings</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span>
+                <span class="n">sensitivity</span><span class="o">=</span><span class="n">sensitivity</span><span class="p">,</span>
+                <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
+                <span class="n">f1_score</span><span class="o">=</span><span class="n">f1_score</span><span class="p">,</span>
+                <span class="n">mean_error</span><span class="o">=</span><span class="n">mean_error</span><span class="p">,</span>
+                <span class="n">standard_deviation</span><span class="o">=</span><span class="n">standard_deviation</span><span class="p">,</span>
+            <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">scorings</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_compute_metrics_waveform</span><span class="p">(</span>
+    <span class="n">truths</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ECGWaveForm</span><span class="p">],</span> <span class="n">preds</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ECGWaveForm</span><span class="p">],</span> <span class="n">fs</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    compute the sensitivity, precision, f1_score, mean error</span>
+<span class="sd">    and standard deviation of the mean errors,</span>
+<span class="sd">    of evaluations on a single sample (the same record, the same lead).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    truths : Sequence[ECGWaveForm]</span>
+<span class="sd">        The ground truth.</span>
+<span class="sd">    preds : Sequence[ECGWaveForm]</span>
+<span class="sd">        The predictions corresponding to `truths`,</span>
+<span class="sd">    fs : float or int</span>
+<span class="sd">        Sampling frequency of the signal corresponding to the waveforms,</span>
+<span class="sd">        used to compute the duration of each waveform,</span>
+<span class="sd">        hence the error and standard deviations of errors.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    scorings : dict</span>
+<span class="sd">        A dictionary containing the scorings of onsets and offsets</span>
+<span class="sd">        of pwaves, qrs complexes, twaves.</span>
+<span class="sd">        Each scoring is a dict consisting of the following metrics:</span>
+<span class="sd">        truth_positive, false_negative, false_positive, errors,</span>
+<span class="sd">        sensitivity, precision, f1_score, mean_error, standard_deviation.</span>
+
+<span class="sd">    """</span>
+    <span class="c1"># collected[wave][term][item] : list of onset/offset sample indices;</span>
+    <span class="c1"># unknown waveform names are tolerated (collected but ignored below)</span>
+    <span class="n">waves</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"pwave"</span><span class="p">,</span> <span class="s2">"qrs"</span><span class="p">,</span> <span class="s2">"twave"</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_new_wave_entry</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">term</span><span class="p">:</span> <span class="p">{</span><span class="n">item</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"truths"</span><span class="p">,</span> <span class="s2">"preds"</span><span class="p">]}</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]}</span>
+
+    <span class="n">collected</span> <span class="o">=</span> <span class="p">{</span><span class="n">wave</span><span class="p">:</span> <span class="n">_new_wave_entry</span><span class="p">()</span> <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="n">waves</span><span class="p">}</span>
+    <span class="n">sources</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"truths"</span><span class="p">:</span> <span class="n">truths</span><span class="p">,</span> <span class="s2">"preds"</span><span class="p">:</span> <span class="n">preds</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">item</span><span class="p">,</span> <span class="n">waveforms</span> <span class="ow">in</span> <span class="n">sources</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">waveforms</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]:</span>
+                <span class="n">collected</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">_new_wave_entry</span><span class="p">())[</span><span class="n">term</span><span class="p">][</span><span class="n">item</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">term</span><span class="p">))</span>
+
+    <span class="n">scorings</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">wave</span> <span class="ow">in</span> <span class="n">waves</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"onset"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]:</span>
+            <span class="p">(</span>
+                <span class="n">truth_positive</span><span class="p">,</span>
+                <span class="n">false_negative</span><span class="p">,</span>
+                <span class="n">false_positive</span><span class="p">,</span>
+                <span class="n">errors</span><span class="p">,</span>
+                <span class="n">sensitivity</span><span class="p">,</span>
+                <span class="n">precision</span><span class="p">,</span>
+                <span class="n">f1_score</span><span class="p">,</span>
+                <span class="n">mean_error</span><span class="p">,</span>
+                <span class="n">standard_deviation</span><span class="p">,</span>
+            <span class="p">)</span> <span class="o">=</span> <span class="n">_compute_metrics_base</span><span class="p">(</span><span class="n">collected</span><span class="p">[</span><span class="n">wave</span><span class="p">][</span><span class="n">term</span><span class="p">][</span><span class="s2">"truths"</span><span class="p">],</span> <span class="n">collected</span><span class="p">[</span><span class="n">wave</span><span class="p">][</span><span class="n">term</span><span class="p">][</span><span class="s2">"preds"</span><span class="p">],</span> <span class="n">fs</span><span class="p">)</span>
+            <span class="n">scorings</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">wave</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span>
+                <span class="n">truth_positive</span><span class="o">=</span><span class="n">truth_positive</span><span class="p">,</span>
+                <span class="n">false_negative</span><span class="o">=</span><span class="n">false_negative</span><span class="p">,</span>
+                <span class="n">false_positive</span><span class="o">=</span><span class="n">false_positive</span><span class="p">,</span>
+                <span class="n">errors</span><span class="o">=</span><span class="n">errors</span><span class="p">,</span>
+                <span class="n">sensitivity</span><span class="o">=</span><span class="n">sensitivity</span><span class="p">,</span>
+                <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
+                <span class="n">f1_score</span><span class="o">=</span><span class="n">f1_score</span><span class="p">,</span>
+                <span class="n">mean_error</span><span class="o">=</span><span class="n">mean_error</span><span class="p">,</span>
+                <span class="n">standard_deviation</span><span class="o">=</span><span class="n">standard_deviation</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="k">return</span> <span class="n">scorings</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_compute_metrics_base</span><span class="p">(</span>
+    <span class="n">truths</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]],</span> <span class="n">preds</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]],</span> <span class="n">fs</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The base function for computing the metrics.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    truths : Sequence[Union[float, int]]</span>
+<span class="sd">        Ground truth of indices of corresponding critical points.</span>
+<span class="sd">    preds : Sequence[Union[float, int]]</span>
+<span class="sd">        Predicted indices of corresponding critical points.</span>
+<span class="sd">    fs : float or int</span>
+<span class="sd">        Sampling frequency of the signal corresponding to the critical points,</span>
+<span class="sd">        used to compute the duration of each waveform,</span>
+<span class="sd">        hence the error and standard deviations of errors.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple</span>
+<span class="sd">        tuple of the following metrics:</span>
+<span class="sd">        truth_positive, false_negative, false_positive, errors,</span>
+<span class="sd">        sensitivity, precision, f1_score, mean_error, standard_deviation.</span>
+
+<span class="sd">    """</span>
+    <span class="n">_tolerance</span> <span class="o">=</span> <span class="n">__TOLERANCE</span> <span class="o">*</span> <span class="n">fs</span> <span class="o">/</span> <span class="mi">1000</span>
+    <span class="n">_truths</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">truths</span><span class="p">)</span>
+    <span class="n">_preds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">preds</span><span class="p">)</span>
+    <span class="n">truth_positive</span><span class="p">,</span> <span class="n">false_positive</span><span class="p">,</span> <span class="n">false_negative</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">n_included</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">truths</span><span class="p">:</span>
+        <span class="n">_pred</span> <span class="o">=</span> <span class="n">_preds</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">_preds</span> <span class="o">-</span> <span class="n">point</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">_tolerance</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">_pred</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">truth_positive</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">_pred</span> <span class="o">-</span> <span class="n">point</span><span class="p">))</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_pred</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">-</span> <span class="n">point</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">false_negative</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">n_included</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">_pred</span><span class="p">)</span>
+
+    <span class="c1"># false_positive = len(_preds) - n_included</span>
+    <span class="n">false_positive</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">_preds</span><span class="p">)</span> <span class="o">-</span> <span class="n">truth_positive</span>
+
+    <span class="c1"># print(f"""</span>
+    <span class="c1"># truth_positive = {truth_positive}</span>
+    <span class="c1"># false_positive = {false_positive}</span>
+    <span class="c1"># false_negative = {false_negative}</span>
+    <span class="c1"># """)</span>
+
+    <span class="c1"># print(f"len(truths) = {len(truths)}, truth_positive + false_negative = {truth_positive + false_negative}")</span>
+    <span class="c1"># print(f"len(preds) = {len(preds)}, truth_positive + false_positive = {truth_positive + false_positive}")</span>
+
+    <span class="n">sensitivity</span> <span class="o">=</span> <span class="n">truth_positive</span> <span class="o">/</span> <span class="p">(</span><span class="n">truth_positive</span> <span class="o">+</span> <span class="n">false_negative</span> <span class="o">+</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
+    <span class="n">precision</span> <span class="o">=</span> <span class="n">truth_positive</span> <span class="o">/</span> <span class="p">(</span><span class="n">truth_positive</span> <span class="o">+</span> <span class="n">false_positive</span> <span class="o">+</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
+    <span class="n">f1_score</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">sensitivity</span> <span class="o">*</span> <span class="n">precision</span> <span class="o">/</span> <span class="p">(</span><span class="n">sensitivity</span> <span class="o">+</span> <span class="n">precision</span> <span class="o">+</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
+    <span class="n">mean_error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">/</span> <span class="n">fs</span>
+    <span class="n">standard_deviation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">/</span> <span class="n">fs</span>
+
+    <span class="k">return</span> <span class="p">(</span>  <span class="c1"># type: ignore</span>
+        <span class="n">truth_positive</span><span class="p">,</span>
+        <span class="n">false_negative</span><span class="p">,</span>
+        <span class="n">false_positive</span><span class="p">,</span>
+        <span class="n">errors</span><span class="p">,</span>
+        <span class="n">sensitivity</span><span class="p">,</span>
+        <span class="n">precision</span><span class="p">,</span>
+        <span class="n">f1_score</span><span class="p">,</span>
+        <span class="n">mean_error</span><span class="p">,</span>
+        <span class="n">standard_deviation</span><span class="p">,</span>
+    <span class="p">)</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021, WEN Hao, KANG Jingsu.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

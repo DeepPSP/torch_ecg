@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>torch_ecg.databases.physionet_databases.qtdb &#8212; torch-ecg 0.0.33 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=97348ffd" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/codeblock.css?v=d29e50c4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=97348ffd" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../../../_static/documentation_options.js?v=565bc8c8"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/codeblock.js?v=82bf629b"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/torch_ecg/databases/physionet_databases/qtdb';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.0.33';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../../../_static/js/versions.js?v=fe7256a1"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.33" />
+  
+    
+    <script src="../../../../_static/searchtools.js"></script>
+    <script src="../../../../_static/language_data.js"></script>
+    <script src="../../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../../_static/deep-psp-logo.png" class="logo__image only-light" alt=""/>
+    <img src="../../../../_static/deep-psp-logo.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">torch-ecg</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../tutorial.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../CHANGELOG.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/DeepPSP/torch_ecg" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../tutorial.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../CHANGELOG.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/DeepPSP/torch_ecg" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">torch_ecg.databases.physionet_databases.qtdb</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for torch_ecg.databases.physionet_databases.qtdb</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Union</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">wfdb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">...cfg</span><span class="w"> </span><span class="kn">import</span> <span class="n">CFG</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_docstring</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.utils_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ECGWaveForm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeatAnn</span><span class="p">,</span> <span class="n">DataBaseInfo</span><span class="p">,</span> <span class="n">PhysioNetDataBase</span><span class="p">,</span> <span class="n">WFDB_Beat_Annotations</span><span class="p">,</span> <span class="n">WFDB_Non_Beat_Annotations</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"QTDB"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="n">_QTDB_INFO</span> <span class="o">=</span> <span class="n">DataBaseInfo</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    QT Database</span>
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">about</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    1. The QT Database includes ECGs which were chosen to represent a wide variety of QRS and ST-T morphologies</span>
+<span class="s2">    2. Recordings were chosen chosen from the MIT-BIH Arrhythmia Database (MITDB), the European Society of Cardiology ST-T Database (EDB), and several other ECG databases collected at Boston's Beth Israel Deaconess Medical Center (MIT-BIH ST Change Database, MIT-BIH Supraventricular Arrhythmia Database, MIT-BIH Normal Sinus Rhythm Database, MIT-BIH Long-Term ECG Database, "sudden death" patients from BIH)</span>
+<span class="s2">    3. Contains 105 fifteen-minute two-lead ECG recordings</span>
+<span class="s2">    4. Contains onset, peak, and end markers for P, QRS, T, and (where present) U waves of from 30 to 50 selected beats in each recording</span>
+<span class="s2">    5. Annotation file table:</span>
+
+<span class="s2">        +--------+------------------------------------------------------+</span>
+<span class="s2">        | Suffix | Meaning                                              |</span>
+<span class="s2">        +========+======================================================+</span>
+<span class="s2">        | .atr   | reference beat annotations from original database    |</span>
+<span class="s2">        |        | (not available for the 24 sudden death records)      |</span>
+<span class="s2">        +--------+------------------------------------------------------+</span>
+<span class="s2">        | .man:  | reference beat annotations for selected beats only   |</span>
+<span class="s2">        +--------+------------------------------------------------------+</span>
+<span class="s2">        | .q1c:  | manually determined waveform boundary measurements   |</span>
+<span class="s2">        |        | for selected beats (annotator 1 only -- second pass) |</span>
+<span class="s2">        +--------+------------------------------------------------------+</span>
+<span class="s2">        | .q2c:  | manually determined waveform boundary measurements   |</span>
+<span class="s2">        |        | for selected beats (annotator 2 only -- second pass; |</span>
+<span class="s2">        |        | available for only 11 records)                       |</span>
+<span class="s2">        +--------+------------------------------------------------------+</span>
+<span class="s2">        | .qt1:  | manually determined waveform boundary measurements   |</span>
+<span class="s2">        |        | for selected beats (annotator 1 only -- first pass)  |</span>
+<span class="s2">        +--------+------------------------------------------------------+</span>
+<span class="s2">        | .qt2:  | manually determined waveform boundary measurements   |</span>
+<span class="s2">        |        | for selected beats (annotator 2 only -- first pass;  |</span>
+<span class="s2">        |        | available for only 11 records)                       |</span>
+<span class="s2">        +--------+------------------------------------------------------+</span>
+<span class="s2">        | .pu:   | automatically determined waveform boundary           |</span>
+<span class="s2">        |        | measurements for all beats (based on both signals)   |</span>
+<span class="s2">        +--------+------------------------------------------------------+</span>
+<span class="s2">        | .pu0:  | automatically determined waveform boundary           |</span>
+<span class="s2">        |        | measurements for all beats (based on signal 0 only)  |</span>
+<span class="s2">        +--------+------------------------------------------------------+</span>
+<span class="s2">        | .pu1:  | automatically determined waveform boundary           |</span>
+<span class="s2">        |        | measurements for all beats (based on signal 1 only)  |</span>
+<span class="s2">        +--------+------------------------------------------------------+</span>
+
+<span class="s2">    6. A part of the recordings have rhythm annotations, ST change (elevation or depression) annotations, all of which have .atr annotation files. These annotations are provided in the `aux_note` attribute of the annotation object.</span>
+<span class="s2">    7. In the first pass manual wave delineation annotation files (.qt1, .qt2 files), fiducial points were marked by a "|" symbol, along with beat annotations (one of "A", "B", "N", "Q", "V") inherited from corresponding .man files.</span>
+<span class="s2">    8. In the second pass manual wave delineation annotation files (.q1c, .q2c files), the final manual annotations are recorded, with the regular annotation symbols "(" ,")", "t", "p", and "u", and with annotations inherited from the .qt1, .qt2 files.</span>
+<span class="s2">    9. The .pu0, .pu1 files contain the automatic waveform onsets and ends in signals 0 and 1 respectively, as detected using the differentiated threshold method by ecgpuwave. In the num fields of the pu* annotations, ecgpuwave classifies the T waves as normal (0), inverted (1), only upwards (2), only downwards (3), biphasic negative-positive (4), or biphasic positive-negative (5). Waveform onset (and offset) annotations specify the waveform type in their num fields (0 for a P-wave, 1 for a QRS complex, 2 for a T wave, or 3 for a U-wave).</span>
+<span class="s2">    10. Webpage of the database on PhysioNet [1]_. Paper describing the database [2]_.</span>
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">usage</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"ECG wave delineation"</span><span class="p">,</span>
+        <span class="s2">"ST segment"</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="n">references</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"https://physionet.org/content/qtdb/1.0.0/"</span><span class="p">,</span>
+        <span class="s2">"Laguna P, Mark RG, Goldberger AL, Moody GB. A Database for Evaluation of Algorithms for Measurement of QT and Other Waveform Intervals in the ECG. Computers in Cardiology 24:673-676 (1997)."</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="n">issues</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    1. According to the paper of the database, there should be .ari files containing QRS annotations obtained automatically by ARISTOTLE, which however are not available in the database.</span>
+<span class="s2">    2. A large proportion of the wave delineation annotations lack onset indices (the T waves and U waves).</span>
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">doi</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"10.1109/cic.1997.648140"</span><span class="p">,</span>
+        <span class="s2">"10.13026/C24K53"</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="QTDB">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB">[docs]</a>
+<span class="nd">@add_docstring</span><span class="p">(</span><span class="n">_QTDB_INFO</span><span class="o">.</span><span class="n">format_database_docstring</span><span class="p">(),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"prepend"</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">QTDB</span><span class="p">(</span><span class="n">PhysioNetDataBase</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    db_dir : `path-like`, optional</span>
+<span class="sd">        Storage path of the database.</span>
+<span class="sd">        If not specified, data will be fetched from Physionet.</span>
+<span class="sd">    working_dir : `path-like`, optional</span>
+<span class="sd">        Working directory, to store intermediate files and log files.</span>
+<span class="sd">    verbose : int, default 1</span>
+<span class="sd">        Level of logging verbosity.</span>
+<span class="sd">    kwargs : dict, optional</span>
+<span class="sd">        Auxilliary key word arguments.</span>
+
+<span class="sd">    """</span>
+
+    <span class="vm">__name__</span> <span class="o">=</span> <span class="s2">"QTDB"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">db_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">working_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">db_name</span><span class="o">=</span><span class="s2">"qtdb"</span><span class="p">,</span>
+            <span class="n">db_dir</span><span class="o">=</span><span class="n">db_dir</span><span class="p">,</span>
+            <span class="n">working_dir</span><span class="o">=</span><span class="n">working_dir</span><span class="p">,</span>
+            <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fs</span> <span class="o">=</span> <span class="mi">250</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spacing</span> <span class="o">=</span> <span class="mi">1000</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_ext</span> <span class="o">=</span> <span class="s2">"dat"</span>
+
+        <span class="c1"># fmt: off</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">all_extensions</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"atr"</span><span class="p">,</span> <span class="s2">"man"</span><span class="p">,</span> <span class="s2">"q1c"</span><span class="p">,</span> <span class="s2">"q2c"</span><span class="p">,</span> <span class="s2">"qt1"</span><span class="p">,</span> <span class="s2">"qt2"</span><span class="p">,</span> <span class="s2">"pu"</span><span class="p">,</span> <span class="s2">"pu0"</span><span class="p">,</span> <span class="s2">"pu1"</span><span class="p">]</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        1. .atr:    reference beat annotations from original database (not available in all cases)</span>
+<span class="sd">        2. .man:    reference beat annotations for selected beats only</span>
+<span class="sd">        3. .q1c:    manually determined waveform boundary measurements for selected beats (annotator 1 only -- second pass)</span>
+<span class="sd">        4. .q2c:    manually determined waveform boundary measurements for selected beats (annotator 2 only -- second pass; available for only 11 records)</span>
+<span class="sd">        5. .q1t:    manually determined waveform boundary measurements for selected beats (annotator 1 only -- first pass)</span>
+<span class="sd">        6. .q2t:    manually determined waveform boundary measurements for selected beats (annotator 2 only -- first pass; available for only 11 records)</span>
+<span class="sd">        7. .pu:     automatically determined waveform boundary measurements for all beats (based on both signals)</span>
+<span class="sd">        8. .pu0:    automatically determined waveform boundary measurements for all beats (based on signal 0 only)</span>
+<span class="sd">        9. .pu1:    automatically determined waveform boundary measurements for all beats (based on signal 1 only)</span>
+<span class="sd">        """</span>
+
+        <span class="c1"># records have different lead names</span>
+        <span class="c1"># therefore, self.all_leads should not be set</span>
+        <span class="c1"># otherwise, it will cause problems when loading data using `self.load_data`</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_all_leads</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="s2">"CC5"</span><span class="p">,</span> <span class="s2">"CM2"</span><span class="p">,</span> <span class="s2">"CM4"</span><span class="p">,</span> <span class="s2">"CM5"</span><span class="p">,</span> <span class="s2">"D3"</span><span class="p">,</span> <span class="s2">"D4"</span><span class="p">,</span> <span class="s2">"ECG1"</span><span class="p">,</span> <span class="s2">"ECG2"</span><span class="p">,</span> <span class="s2">"ML5"</span><span class="p">,</span> <span class="s2">"MLII"</span><span class="p">,</span>
+            <span class="s2">"V1"</span><span class="p">,</span> <span class="s2">"V1-V2"</span><span class="p">,</span> <span class="s2">"V2"</span><span class="p">,</span> <span class="s2">"V2-V3"</span><span class="p">,</span> <span class="s2">"V3"</span><span class="p">,</span> <span class="s2">"V4"</span><span class="p">,</span> <span class="s2">"V4-V5"</span><span class="p">,</span> <span class="s2">"V5"</span><span class="p">,</span> <span class="s2">"mod.V1"</span><span class="p">,</span>
+        <span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">all_annotations</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"("</span><span class="p">,</span> <span class="s2">")"</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">]</span>
+        <span class="c1"># fmt: on</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">beat_types_extended</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="s2">"""~"+/AFJNQRSTVaefjs|"""</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nonbeat_types</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">beat_types_extended</span> <span class="k">if</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">WFDB_Non_Beat_Annotations</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">beat_types</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">beat_types_extended</span> <span class="k">if</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">WFDB_Beat_Annotations</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">beat_types_map</span> <span class="o">=</span> <span class="p">{</span><span class="n">item</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">beat_types</span><span class="p">)}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">beat_types_extended_map</span> <span class="o">=</span> <span class="p">{</span><span class="n">item</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">beat_types_extended</span><span class="p">)}</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">class_map</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># an extra isoelectric</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_ls_rec</span><span class="p">()</span>
+
+<div class="viewcode-block" id="QTDB.get_subject_id">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB.get_subject_id">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_subject_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Attach a unique subject ID for the record.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        int</span>
+<span class="sd">            Subject ID associated with the record.</span>
+
+<span class="sd">        """</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
+
+
+<div class="viewcode-block" id="QTDB.get_lead_names">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB.get_lead_names">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_lead_names</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Get the lead names of the record.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        List[str]</span>
+<span class="sd">            List of the lead names of the record.</span>
+
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdheader</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_absolute_path</span><span class="p">(</span><span class="n">rec</span><span class="p">)))</span><span class="o">.</span><span class="n">sig_name</span></div>
+
+
+<div class="viewcode-block" id="QTDB.load_ann">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB.load_ann">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_ann</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">keep_original</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">ignore_beat_types</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">extension</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"q1c"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">ECGWaveForm</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Load the wave delineation annotations of the record.</span>
+
+<span class="sd">        The wave delineation annotations are returned</span>
+<span class="sd">        in the form of list of :class:`ECGWaveForm`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the annotations to be loaded.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the annotations to be loaded.</span>
+<span class="sd">        keep_original : bool, default False</span>
+<span class="sd">            If True, indices will keep the same with the annotation file,</span>
+<span class="sd">            otherwise subtract `sampfrom` if specified.</span>
+<span class="sd">        ignore_beat_types : bool, default True</span>
+<span class="sd">            If True, the beat types will be ignored (all converted to "N").</span>
+<span class="sd">        extension : str, default "q1c"</span>
+<span class="sd">            Extension of the wave delineation file to use.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        wave_list : List[ECGWaveForm]</span>
+<span class="sd">            The list of wave delineation in the form of :class:`ECGWaveForm`.</span>
+
+<span class="sd">        """</span>
+        <span class="k">assert</span> <span class="n">extension</span> <span class="ow">in</span> <span class="p">[</span>
+            <span class="s2">"q1c"</span><span class="p">,</span>
+            <span class="s2">"q2c"</span><span class="p">,</span>
+            <span class="s2">"pu1"</span><span class="p">,</span>
+            <span class="s2">"pu2"</span><span class="p">,</span>
+        <span class="p">],</span> <span class="s2">"extension should be one of `q1c`, `q2c`, `pu1`, `pu2`"</span>
+        <span class="n">fp</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_absolute_path</span><span class="p">(</span><span class="n">rec</span><span class="p">))</span>
+        <span class="n">wfdb_ann</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdann</span><span class="p">(</span><span class="n">fp</span><span class="p">,</span> <span class="n">extension</span><span class="o">=</span><span class="n">extension</span><span class="p">)</span>
+        <span class="n">header</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdheader</span><span class="p">(</span><span class="n">fp</span><span class="p">)</span>
+        <span class="n">sig_len</span> <span class="o">=</span> <span class="n">header</span><span class="o">.</span><span class="n">sig_len</span>
+        <span class="n">sf</span> <span class="o">=</span> <span class="n">sampfrom</span> <span class="ow">or</span> <span class="mi">0</span>
+        <span class="n">st</span> <span class="o">=</span> <span class="n">sampto</span> <span class="ow">or</span> <span class="n">sig_len</span>
+        <span class="k">assert</span> <span class="n">st</span> <span class="o">&gt;</span> <span class="n">sf</span><span class="p">,</span> <span class="s2">"`sampto` should be greater than `sampfrom`!"</span>
+
+        <span class="n">subtraction</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">keep_original</span> <span class="k">else</span> <span class="n">sf</span>
+
+        <span class="n">wave_list</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">current_onset</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">current_wave_name</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">current_wave_peak</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">symbol</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">wfdb_ann</span><span class="o">.</span><span class="n">sample</span><span class="p">,</span> <span class="n">wfdb_ann</span><span class="o">.</span><span class="n">symbol</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">idx</span> <span class="o">&lt;</span> <span class="n">sf</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">idx</span> <span class="o">&gt;=</span> <span class="n">st</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="k">if</span> <span class="n">symbol</span> <span class="o">==</span> <span class="s2">"("</span><span class="p">:</span>
+                <span class="n">current_onset</span> <span class="o">=</span> <span class="n">idx</span>
+            <span class="k">elif</span> <span class="n">symbol</span> <span class="o">==</span> <span class="s2">")"</span><span class="p">:</span>
+                <span class="n">wave_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="n">ECGWaveForm</span><span class="p">(</span>
+                        <span class="n">onset</span><span class="o">=</span><span class="p">(</span><span class="n">current_onset</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span> <span class="o">-</span> <span class="n">subtraction</span><span class="p">,</span>
+                        <span class="n">offset</span><span class="o">=</span><span class="n">idx</span> <span class="o">-</span> <span class="n">subtraction</span><span class="p">,</span>
+                        <span class="n">name</span><span class="o">=</span><span class="n">current_wave_name</span><span class="p">,</span>
+                        <span class="n">peak</span><span class="o">=</span><span class="n">current_wave_peak</span><span class="p">,</span>
+                        <span class="n">duration</span><span class="o">=</span><span class="p">(</span><span class="n">idx</span> <span class="o">-</span> <span class="n">current_onset</span><span class="p">)</span> <span class="o">/</span> <span class="n">header</span><span class="o">.</span><span class="n">fs</span> <span class="k">if</span> <span class="n">current_onset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+                <span class="n">current_onset</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="n">current_wave_name</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="n">current_wave_peak</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">ignore_beat_types</span> <span class="ow">and</span> <span class="n">symbol</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">,</span> <span class="s2">"u"</span><span class="p">]:</span>
+                    <span class="n">symbol</span> <span class="o">=</span> <span class="s2">"N"</span>
+                <span class="n">current_wave_name</span> <span class="o">=</span> <span class="n">symbol</span>
+                <span class="n">current_wave_peak</span> <span class="o">=</span> <span class="n">idx</span>
+
+        <span class="k">return</span> <span class="n">wave_list</span></div>
+
+
+<div class="viewcode-block" id="QTDB.load_wave_ann">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB.load_wave_ann">[docs]</a>
+    <span class="nd">@add_docstring</span><span class="p">(</span><span class="n">load_ann</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_wave_ann</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">keep_original</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">ignore_beat_types</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">extension</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"q1c"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""alias of self.load_ann"""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_ann</span><span class="p">(</span>
+            <span class="n">rec</span><span class="p">,</span>
+            <span class="n">sampfrom</span><span class="o">=</span><span class="n">sampfrom</span><span class="p">,</span>
+            <span class="n">sampto</span><span class="o">=</span><span class="n">sampto</span><span class="p">,</span>
+            <span class="n">keep_original</span><span class="o">=</span><span class="n">keep_original</span><span class="p">,</span>
+            <span class="n">ignore_beat_types</span><span class="o">=</span><span class="n">ignore_beat_types</span><span class="p">,</span>
+            <span class="n">extension</span><span class="o">=</span><span class="n">extension</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="QTDB.load_wave_masks">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB.load_wave_masks">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_wave_masks</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">mask_format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"channel_first"</span><span class="p">,</span>
+        <span class="n">class_map</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">extension</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"q1c"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Load the wave delineation in the form of masks.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the annotations to be loaded.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the annotations to be loaded.</span>
+<span class="sd">        mask_format : str, default "channel_first"</span>
+<span class="sd">            Format of the mask,</span>
+<span class="sd">            "channel_last" (alias "lead_last"), or</span>
+<span class="sd">            "channel_first" (alias "lead_first").</span>
+<span class="sd">        class_map : dict, optional</span>
+<span class="sd">            A custom class map.</span>
+<span class="sd">            If is None, `self.class_map` will be used.</span>
+<span class="sd">        extension : str, default "q1c"</span>
+<span class="sd">            Extension of the wave delineation file to use.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        masks : numpy.ndarray</span>
+<span class="sd">            The masks corresponding to the wave delineation annotations</span>
+<span class="sd">            of the record.</span>
+
+<span class="sd">        """</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="s2">"A large proportion of the wave delineation annotations lack onset indices. "</span>
+            <span class="s2">"Has to find a rule to give default onset index for the missing ones."</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="QTDB.load_rhythm_ann">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB.load_rhythm_ann">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_rhythm_ann</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">rhythm_format</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"intervals"</span><span class="p">,</span> <span class="s2">"mask"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"intervals"</span><span class="p">,</span>
+        <span class="n">rhythm_types</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">keep_original</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">extension</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"atr"</span><span class="p">,</span> <span class="s2">"man"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"atr"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">],</span> <span class="n">NDArray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Load rhythm annotations of a record.</span>
+
+<span class="sd">        Rhythm annotations are stored in the `aux_note` attribute</span>
+<span class="sd">        of corresponding annotation files.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the annotations to be loaded.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the annotations to be loaded.</span>
+<span class="sd">        rhythm_format : {"intervals", "mask"}, default "intervals"</span>
+<span class="sd">            Format of returned annotation, case insensitive.</span>
+<span class="sd">        rhythm_types : List[str], optional</span>
+<span class="sd">            The rhythm types to be loaded, defaults to `self.rhythm_types`.</span>
+<span class="sd">            If is not None, only the rhythm annotations</span>
+<span class="sd">            with the specified types will be returned.</span>
+<span class="sd">        keep_original : bool, default False</span>
+<span class="sd">            If True, indices will keep the same with the annotation file,</span>
+<span class="sd">            otherwise subtract `sampfrom` if specified.</span>
+<span class="sd">        extension : str, default "atr"</span>
+<span class="sd">            Extension of the annotation file to use.</span>
+<span class="sd">            Has to be "atr", since "man" files has no rhythm annotation.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        ann, dict or ndarray,</span>
+<span class="sd">            the annotations in the format of intervals, or in the format of mask</span>
+
+<span class="sd">        """</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"Only a small part of the recordings have rhythm annotations, "</span> <span class="s2">"hence not implemented yet"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="QTDB.load_beat_ann">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB.load_beat_ann">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_beat_ann</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">beat_format</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"beat"</span><span class="p">,</span> <span class="s2">"dict"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"beat"</span><span class="p">,</span>
+        <span class="n">beat_types</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">keep_original</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">extension</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"atr"</span><span class="p">,</span> <span class="s2">"man"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"atr"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="n">BeatAnn</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Load beat annotations of the record.</span>
+
+<span class="sd">        Beat annotations are stored in the `symbol` attribute</span>
+<span class="sd">        of corresponding annotation files.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the annotations to be loaded.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the annotations to be loaded.</span>
+<span class="sd">        beat_format : {"beat", "dict"}, default "beat"</span>
+<span class="sd">            Format of returned annotation, case insensitive.</span>
+<span class="sd">        beat_types : List[str], optional</span>
+<span class="sd">            The beat types to be loaded, defaults to `self.beat_types`.</span>
+<span class="sd">            If is not None, only the beat annotations</span>
+<span class="sd">            with the specified types will be returned.</span>
+<span class="sd">        keep_original : bool, default False</span>
+<span class="sd">            If True, indices will keep the same with the annotation file,</span>
+<span class="sd">            otherwise subtract `sampfrom` if specified.</span>
+<span class="sd">        extension : {"atr", "man"}, default "atr"</span>
+<span class="sd">            Extension of the annotation file, case insensitive.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        beat_ann : dict or list</span>
+<span class="sd">            Locations (indices) of the the given beat types.</span>
+
+<span class="sd">        """</span>
+        <span class="k">assert</span> <span class="n">beat_format</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span>
+            <span class="s2">"beat"</span><span class="p">,</span>
+            <span class="s2">"dict"</span><span class="p">,</span>
+        <span class="p">],</span> <span class="sa">f</span><span class="s2">"`beat_format` must be one of ['beat', 'dict'], but got `</span><span class="si">{</span><span class="n">beat_format</span><span class="si">}</span><span class="s2">`"</span>
+        <span class="n">fp</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_absolute_path</span><span class="p">(</span><span class="n">rec</span><span class="p">))</span>
+        <span class="n">wfdb_ann</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdann</span><span class="p">(</span><span class="n">fp</span><span class="p">,</span> <span class="n">extension</span><span class="o">=</span><span class="n">extension</span><span class="p">)</span>
+        <span class="n">header</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdheader</span><span class="p">(</span><span class="n">fp</span><span class="p">)</span>
+        <span class="n">sig_len</span> <span class="o">=</span> <span class="n">header</span><span class="o">.</span><span class="n">sig_len</span>
+        <span class="n">sf</span> <span class="o">=</span> <span class="n">sampfrom</span> <span class="ow">or</span> <span class="mi">0</span>
+        <span class="n">st</span> <span class="o">=</span> <span class="n">sampto</span> <span class="ow">or</span> <span class="n">sig_len</span>
+        <span class="k">assert</span> <span class="n">st</span> <span class="o">&gt;</span> <span class="n">sf</span><span class="p">,</span> <span class="s2">"`sampto` should be greater than `sampfrom`!"</span>
+        <span class="n">subs</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">keep_original</span> <span class="k">else</span> <span class="n">sf</span>
+
+        <span class="n">sample_inds</span> <span class="o">=</span> <span class="n">wfdb_ann</span><span class="o">.</span><span class="n">sample</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">sample_inds</span> <span class="o">&gt;=</span> <span class="n">sf</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">sample_inds</span> <span class="o">&lt;</span> <span class="n">st</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">beat_types</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">beat_types</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">beat_types</span>
+
+        <span class="n">beat_ann</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">BeatAnn</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">subs</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sample_inds</span><span class="p">[</span><span class="n">indices</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">wfdb_ann</span><span class="o">.</span><span class="n">symbol</span><span class="p">)[</span><span class="n">indices</span><span class="p">])</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">beat_types</span>
+        <span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">beat_format</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"dict"</span><span class="p">:</span>
+            <span class="n">beat_ann</span> <span class="o">=</span> <span class="p">{</span><span class="n">s</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">b</span><span class="o">.</span><span class="n">index</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beat_ann</span> <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">symbol</span> <span class="o">==</span> <span class="n">s</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">beat_types_extended</span><span class="p">}</span>
+            <span class="n">beat_ann</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">beat_ann</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">}</span>
+
+        <span class="k">return</span> <span class="n">beat_ann</span></div>
+
+
+<div class="viewcode-block" id="QTDB.load_rpeak_indices">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB.load_rpeak_indices">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_rpeak_indices</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">keep_original</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">extension</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"atr"</span><span class="p">,</span> <span class="s2">"man"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"atr"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Load rpeak indices of the record.</span>
+
+<span class="sd">        Rpeak indices, or equivalently qrs complex locations,</span>
+<span class="sd">        which are stored in the `symbol` attribute of corresponding annotation files,</span>
+<span class="sd">        regardless of their beat types.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the annotations to be loaded.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the annotations to be loaded.</span>
+<span class="sd">        keep_original : bool, default False</span>
+<span class="sd">            If True, indices will keep the same with the annotation file,</span>
+<span class="sd">            otherwise subtract `sampfrom` if specified.</span>
+<span class="sd">        extension : {"atr", "man"}, default "atr"</span>
+<span class="sd">            Extension of the annotation file, case insensitive.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        rpeak_inds : numpy.ndarray</span>
+<span class="sd">            Locations (indices) of the all the rpeaks (qrs complexes).</span>
+
+<span class="sd">        """</span>
+        <span class="k">assert</span> <span class="n">extension</span> <span class="ow">in</span> <span class="p">[</span>
+            <span class="s2">"atr"</span><span class="p">,</span>
+            <span class="s2">"man"</span><span class="p">,</span>
+        <span class="p">],</span> <span class="sa">f</span><span class="s2">"`extension` must be one of ['atr', 'man'], but got `</span><span class="si">{</span><span class="n">extension</span><span class="si">}</span><span class="s2">`"</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="n">rec_fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_absolute_path</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">rec_fp</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">extension</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="n">another_extension</span> <span class="o">=</span> <span class="s2">"man"</span> <span class="k">if</span> <span class="n">extension</span> <span class="o">==</span> <span class="s2">"atr"</span> <span class="k">else</span> <span class="s2">"atr"</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"annotation file `</span><span class="si">{</span><span class="n">rec_fp</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">` does not exist, "</span> <span class="sa">f</span><span class="s2">"try setting `extension = </span><span class="se">\042</span><span class="si">{</span><span class="n">another_extension</span><span class="si">}</span><span class="se">\042</span><span class="s2">`"</span>
+            <span class="p">)</span>
+        <span class="n">wfdb_ann</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdann</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">rec_fp</span><span class="p">),</span> <span class="n">extension</span><span class="o">=</span><span class="n">extension</span><span class="p">)</span>
+        <span class="n">header</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdheader</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">rec_fp</span><span class="p">))</span>
+        <span class="n">sig_len</span> <span class="o">=</span> <span class="n">header</span><span class="o">.</span><span class="n">sig_len</span>
+        <span class="n">sf</span> <span class="o">=</span> <span class="n">sampfrom</span> <span class="ow">or</span> <span class="mi">0</span>
+        <span class="n">st</span> <span class="o">=</span> <span class="n">sampto</span> <span class="ow">or</span> <span class="n">sig_len</span>
+        <span class="k">assert</span> <span class="n">st</span> <span class="o">&gt;</span> <span class="n">sf</span><span class="p">,</span> <span class="s2">"`sampto` should be greater than `sampfrom`!"</span>
+
+        <span class="n">rpeak_inds</span> <span class="o">=</span> <span class="n">wfdb_ann</span><span class="o">.</span><span class="n">sample</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">rpeak_inds</span> <span class="o">&gt;=</span> <span class="n">sf</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">rpeak_inds</span> <span class="o">&lt;</span> <span class="n">st</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">wfdb_ann</span><span class="o">.</span><span class="n">symbol</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">beat_types</span><span class="p">)))[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">rpeak_inds</span> <span class="o">=</span> <span class="n">rpeak_inds</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_original</span><span class="p">:</span>
+            <span class="n">rpeak_inds</span> <span class="o">-=</span> <span class="n">sf</span>
+        <span class="k">return</span> <span class="n">rpeak_inds</span></div>
+
+
+<div class="viewcode-block" id="QTDB.plot">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.QTDB.html#torch_ecg.databases.QTDB.plot">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">ticks_granularity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">leads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">same_range</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">waves</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ECGWaveForm</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">beat_ann</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">rpeak_inds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">NDArray</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Plot the signals of a record or external signals (units in μV),</span>
+<span class="sd">        with metadata (fs, labels, tranche, etc.),</span>
+<span class="sd">        possibly also along with wave delineations.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        data : numpy.ndarray, optional</span>
+<span class="sd">            The signals to plot.</span>
+<span class="sd">            If is not None, data of `rec` will not be used.</span>
+<span class="sd">            This is useful when plotting filtered data</span>
+<span class="sd">        ticks_granularity : int, default 0</span>
+<span class="sd">            Granularity to plot axis ticks, the higher the more ticks.</span>
+<span class="sd">            0 (no ticks) --&gt; 1 (major ticks) --&gt; 2 (major + minor ticks)</span>
+<span class="sd">        leads : str or int or List[str] or List[int], optional</span>
+<span class="sd">            The leads of the record to plot.</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the record to plot.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the record to plot.</span>
+<span class="sd">        same_range : bool, default False</span>
+<span class="sd">            If True, all leads are forced to have the same y range.</span>
+<span class="sd">        waves : ECGWaveForm, optional</span>
+<span class="sd">            The waves (p waves, t waves, qrs complexes, etc.).</span>
+<span class="sd">        beat_ann : dict, optional</span>
+<span class="sd">            The beat annotations.</span>
+<span class="sd">        rpeak_inds : numpy.ndarray or List[int], optional</span>
+<span class="sd">            The rpeak indices.</span>
+<span class="sd">        kwargs : dict, optional</span>
+<span class="sd">            Additional keyword arguments to pass to :func:`matplotlib.pyplot.plot`.</span>
+
+<span class="sd">        TODO</span>
+<span class="sd">        ----</span>
+<span class="sd">        1. Slice too long records, and plot separately for each segment.</span>
+<span class="sd">        2. Plot waves using :func:`matplotlib.pyplot.axvspan`.</span>
+
+<span class="sd">        NOTE</span>
+<span class="sd">        ----</span>
+<span class="sd">        `Locator` of ``plt`` has default `MAXTICKS` of 1000.</span>
+<span class="sd">        If not modifying this number, at most 40 seconds of signal could be plotted once.</span>
+
+<span class="sd">        Contributors: Jeethan, and WEN Hao</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="k">if</span> <span class="s2">"plt"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">():</span>
+            <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+            <span class="n">plt</span><span class="o">.</span><span class="n">MultipleLocator</span><span class="o">.</span><span class="n">MAXTICKS</span> <span class="o">=</span> <span class="mi">3000</span>
+        <span class="c1"># _leads = self._normalize_leads(leads, standard_ordering=True, lower_cases=False)</span>
+
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">database_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataBaseInfo</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_QTDB_INFO</span></div>
+
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021, WEN Hao, KANG Jingsu.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

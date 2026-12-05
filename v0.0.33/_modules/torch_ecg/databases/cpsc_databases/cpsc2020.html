@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>torch_ecg.databases.cpsc_databases.cpsc2020 &#8212; torch-ecg 0.0.33 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=97348ffd" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/codeblock.css?v=d29e50c4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=97348ffd" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../../../_static/documentation_options.js?v=565bc8c8"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/codeblock.js?v=82bf629b"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/torch_ecg/databases/cpsc_databases/cpsc2020';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.0.33';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../../../_static/js/versions.js?v=fe7256a1"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.33" />
+  
+    
+    <script src="../../../../_static/searchtools.js"></script>
+    <script src="../../../../_static/language_data.js"></script>
+    <script src="../../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../../_static/deep-psp-logo.png" class="logo__image only-light" alt=""/>
+    <img src="../../../../_static/deep-psp-logo.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">torch-ecg</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../tutorial.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../CHANGELOG.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/DeepPSP/torch_ecg" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../tutorial.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../CHANGELOG.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/DeepPSP/torch_ecg" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">torch_ecg.databases.cpsc_databases.cpsc2020</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for torch_ecg.databases.cpsc_databases.cpsc2020</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy.signal</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">SS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">loadmat</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">...cfg</span><span class="w"> </span><span class="kn">import</span> <span class="n">CFG</span><span class="p">,</span> <span class="n">DEFAULTS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_docstring</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.utils_interval</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_optimal_covering</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..base</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_FIG_SIZE_PER_SEC</span><span class="p">,</span> <span class="n">CPSCDataBase</span><span class="p">,</span> <span class="n">DataBaseInfo</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"CPSC2020"</span><span class="p">,</span>
+    <span class="s2">"compute_metrics"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="n">_CPSC2020_INFO</span> <span class="o">=</span> <span class="n">DataBaseInfo</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    The 3rd China Physiological Signal Challenge 2020:</span>
+<span class="s2">    Searching for Premature Ventricular Contraction (PVC) and Supraventricular Premature Beat (SPB) from Long-term ECGs</span>
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">about</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    1. training data consists of 10 single-lead ECG recordings collected from arrhythmia patients, each of the recording last for about 24 hours</span>
+<span class="s2">    2. data and annotations are stored in v5 .mat files</span>
+<span class="s2">    3. A02, A03, A08 are patient with atrial fibrillation</span>
+<span class="s2">    4. sampling frequency = 400 Hz</span>
+<span class="s2">    5. Detailed information:</span>
+
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | rec | ?AF | Length(h) | # N beats | # V beats | # S beats | # Total beats |</span>
+<span class="s2">        +=====+=====+===========+===========+===========+===========+===============+</span>
+<span class="s2">        | A01 | No  | 25.89     | 109,062   | 0         | 24        | 109,086       |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | A02 | Yes | 22.83     | 98,936    | 4,554     | 0         | 103,490       |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | A03 | Yes | 24.70     | 137,249   | 382       | 0         | 137,631       |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | A04 | No  | 24.51     | 77,812    | 19,024    | 3,466     | 100,302       |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | A05 | No  | 23.57     | 94,614    | 1         | 25        | 94,640        |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | A06 | No  | 24.59     | 77,621    | 0         | 6         | 77,627        |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | A07 | No  | 23.11     | 73,325    | 15,150    | 3,481     | 91,956        |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | A08 | Yes | 25.46     | 115,518   | 2,793     | 0         | 118,311       |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | A09 | No  | 25.84     | 88,229    | 2         | 1,462     | 89,693        |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+<span class="s2">        | A10 | No  | 23.64     | 72,821    | 169       | 9,071     | 82,061        |</span>
+<span class="s2">        +-----+-----+-----------+-----------+-----------+-----------+---------------+</span>
+
+<span class="s2">    6. challenging factors for accurate detection of SPB and PVC:</span>
+<span class="s2">       amplitude variation; morphological variation; noise</span>
+<span class="s2">    7. Challenge official website [1]_.</span>
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">note</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    1. the records can roughly be classified into 4 groups:</span>
+
+<span class="s2">        +----+--------------------+</span>
+<span class="s2">        | N  | A01, A03, A05, A06 |</span>
+<span class="s2">        +----+--------------------+</span>
+<span class="s2">        | V  | A02, A08           |</span>
+<span class="s2">        +----+--------------------+</span>
+<span class="s2">        | S  | A09, A10           |</span>
+<span class="s2">        +----+--------------------+</span>
+<span class="s2">        | VS | A04, A07           |</span>
+<span class="s2">        +----+--------------------+</span>
+
+<span class="s2">    2. as premature beats and atrial fibrillation can co-exists</span>
+<span class="s2">       (via the following code, and data from CINC2020),</span>
+<span class="s2">       the situation becomes more complicated.</span>
+
+<span class="s2">       .. code-block:: python</span>
+
+<span class="s2">            &gt;&gt;&gt; from utils.scoring_aux_data import dx_cooccurrence_all</span>
+<span class="s2">            &gt;&gt;&gt; dx_cooccurrence_all.loc["AF", ["PAC","PVC","SVPB","VPB"]]</span>
+<span class="s2">            PAC     20</span>
+<span class="s2">            PVC     19</span>
+<span class="s2">            SVPB     4</span>
+<span class="s2">            VPB     20</span>
+<span class="s2">            Name: AF, dtype: int64</span>
+
+<span class="s2">       this could also be seen from this dataset, via the following code as an example:</span>
+
+<span class="s2">       .. code-block:: python</span>
+
+<span class="s2">            &gt;&gt;&gt; from data_reader import CPSC2020Reader as CR</span>
+<span class="s2">            &gt;&gt;&gt; db_dir = "/media/cfs/wenhao71/data/CPSC2020/TrainingSet/"</span>
+<span class="s2">            &gt;&gt;&gt; dr = CR(db_dir)</span>
+<span class="s2">            &gt;&gt;&gt; rec = dr.all_records[1]</span>
+<span class="s2">            &gt;&gt;&gt; dr.plot(rec, sampfrom=0, sampto=4000, ticks_granularity=2)</span>
+
+<span class="s2">    3. PVC and SPB can also co-exist, as illustrated via the following code (from CINC2020):</span>
+
+<span class="s2">       .. code-block:: python</span>
+
+<span class="s2">            &gt;&gt;&gt; from utils.scoring_aux_data import dx_cooccurrence_all</span>
+<span class="s2">            &gt;&gt;&gt; dx_cooccurrence_all.loc[["PVC","VPB"], ["PAC","SVPB",]]</span>
+<span class="s2">            PAC SVPB</span>
+<span class="s2">            PVC 14 1</span>
+<span class="s2">            VPB 27 0</span>
+<span class="s2">            and also from the following code:</span>
+<span class="s2">            &gt;&gt;&gt; for rec in dr.all_records:</span>
+<span class="s2">            &gt;&gt;&gt;     ann = dr.load_ann(rec)</span>
+<span class="s2">            &gt;&gt;&gt;     spb = ann["SPB_indices"]</span>
+<span class="s2">            &gt;&gt;&gt;     pvc = ann["PVC_indices"]</span>
+<span class="s2">            &gt;&gt;&gt;     if len(np.diff(spb)) &gt; 0:</span>
+<span class="s2">            &gt;&gt;&gt;         print(f"</span><span class="si">{rec}</span><span class="s2">: min dist among SPB = {np.min(np.diff(spb))}")</span>
+<span class="s2">            &gt;&gt;&gt;     if len(np.diff(pvc)) &gt; 0:</span>
+<span class="s2">            &gt;&gt;&gt;         print(f"</span><span class="si">{rec}</span><span class="s2">: min dist among PVC = {np.min(np.diff(pvc))}")</span>
+<span class="s2">            &gt;&gt;&gt;     diff = [s-p for s,p in product(spb, pvc)]</span>
+<span class="s2">            &gt;&gt;&gt;     if len(diff) &gt; 0:</span>
+<span class="s2">            &gt;&gt;&gt;         print(f"</span><span class="si">{rec}</span><span class="s2">: min dist between SPB and PVC = {np.min(np.abs(diff))}")</span>
+<span class="s2">            A01: min dist among SPB = 630</span>
+<span class="s2">            A02: min dist among SPB = 696</span>
+<span class="s2">            A02: min dist among PVC = 87</span>
+<span class="s2">            A02: min dist between SPB and PVC = 562</span>
+<span class="s2">            A03: min dist among SPB = 7044</span>
+<span class="s2">            A03: min dist among PVC = 151</span>
+<span class="s2">            A03: min dist between SPB and PVC = 3750</span>
+<span class="s2">            A04: min dist among SPB = 175</span>
+<span class="s2">            A04: min dist among PVC = 156</span>
+<span class="s2">            A04: min dist between SPB and PVC = 178</span>
+<span class="s2">            A05: min dist among SPB = 182</span>
+<span class="s2">            A05: min dist between SPB and PVC = 22320</span>
+<span class="s2">            A06: min dist among SPB = 455158</span>
+<span class="s2">            A07: min dist among SPB = 603</span>
+<span class="s2">            A07: min dist among PVC = 153</span>
+<span class="s2">            A07: min dist between SPB and PVC = 257</span>
+<span class="s2">            A08: min dist among SPB = 2903029</span>
+<span class="s2">            A08: min dist among PVC = 106</span>
+<span class="s2">            A08: min dist between SPB and PVC = 350</span>
+<span class="s2">            A09: min dist among SPB = 180</span>
+<span class="s2">            A09: min dist among PVC = 7719290</span>
+<span class="s2">            A09: min dist between SPB and PVC = 1271</span>
+<span class="s2">            A10: min dist among SPB = 148</span>
+<span class="s2">            A10: min dist among PVC = 708</span>
+<span class="s2">            A10: min dist between SPB and PVC = 177</span>
+
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">usage</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"ECG arrhythmia (PVC, SPB) detection"</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="n">issues</span><span class="o">=</span><span class="s2">"""</span>
+<span class="s2">    1. currently, using `xqrs` as qrs detector,</span>
+<span class="s2">       a lot more (more than 1000) rpeaks would be detected for A02, A07, A08,</span>
+<span class="s2">       which might be caused by motion artefacts (or AF?);</span>
+<span class="s2">       a lot less (more than 1000) rpeaks would be detected for A04.</span>
+<span class="s2">       numeric details are as follows:</span>
+
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | rec | ?AF | # beats by xqrs | # Total beats |</span>
+<span class="s2">            +=====+=====+=================+===============+</span>
+<span class="s2">            | A01 | No  | 109,502         | 109,086       |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | A02 | Yes | 119,562         | 103,490       |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | A03 | Yes | 135,912         | 137,631       |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | A04 | No  | 92,746          | 100,302       |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | A05 | No  | 94,674          | 94,640        |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | A06 | No  | 77,955          | 77,627        |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | A07 | No  | 98,390          | 91,956        |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | A08 | Yes | 126,908         | 118,311       |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | A09 | No  | 89,972          | 89,693        |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+<span class="s2">            | A10 | No  | 83,509          | 82,061        |</span>
+<span class="s2">            +-----+-----+-----------------+---------------+</span>
+
+<span class="s2">    2. (fixed by an official update) A04 has duplicate "PVC_indices" (13534856,27147621,35141190 all appear twice):</span>
+<span class="s2">       before correction of `load_ann`</span>
+
+<span class="s2">       .. code-block:: python</span>
+
+<span class="s2">            &gt;&gt;&gt; from collections import Counter</span>
+<span class="s2">            &gt;&gt;&gt; db_dir = "/mnt/wenhao71/data/CPSC2020/TrainingSet/"</span>
+<span class="s2">            &gt;&gt;&gt; data_gen = CPSC2020Reader(db_dir=db_dir,working_dir=db_dir)</span>
+<span class="s2">            &gt;&gt;&gt; rec = 4</span>
+<span class="s2">            &gt;&gt;&gt; ann = data_gen.load_ann(rec)</span>
+<span class="s2">            &gt;&gt;&gt; Counter(ann["PVC_indices"]).most_common()[:4]</span>
+<span class="s2">            [(13534856, 2), (27147621, 2), (35141190, 2), (848, 1)]</span>
+
+<span class="s2">    3. when extracting morphological features using augmented rpeaks for A04,</span>
+
+<span class="s2">       .. code-block:: python</span>
+
+<span class="s2">            RuntimeWarning: invalid value encountered in double_scalars</span>
+
+<span class="s2">       would raise for</span>
+
+<span class="s2">       .. math::</span>
+
+<span class="s2">            R</span><span class="se">\\</span><span class="s2">_value = (R</span><span class="se">\\</span><span class="s2">_value - y_min) / (y</span><span class="se">\\</span><span class="s2">_max - y</span><span class="se">\\</span><span class="s2">_min)</span>
+
+<span class="s2">       and for</span>
+
+<span class="s2">       .. math::</span>
+
+<span class="s2">            y</span><span class="se">\\</span><span class="s2">_values[n] = (y</span><span class="se">\\</span><span class="s2">_values[n] - y</span><span class="se">\\</span><span class="s2">_min) / (y</span><span class="se">\\</span><span class="s2">_max - y</span><span class="se">\\</span><span class="s2">_min).</span>
+
+<span class="s2">       This is caused by the 13882273-th sample, which is contained in "PVC_indices",</span>
+<span class="s2">       however, whether it is a PVC beat, or just motion artefact, is in doubt!</span>
+
+<span class="s2">    """</span><span class="p">,</span>
+    <span class="n">references</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"http://icbeb2020.pastconf.com/CSPC2020"</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="n">doi</span><span class="o">=</span><span class="s2">"10.1166/jmihi.2020.3289"</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="CPSC2020">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.CPSC2020.html#torch_ecg.databases.CPSC2020">[docs]</a>
+<span class="nd">@add_docstring</span><span class="p">(</span><span class="n">_CPSC2020_INFO</span><span class="o">.</span><span class="n">format_database_docstring</span><span class="p">(),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"prepend"</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CPSC2020</span><span class="p">(</span><span class="n">CPSCDataBase</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    db_dir : `path-like`, optional</span>
+<span class="sd">        Storage path of the database.</span>
+<span class="sd">        If not specified, data will be fetched from Physionet.</span>
+<span class="sd">    working_dir : `path-like`, optional</span>
+<span class="sd">        Working directory, to store intermediate files and log files.</span>
+<span class="sd">    verbose : int, default 1</span>
+<span class="sd">        Level of logging verbosity.</span>
+<span class="sd">    kwargs : dict, optional</span>
+<span class="sd">        Auxilliary key word arguments</span>
+
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">db_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">working_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">db_name</span><span class="o">=</span><span class="s2">"cpsc2020"</span><span class="p">,</span>
+            <span class="n">db_dir</span><span class="o">=</span><span class="n">db_dir</span><span class="p">,</span>
+            <span class="n">working_dir</span><span class="o">=</span><span class="n">working_dir</span><span class="p">,</span>
+            <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">fs</span> <span class="o">=</span> <span class="mi">400</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spacing</span> <span class="o">=</span> <span class="mi">1000</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rec_ext</span> <span class="o">=</span> <span class="s2">"mat"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ann_ext</span> <span class="o">=</span> <span class="s2">"mat"</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_all_records</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_all_annotations</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_ls_rec</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">subgroups</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"N"</span><span class="p">:</span> <span class="p">[</span>
+                    <span class="s2">"A01"</span><span class="p">,</span>
+                    <span class="s2">"A03"</span><span class="p">,</span>
+                    <span class="s2">"A05"</span><span class="p">,</span>
+                    <span class="s2">"A06"</span><span class="p">,</span>
+                <span class="p">],</span>
+                <span class="s2">"V"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A02"</span><span class="p">,</span> <span class="s2">"A08"</span><span class="p">],</span>
+                <span class="s2">"S"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A09"</span><span class="p">,</span> <span class="s2">"A10"</span><span class="p">],</span>
+                <span class="s2">"VS"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A04"</span><span class="p">,</span> <span class="s2">"A07"</span><span class="p">],</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">palette</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"spb"</span><span class="p">:</span> <span class="s2">"yellow"</span><span class="p">,</span>
+            <span class="s2">"pvc"</span><span class="p">:</span> <span class="s2">"red"</span><span class="p">,</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ls_rec</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Find all records in the database directory</span>
+<span class="sd">        and store them (path, metadata, etc.) in some private attributes.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+        <span class="n">n_records</span> <span class="o">=</span> <span class="mi">10</span>
+        <span class="n">all_records</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"A</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">n_records</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">path</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">db_dir</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="sa">f</span><span class="s2">"*.</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">rec_ext</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">stem</span> <span class="ow">in</span> <span class="n">all_records</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="p">[</span><span class="s2">"record"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">stem</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"record"</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="n">all_annotations</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"R</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">n_records</span><span class="p">)]</span>
+        <span class="n">df_ann</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+        <span class="n">df_ann</span><span class="p">[</span><span class="s2">"ann_path"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">path</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">db_dir</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="sa">f</span><span class="s2">"*.</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ann_ext</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">stem</span> <span class="ow">in</span> <span class="n">all_annotations</span><span class="p">]</span>
+        <span class="n">df_ann</span><span class="p">[</span><span class="s2">"record"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_ann</span><span class="p">[</span><span class="s2">"ann_path"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">stem</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"R"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">))</span>
+        <span class="n">df_ann</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"record"</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="c1"># take the intersection by the index of `df_ann` and `self._df_records`</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">df_ann</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"inner"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subsample</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">size</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+                    <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="p">),</span>
+                    <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_subsample</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="p">)))),</span>
+                <span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="n">size</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">DEFAULTS</span><span class="o">.</span><span class="n">SEED</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_all_records</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_all_annotations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="p">[</span><span class="s2">"ann_path"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">stem</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">all_annotations</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_all_annotations</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">all_references</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_all_annotations</span>
+
+<div class="viewcode-block" id="CPSC2020.get_subject_id">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.CPSC2020.html#torch_ecg.databases.CPSC2020.get_subject_id">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_subject_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Attach a unique subject ID to the record.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pid : int</span>
+<span class="sd">            the ``subject_id`` corr. to `rec`.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="sa">f</span><span class="s2">"20</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">rec</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span><span class="si">:</span><span class="s2">08d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="CPSC2020.get_absolute_path">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.CPSC2020.html#torch_ecg.databases.CPSC2020.get_absolute_path">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_absolute_path</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">extension</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">ann</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Get the absolute path of the record `rec`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        extension : str, optional</span>
+<span class="sd">            Extension of the file.</span>
+<span class="sd">        ann : bool, default False</span>
+<span class="sd">            Whether to get the annotation file path or not.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        abs_path : pathlib.Path</span>
+<span class="sd">            Absolute path of the file.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">extension</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">extension</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">):</span>
+            <span class="n">extension</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">extension</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">col</span> <span class="o">=</span> <span class="s2">"ann_path"</span> <span class="k">if</span> <span class="n">ann</span> <span class="k">else</span> <span class="s2">"path"</span>
+        <span class="n">abs_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rec</span><span class="p">,</span> <span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="n">extension</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">abs_path</span></div>
+
+
+<div class="viewcode-block" id="CPSC2020.load_data">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.CPSC2020.html#torch_ecg.databases.CPSC2020.load_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_data</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">data_format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"channel_first"</span><span class="p">,</span>
+        <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mV"</span><span class="p">,</span>
+        <span class="n">fs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">return_fs</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Load the ECG data of the record `rec`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the data to be loaded.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the data to be loaded.</span>
+<span class="sd">        data_format : str, default "channel_first"</span>
+<span class="sd">            Format of the ECG data,</span>
+<span class="sd">            "channel_last" (alias "lead_last"), or</span>
+<span class="sd">            "channel_first" (alias "lead_first"), or</span>
+<span class="sd">            "flat" (alias "plain").</span>
+<span class="sd">        units : str or None, default "mV"</span>
+<span class="sd">            Units of the output signal,</span>
+<span class="sd">            can also be "μV" (with aliases "uV", "muV").</span>
+<span class="sd">        fs : int, optional</span>
+<span class="sd">            Frequency of the output signal.</span>
+<span class="sd">            if not None, the loaded data will be resampled to this frequency;</span>
+<span class="sd">            if None, the loaded data will be returned as is.</span>
+<span class="sd">        return_fs : bool, default False</span>
+<span class="sd">            Whether to return the sampling frequency of the output signal.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        data : numpy.ndarray</span>
+<span class="sd">            The loaded ECG data.</span>
+<span class="sd">        data_fs : int, optional</span>
+<span class="sd">            Sampling frequency of the output signal.</span>
+<span class="sd">            Returned if `return_fs` is True.</span>
+
+<span class="sd">        """</span>
+        <span class="n">rec_fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_absolute_path</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rec_ext</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">loadmat</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">rec_fp</span><span class="p">))[</span><span class="s2">"ecg"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">DEFAULTS</span><span class="o">.</span><span class="n">DTYPE</span><span class="o">.</span><span class="n">NP</span><span class="p">)</span>
+        <span class="n">sf</span><span class="p">,</span> <span class="n">st</span> <span class="o">=</span> <span class="p">(</span><span class="n">sampfrom</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">sampto</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">sf</span><span class="p">:</span><span class="n">st</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">fs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">fs</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">SS</span><span class="o">.</span><span class="n">resample_poly</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+            <span class="n">data_fs</span> <span class="o">=</span> <span class="n">fs</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">data_fs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+        <span class="k">if</span> <span class="n">data_format</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"channel_first"</span><span class="p">,</span> <span class="s2">"lead_first"</span><span class="p">]:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">T</span>
+        <span class="k">elif</span> <span class="n">data_format</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"flat"</span><span class="p">,</span> <span class="s2">"plain"</span><span class="p">]:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="n">data_format</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"channel_last"</span><span class="p">,</span> <span class="s2">"lead_last"</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid `data_format`: </span><span class="si">{</span><span class="n">data_format</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">units</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"uv"</span><span class="p">,</span> <span class="s2">"muv"</span><span class="p">,</span> <span class="s2">"μv"</span><span class="p">]:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1000</span> <span class="o">*</span> <span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">units</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"mv"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid `units`: </span><span class="si">{</span><span class="n">units</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">return_fs</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">data</span><span class="p">,</span> <span class="n">data_fs</span>
+        <span class="k">return</span> <span class="n">data</span></div>
+
+
+<div class="viewcode-block" id="CPSC2020.load_ann">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.CPSC2020.html#torch_ecg.databases.CPSC2020.load_ann">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_ann</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Load the annotations of the record `rec`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the data to be loaded.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the data to be loaded.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        ann : dict</span>
+<span class="sd">            Annotation dictionary with items (:class:`~numpy.ndarray`)</span>
+<span class="sd">            "SPB_indices" and "PVC_indices",</span>
+<span class="sd">            which record the indices of SPBs and PVCs.</span>
+
+<span class="sd">        """</span>
+        <span class="n">ann_fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_absolute_path</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ann_ext</span><span class="p">,</span> <span class="n">ann</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">ann</span> <span class="o">=</span> <span class="n">loadmat</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">ann_fp</span><span class="p">))[</span><span class="s2">"ref"</span><span class="p">]</span>
+        <span class="n">sf</span><span class="p">,</span> <span class="n">st</span> <span class="o">=</span> <span class="p">(</span><span class="n">sampfrom</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">sampto</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+        <span class="n">spb_indices</span> <span class="o">=</span> <span class="n">ann</span><span class="p">[</span><span class="s2">"S_ref"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+        <span class="c1"># drop duplicates</span>
+        <span class="n">spb_indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">spb_indices</span><span class="p">))),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+        <span class="n">spb_indices</span> <span class="o">=</span> <span class="n">spb_indices</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">spb_indices</span> <span class="o">&gt;=</span> <span class="n">sf</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">spb_indices</span> <span class="o">&lt;</span> <span class="n">st</span><span class="p">))[</span><span class="mi">0</span><span class="p">]]</span>
+        <span class="n">pvc_indices</span> <span class="o">=</span> <span class="n">ann</span><span class="p">[</span><span class="s2">"V_ref"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+        <span class="c1"># drop duplicates</span>
+        <span class="n">pvc_indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">pvc_indices</span><span class="p">))),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+        <span class="n">pvc_indices</span> <span class="o">=</span> <span class="n">pvc_indices</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">pvc_indices</span> <span class="o">&gt;=</span> <span class="n">sf</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pvc_indices</span> <span class="o">&lt;</span> <span class="n">st</span><span class="p">))[</span><span class="mi">0</span><span class="p">]]</span>
+        <span class="n">ann</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"SPB_indices"</span><span class="p">:</span> <span class="n">spb_indices</span><span class="p">,</span>
+            <span class="s2">"PVC_indices"</span><span class="p">:</span> <span class="n">pvc_indices</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="k">return</span> <span class="n">ann</span></div>
+
+
+<div class="viewcode-block" id="CPSC2020.train_test_split_rec">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.CPSC2020.html#torch_ecg.databases.CPSC2020.train_test_split_rec">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train_test_split_rec</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">test_rec_num</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Split the records into train set and test (val) set.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        test_rec_num : int, default 2</span>
+<span class="sd">            Number of records for the test (val) set.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        split_res : dict</span>
+<span class="sd">            Split result dictionary,</span>
+<span class="sd">            with items "train", "test",</span>
+<span class="sd">            both of which are lists of record names.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">test_rec_num</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">test_records</span> <span class="o">=</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">RNG_sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subgroups</span><span class="o">.</span><span class="n">VS</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="n">test_rec_num</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="n">test_records</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">RNG_sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subgroups</span><span class="o">.</span><span class="n">VS</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">+</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">RNG_sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subgroups</span><span class="o">.</span><span class="n">N</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">test_rec_num</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">test_records</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">RNG_sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subgroups</span><span class="o">.</span><span class="n">VS</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">+</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">RNG_sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subgroups</span><span class="o">.</span><span class="n">N</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">test_rec_num</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
+            <span class="n">test_records</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">subgroups</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+                <span class="n">test_records</span> <span class="o">+=</span> <span class="n">DEFAULTS</span><span class="o">.</span><span class="n">RNG_sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subgroups</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="mi">5</span> <span class="o">&lt;=</span> <span class="n">test_rec_num</span> <span class="o">&lt;=</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"test data ratio too high"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid `test_rec_num`"</span><span class="p">)</span>
+        <span class="n">train_records</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_records</span> <span class="k">if</span> <span class="n">r</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">test_records</span><span class="p">]</span>
+
+        <span class="n">split_res</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"train"</span><span class="p">:</span> <span class="n">train_records</span><span class="p">,</span>
+                <span class="s2">"test"</span><span class="p">:</span> <span class="n">test_records</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">split_res</span></div>
+
+
+<div class="viewcode-block" id="CPSC2020.locate_premature_beats">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.CPSC2020.html#torch_ecg.databases.CPSC2020.locate_premature_beats">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">locate_premature_beats</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
+        <span class="n">premature_type</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">window</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Locate the sample indices of premature beats in a record.</span>
+
+<span class="sd">        The locations are in the form of a list of lists, and</span>
+<span class="sd">        each list contains the interval of sample indices of premature beats.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        premature_type : str, optional</span>
+<span class="sd">            Premature beat type, can be one of "SPB", "PVC".</span>
+<span class="sd">            If not specified, both SPBs and PVCs will be located.</span>
+<span class="sd">        window : int or float, default 10</span>
+<span class="sd">            Window length of each premature beat,</span>
+<span class="sd">            with units in seconds.</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the premature beats to locate.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the premature beats to locate.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        premature_intervals : list</span>
+<span class="sd">            List of intervals of premature beats.</span>
+
+<span class="sd">        """</span>
+        <span class="n">ann</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_ann</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">premature_type</span><span class="p">:</span>
+            <span class="n">premature_inds</span> <span class="o">=</span> <span class="n">ann</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">premature_type</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">_indices"</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">premature_inds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ann</span><span class="p">[</span><span class="s2">"SPB_indices"</span><span class="p">],</span> <span class="n">ann</span><span class="p">[</span><span class="s2">"PVC_indices"</span><span class="p">])</span>
+            <span class="n">premature_inds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">premature_inds</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>  <span class="c1"># premature_inds empty?</span>
+            <span class="n">sf</span><span class="p">,</span> <span class="n">st</span> <span class="o">=</span> <span class="p">(</span><span class="n">sampfrom</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">sampto</span> <span class="ow">or</span> <span class="n">premature_inds</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">premature_intervals</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">return</span> <span class="n">premature_intervals</span>
+        <span class="n">premature_inds</span> <span class="o">=</span> <span class="n">premature_inds</span><span class="p">[(</span><span class="n">sf</span> <span class="o">&lt;</span> <span class="n">premature_inds</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">premature_inds</span> <span class="o">&lt;</span> <span class="n">st</span><span class="p">)]</span>
+        <span class="n">tot_interval</span> <span class="o">=</span> <span class="p">[</span><span class="n">sf</span><span class="p">,</span> <span class="n">st</span><span class="p">]</span>
+        <span class="n">windown_len</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">window</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span><span class="p">)</span>
+        <span class="n">premature_intervals</span> <span class="o">=</span> <span class="n">get_optimal_covering</span><span class="p">(</span>
+            <span class="n">total_interval</span><span class="o">=</span><span class="n">tot_interval</span><span class="p">,</span>
+            <span class="n">to_cover</span><span class="o">=</span><span class="n">premature_inds</span><span class="p">,</span>
+            <span class="n">min_len</span><span class="o">=</span><span class="n">windown_len</span><span class="p">,</span>
+            <span class="n">isolated_point_dist_threshold</span><span class="o">=</span><span class="n">windown_len</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span>
+            <span class="n">split_threshold</span><span class="o">=</span><span class="n">windown_len</span><span class="p">,</span>
+            <span class="n">traceback</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">premature_intervals</span></div>
+
+
+<div class="viewcode-block" id="CPSC2020.plot">
+<a class="viewcode-back" href="../../../../api/generated/torch_ecg.databases.CPSC2020.html#torch_ecg.databases.CPSC2020.plot">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
+        <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">ann</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">ticks_granularity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">sampfrom</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sampto</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">rpeak_inds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">NDArray</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Plot the ECG signal of a record.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rec : str or int</span>
+<span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
+<span class="sd">        data : numpy.ndarray, optional</span>
+<span class="sd">            ECG signal to plot.</span>
+<span class="sd">            If given, data of `rec` will not be used.</span>
+<span class="sd">            This is useful when plotting filtered data.</span>
+<span class="sd">        ann : dict, optional</span>
+<span class="sd">            Annotations for `data`, covering those from annotation files,</span>
+<span class="sd">            with items "SPB_indices", "PVC_indices",</span>
+<span class="sd">            each of which is a :class:`~numpy.ndarray`.</span>
+<span class="sd">            Ignored if `data` is None.</span>
+<span class="sd">        ticks_granularity : int, default 0</span>
+<span class="sd">            Granularity to plot axis ticks, the higher the more ticks.</span>
+<span class="sd">            0 (no ticks) --&gt; 1 (major ticks) --&gt; 2 (major + minor ticks)</span>
+<span class="sd">        sampfrom : int, optional</span>
+<span class="sd">            Start index of the data to plot.</span>
+<span class="sd">        sampto : int, optional</span>
+<span class="sd">            End index of the data to plot.</span>
+<span class="sd">        rpeak_inds : array_like, optional</span>
+<span class="sd">            Indices of R peaks.</span>
+<span class="sd">            If `data` is None,</span>
+<span class="sd">            then indices should be the absolute indices in the record.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
+        <span class="k">if</span> <span class="s2">"plt"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">():</span>
+            <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mpatches</span>
+
+        <span class="n">patches</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_data</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"μV"</span><span class="p">,</span> <span class="n">sampfrom</span><span class="o">=</span><span class="n">sampfrom</span><span class="p">,</span> <span class="n">sampto</span><span class="o">=</span><span class="n">sampto</span><span class="p">,</span> <span class="n">data_format</span><span class="o">=</span><span class="s2">"flat"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">units</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_auto_infer_units</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">units</span> <span class="o">==</span> <span class="s2">"mV"</span><span class="p">:</span>
+                <span class="n">_data</span> <span class="o">=</span> <span class="n">data</span> <span class="o">*</span> <span class="mi">1000</span>
+            <span class="k">elif</span> <span class="n">units</span> <span class="o">==</span> <span class="s2">"μV"</span><span class="p">:</span>
+                <span class="n">_data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">ann</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ann</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_ann</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">sampfrom</span><span class="o">=</span><span class="n">sampfrom</span><span class="p">,</span> <span class="n">sampto</span><span class="o">=</span><span class="n">sampto</span><span class="p">)</span>
+        <span class="n">sf</span><span class="p">,</span> <span class="n">st</span> <span class="o">=</span> <span class="p">(</span><span class="n">sampfrom</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">sampto</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">_data</span><span class="p">))</span>
+        <span class="n">spb_indices</span> <span class="o">=</span> <span class="n">ann</span><span class="p">[</span><span class="s2">"SPB_indices"</span><span class="p">]</span>
+        <span class="n">pvc_indices</span> <span class="o">=</span> <span class="n">ann</span><span class="p">[</span><span class="s2">"PVC_indices"</span><span class="p">]</span>
+        <span class="n">spb_indices</span> <span class="o">=</span> <span class="n">spb_indices</span> <span class="o">-</span> <span class="n">sf</span>
+        <span class="n">pvc_indices</span> <span class="o">=</span> <span class="n">pvc_indices</span> <span class="o">-</span> <span class="n">sf</span>
+
+        <span class="k">if</span> <span class="n">rpeak_inds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">rpeak_secs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">rpeak_inds</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">rpeak_secs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">rpeak_inds</span><span class="p">)</span>
+                <span class="n">rpeak_secs</span> <span class="o">=</span> <span class="n">rpeak_secs</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">rpeak_secs</span> <span class="o">&gt;=</span> <span class="n">sf</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">rpeak_secs</span> <span class="o">&lt;</span> <span class="n">st</span><span class="p">))[</span><span class="mi">0</span><span class="p">]]</span>
+                <span class="n">rpeak_secs</span> <span class="o">=</span> <span class="p">(</span><span class="n">rpeak_secs</span> <span class="o">-</span> <span class="n">sf</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+
+        <span class="n">line_len</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span> <span class="o">*</span> <span class="mi">25</span>  <span class="c1"># 25 seconds</span>
+        <span class="n">nb_lines</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">_data</span><span class="p">)</span> <span class="o">/</span> <span class="n">line_len</span><span class="p">)</span>
+
+        <span class="n">bias_thr</span> <span class="o">=</span> <span class="mf">0.15</span>
+        <span class="n">winL</span> <span class="o">=</span> <span class="mf">0.06</span>
+        <span class="n">winR</span> <span class="o">=</span> <span class="mf">0.08</span>
+
+        <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nb_lines</span><span class="p">):</span>
+            <span class="n">seg</span> <span class="o">=</span> <span class="n">_data</span><span class="p">[</span><span class="n">idx</span> <span class="o">*</span> <span class="n">line_len</span> <span class="p">:</span> <span class="p">(</span><span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">line_len</span><span class="p">]</span>
+            <span class="n">secs</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">seg</span><span class="p">))</span> <span class="o">+</span> <span class="n">idx</span> <span class="o">*</span> <span class="n">line_len</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+            <span class="n">fig_sz_w</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">DEFAULT_FIG_SIZE_PER_SEC</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">seg</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span><span class="p">))</span>
+            <span class="n">y_range</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">seg</span><span class="p">))</span> <span class="o">+</span> <span class="mi">100</span>
+            <span class="n">fig_sz_h</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">y_range</span> <span class="o">/</span> <span class="mi">1500</span>
+            <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="n">fig_sz_w</span><span class="p">,</span> <span class="n">fig_sz_h</span><span class="p">))</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+                <span class="n">secs</span><span class="p">,</span>
+                <span class="n">seg</span><span class="p">,</span>
+                <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
+                <span class="n">linewidth</span><span class="o">=</span><span class="s2">"2.0"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="s2">"1.0"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">ticks_granularity</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mf">0.2</span><span class="p">))</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mi">500</span><span class="p">))</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">which</span><span class="o">=</span><span class="s2">"major"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="s2">"0.5"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">ticks_granularity</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_minor_locator</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mf">0.04</span><span class="p">))</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_minor_locator</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">which</span><span class="o">=</span><span class="s2">"minor"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="s2">"0.5"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">)</span>
+            <span class="n">seg_spb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">spb_indices</span> <span class="o">&gt;=</span> <span class="n">idx</span> <span class="o">*</span> <span class="n">line_len</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">spb_indices</span> <span class="o">&lt;</span> <span class="p">(</span><span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">line_len</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="c1"># print(f"spb_indices = {spb_indices}, seg_spb = {seg_spb}")</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">seg_spb</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">seg_spb</span> <span class="o">=</span> <span class="n">spb_indices</span><span class="p">[</span><span class="n">seg_spb</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+                <span class="n">patches</span><span class="p">[</span><span class="s2">"SPB"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mpatches</span><span class="o">.</span><span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">palette</span><span class="p">[</span><span class="s2">"spb"</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"SPB"</span><span class="p">)</span>
+            <span class="n">seg_pvc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">pvc_indices</span> <span class="o">&gt;=</span> <span class="n">idx</span> <span class="o">*</span> <span class="n">line_len</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pvc_indices</span> <span class="o">&lt;</span> <span class="p">(</span><span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">line_len</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="c1"># print(f"pvc_indices = {pvc_indices}, seg_pvc = {seg_pvc}")</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">seg_pvc</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">seg_pvc</span> <span class="o">=</span> <span class="n">pvc_indices</span><span class="p">[</span><span class="n">seg_pvc</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
+                <span class="n">patches</span><span class="p">[</span><span class="s2">"PVC"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mpatches</span><span class="o">.</span><span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">palette</span><span class="p">[</span><span class="s2">"pvc"</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"PVC"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">seg_spb</span><span class="p">:</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span>
+                    <span class="nb">max</span><span class="p">(</span><span class="n">secs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t</span> <span class="o">-</span> <span class="n">bias_thr</span><span class="p">),</span>
+                    <span class="nb">min</span><span class="p">(</span><span class="n">secs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">t</span> <span class="o">+</span> <span class="n">bias_thr</span><span class="p">),</span>
+                    <span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">palette</span><span class="p">[</span><span class="s2">"spb"</span><span class="p">],</span>
+                    <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span>
+                    <span class="nb">max</span><span class="p">(</span><span class="n">secs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t</span> <span class="o">-</span> <span class="n">winL</span><span class="p">),</span>
+                    <span class="nb">min</span><span class="p">(</span><span class="n">secs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">t</span> <span class="o">+</span> <span class="n">winR</span><span class="p">),</span>
+                    <span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">palette</span><span class="p">[</span><span class="s2">"spb"</span><span class="p">],</span>
+                    <span class="n">alpha</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">seg_pvc</span><span class="p">:</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span>
+                    <span class="nb">max</span><span class="p">(</span><span class="n">secs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t</span> <span class="o">-</span> <span class="n">bias_thr</span><span class="p">),</span>
+                    <span class="nb">min</span><span class="p">(</span><span class="n">secs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">t</span> <span class="o">+</span> <span class="n">bias_thr</span><span class="p">),</span>
+                    <span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">palette</span><span class="p">[</span><span class="s2">"pvc"</span><span class="p">],</span>
+                    <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span>
+                    <span class="nb">max</span><span class="p">(</span><span class="n">secs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t</span> <span class="o">-</span> <span class="n">winL</span><span class="p">),</span>
+                    <span class="nb">min</span><span class="p">(</span><span class="n">secs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">t</span> <span class="o">+</span> <span class="n">winR</span><span class="p">),</span>
+                    <span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">palette</span><span class="p">[</span><span class="s2">"pvc"</span><span class="p">],</span>
+                    <span class="n">alpha</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">patches</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+                    <span class="n">handles</span><span class="o">=</span><span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">patches</span><span class="o">.</span><span class="n">items</span><span class="p">()],</span>
+                    <span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">,</span>
+                    <span class="n">prop</span><span class="o">=</span><span class="p">{</span><span class="s2">"size"</span><span class="p">:</span> <span class="mi">16</span><span class="p">},</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="n">rpeak_inds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">seg_rpeak_secs</span> <span class="o">=</span> <span class="n">rpeak_secs</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">rpeak_secs</span> <span class="o">&gt;=</span> <span class="n">secs</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">rpeak_secs</span> <span class="o">&lt;</span> <span class="n">secs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))[</span><span class="mi">0</span><span class="p">]]</span>
+                <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">seg_rpeak_secs</span><span class="p">:</span>
+                    <span class="n">ax</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">r</span> <span class="o">+</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"green"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">secs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">secs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="n">y_range</span><span class="p">,</span> <span class="n">y_range</span><span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time [s]"</span><span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Voltage [μV]"</span><span class="p">)</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">url</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"https://opensz.oss-cn-beijing.aliyuncs.com/ICBEB2020/file/TrainingSet.zip"</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">database_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataBaseInfo</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_CPSC2020_INFO</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">webpage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"http://2020.icbeb.org/CSPC2020"</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_metrics</span><span class="p">(</span>
+    <span class="n">sbp_true</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
+    <span class="n">pvc_true</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
+    <span class="n">sbp_pred</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
+    <span class="n">pvc_pred</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
+    <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Score Function for all (test) records.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    sbp_true, pvc_true, sbp_pred, pvc_pred : List[numpy.ndarray]</span>
+<span class="sd">        List of numpy arrays of true and predicted SBP and PVC indices.</span>
+<span class="sd">    verbose : int</span>
+<span class="sd">        Verbosity level.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    retval : tuple or dict</span>
+<span class="sd">        Tuple of (negative) scores for each ectopic beat type (SBP, PVC),</span>
+<span class="sd">        or dict of more scoring details, including</span>
+
+<span class="sd">        - total_loss: sum of loss of each ectopic beat type (PVC and SPB)</span>
+<span class="sd">        - true_positive: number of true positives of each ectopic beat type</span>
+<span class="sd">        - false_positive: number of false positives of each ectopic beat type</span>
+<span class="sd">        - false_negative: number of false negatives of each ectopic beat type</span>
+
+<span class="sd">    """</span>
+    <span class="n">BaseCfg</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">()</span>
+    <span class="n">BaseCfg</span><span class="o">.</span><span class="n">fs</span> <span class="o">=</span> <span class="mi">400</span>
+    <span class="n">BaseCfg</span><span class="o">.</span><span class="n">bias_thr</span> <span class="o">=</span> <span class="mf">0.15</span> <span class="o">*</span> <span class="n">BaseCfg</span><span class="o">.</span><span class="n">fs</span>
+    <span class="n">s_score</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">sbp_true</span><span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">v_score</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">sbp_true</span><span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="c1"># Scoring</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">s_ref</span><span class="p">,</span> <span class="n">v_ref</span><span class="p">,</span> <span class="n">s_pos</span><span class="p">,</span> <span class="n">v_pos</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">sbp_true</span><span class="p">,</span> <span class="n">pvc_true</span><span class="p">,</span> <span class="n">sbp_pred</span><span class="p">,</span> <span class="n">pvc_pred</span><span class="p">)):</span>
+        <span class="n">s_tp</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">s_fp</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">s_fn</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">v_tp</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">v_fp</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">v_fn</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="c1"># SBP</span>
+        <span class="k">if</span> <span class="n">s_ref</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">s_fp</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">s_pos</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">ans</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s_ref</span><span class="p">):</span>
+                <span class="n">s_pos_cand</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">s_pos</span> <span class="o">-</span> <span class="n">ans</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">BaseCfg</span><span class="o">.</span><span class="n">bias_thr</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">s_pos_cand</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">s_fn</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">s_tp</span> <span class="o">+=</span> <span class="mi">1</span>
+                    <span class="n">s_fp</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">s_pos_cand</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="c1"># PVC</span>
+        <span class="k">if</span> <span class="n">v_ref</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">v_fp</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">v_pos</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">ans</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">v_ref</span><span class="p">):</span>
+                <span class="n">v_pos_cand</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">v_pos</span> <span class="o">-</span> <span class="n">ans</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">BaseCfg</span><span class="o">.</span><span class="n">bias_thr</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">v_pos_cand</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">v_fn</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">v_tp</span> <span class="o">+=</span> <span class="mi">1</span>
+                    <span class="n">v_fp</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">v_pos_cand</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="c1"># calculate the score</span>
+        <span class="n">s_score</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">s_fp</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">s_fn</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">)</span>
+        <span class="n">v_score</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">v_fp</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">v_fn</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">verbose</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"for the </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">-th record"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"s_tp = </span><span class="si">{</span><span class="n">s_tp</span><span class="si">}</span><span class="s2">, s_fp = </span><span class="si">{</span><span class="n">s_fp</span><span class="si">}</span><span class="s2">, s_fn = </span><span class="si">{</span><span class="n">s_fn</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"v_tp = </span><span class="si">{</span><span class="n">v_tp</span><span class="si">}</span><span class="s2">, v_fp = </span><span class="si">{</span><span class="n">v_fp</span><span class="si">}</span><span class="s2">, s_fn = </span><span class="si">{</span><span class="n">v_fn</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"s_score[</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">] = </span><span class="si">{</span><span class="n">s_score</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">, v_score[</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">] = </span><span class="si">{</span><span class="n">v_score</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">Score1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">s_score</span><span class="p">)</span>
+    <span class="n">Score2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">v_score</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">verbose</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">retval</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span>
+            <span class="n">total_loss</span><span class="o">=-</span><span class="p">(</span><span class="n">Score1</span> <span class="o">+</span> <span class="n">Score2</span><span class="p">),</span>
+            <span class="n">class_loss</span><span class="o">=</span><span class="p">{</span><span class="s2">"S"</span><span class="p">:</span> <span class="o">-</span><span class="n">Score1</span><span class="p">,</span> <span class="s2">"V"</span><span class="p">:</span> <span class="o">-</span><span class="n">Score2</span><span class="p">},</span>
+            <span class="n">true_positive</span><span class="o">=</span><span class="p">{</span><span class="s2">"S"</span><span class="p">:</span> <span class="n">s_tp</span><span class="p">,</span> <span class="s2">"V"</span><span class="p">:</span> <span class="n">v_tp</span><span class="p">},</span>
+            <span class="n">false_positive</span><span class="o">=</span><span class="p">{</span><span class="s2">"S"</span><span class="p">:</span> <span class="n">s_fp</span><span class="p">,</span> <span class="s2">"V"</span><span class="p">:</span> <span class="n">v_fp</span><span class="p">},</span>
+            <span class="n">false_negative</span><span class="o">=</span><span class="p">{</span><span class="s2">"S"</span><span class="p">:</span> <span class="n">s_fn</span><span class="p">,</span> <span class="s2">"V"</span><span class="p">:</span> <span class="n">v_fn</span><span class="p">},</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">retval</span> <span class="o">=</span> <span class="n">Score1</span><span class="p">,</span> <span class="n">Score2</span>
+
+    <span class="k">return</span> <span class="n">retval</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021, WEN Hao, KANG Jingsu.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
