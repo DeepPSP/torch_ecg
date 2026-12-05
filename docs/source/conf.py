@@ -195,7 +195,6 @@ if _version_match:
     # The pages that are not of the latest release say so in a banner, with a
     # link to the same page in that release (the entry marked `preferred`).
     html_theme_options["show_version_warning_banner"] = True
-    html_js_files = ["js/versions.js"]
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
@@ -226,6 +225,9 @@ def setup(app):
     app.add_css_file("css/custom.css")
     app.add_css_file("css/codeblock.css")
     app.add_js_file("js/codeblock.js")
+    if _version_match:
+        # for the links of the version switcher and of its banner; see above
+        app.add_js_file("js/versions.js")
 
 
 latex_documents = [
