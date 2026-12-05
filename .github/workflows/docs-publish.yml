@@ -55,6 +55,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+      with:
+        # the released versions of the documentation site are built from
+        # their tags (docs/build_docs.py); pull-request builds only build
+        # the working tree and keep the fast shallow checkout
+        fetch-depth: ${{ github.event_name == 'pull_request' && 1 || 0 }}
     - name: Clear unnecessary system components
       run: |
         echo "Free space:"
@@ -117,14 +122,19 @@ jobs:
       # only render its pages (`plot_gallery=0` turns the execution off), so
       # that a slow or failing example cannot delay the feedback of a PR;
       # the builds of the published branches and the scheduled builds execute
-      # it.  The Makefile passes the environment variable SPHINXOPTS on to
-      # sphinx-build.  This is the only place where the flag is set.
+      # it.  docs/build_docs.py and the Makefile pass the environment
+      # variable SPHINXOPTS on to sphinx-build.  This is the only place where
+      # the flag is set.
       if: github.event_name == 'pull_request'
       run: echo "SPHINXOPTS=-D plot_gallery=0" >> "$GITHUB_ENV"
     - name: Build docs with Sphinx
+      # docs/build_docs.py builds the working tree as `latest` and, unless
+      # `--latest-only` is given, every version of docs/versions.yaml from
+      # its tag into docs/pages/<version>.  Pull-request builds skip the
+      # released versions, so that the feedback of a PR does not wait for
+      # them.  The builds and the link check read the same source tree.
       run: |
-        cd docs
-        make html
+        python docs/build_docs.py ${{ github.event_name == 'pull_request' && '--latest-only' || '' }}
     - name: Check for broken links
       continue-on-error: true
       run: |
@@ -166,7 +176,7 @@ jobs:
       uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./docs/build/html
+        publish_dir: ./docs/pages
         publish_branch: gh-pages
         user_name: 'WEN Hao'
         user_email: 'wenh06@gmail.com'

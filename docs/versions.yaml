@@ -1,0 +1,16 @@
+# Released versions whose documentation is built by `docs/build_docs.py`,
+# one entry per version.  `latest` (the working tree, usually the master
+# branch) is always built and is not listed.
+#
+# The name of the entry is the address of the version on the documentation
+# site, and `tag` is the git tag that is built, which must exist when CI
+# runs.  Append an entry when a version is released:
+#
+# v0.0.34:
+#   tag: v0.0.34
+#
+# `skip: true` leaves a version out of the builds without deleting its
+# entry, e.g. when a change of the tool chain breaks it.
+
+v0.0.33:
+  tag: v0.0.33

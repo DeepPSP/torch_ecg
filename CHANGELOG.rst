@@ -20,6 +20,11 @@ Added
   documentation: reading and plotting ECG records, preprocessing,
   augmentation, datasets, models, and a small training run, executed on
   the bundled sample data at documentation build time.
+- Add versioned documentation: the site builds ``latest`` and every
+  release listed in ``docs/versions.yaml`` (from 0.0.33 on), with a
+  version switcher in the pages and a banner on the pages that are not
+  of the latest release; the addresses of the previous layout
+  (``<page>.html`` at the root of the site) no longer resolve.
 
 Changed
 ~~~~~~~

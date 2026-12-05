@@ -10,7 +10,7 @@
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
-# import os
+import os
 import sys
 from pathlib import Path
 
@@ -173,6 +173,29 @@ html_theme_options = {
     "navbar_persistent": [],
     "secondary_sidebar_items": ["page-toc"],
 }
+
+# The version switcher of the theme, for the multi-version site
+# (docs/build_docs.py), which sets DOCS_VERSION_MATCH to the entry of the
+# version list that is built.  The pages load the list (`versions.json`) in
+# the browser, with addresses relative to the root of the site, so that no
+# address of the site enters the build; js/versions.js completes them into
+# addresses relative to the page.  The theme resolves a relative `json_url`
+# against the directory of the version, so the list sits next to the pages of
+# every directory, written by docs/build_docs.py after the builds: it is not
+# in the source directory here, hence `check_switcher`.  A plain `make html`
+# leaves the variable unset, and the pages carry no switcher.
+_version_match = os.environ.get("DOCS_VERSION_MATCH")
+if _version_match:
+    html_theme_options["navbar_end"].insert(0, "version-switcher")
+    html_theme_options["switcher"] = {
+        "json_url": "versions.json",
+        "version_match": _version_match,
+    }
+    html_theme_options["check_switcher"] = False
+    # The pages that are not of the latest release say so in a banner, with a
+    # link to the same page in that release (the entry marked `preferred`).
+    html_theme_options["show_version_warning_banner"] = True
+    html_js_files = ["js/versions.js"]
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
