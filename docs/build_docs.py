@@ -5,8 +5,12 @@
 
     pages/
     ├── index.html      redirects to latest/
+    ├── 404.html        for the addresses that resolve to nothing
+    ├── objects.inv     the inventory of latest/, at its old address as well
     ├── versions.json   the list of versions
     ├── .nojekyll
+    ├── api/            the pages of latest/ once more, as redirects to them
+    │   └── models.html
     ├── latest/
     │   ├── versions.json
     │   └── api/
@@ -16,6 +20,14 @@
 A released version is built in a temporary worktree of its tag, with the
 configuration of the working tree (``SHARED_FILES``), so that it gets the
 current build fixes and the version switcher of the theme.
+
+The pages of ``latest`` are written once more at the root of the site,
+each as a redirect to itself in ``latest/``: they were the pages of the
+site there before, links to them are still around, and Read the Docs,
+the former host of the documentation, sends its addresses there.
+``404.html`` is what GitHub Pages shows for the addresses that resolve
+to nothing; it finds the root of the site in the browser, by the list of
+versions.  Another host shows it only when told to.
 
 The pages load the list of versions (``versions.json``, in the browser),
 whose addresses are relative to the root of the site; ``js/versions.js`` of
@@ -60,7 +72,10 @@ WORKTREE_PARENT = DOCS_ROOT / "build"
 # what a released version takes from the working tree rather than from its tag:
 # the configuration, and the script of the version switcher that it adds
 SHARED_FILES = ["docs/source/conf.py", "docs/source/_static/js/versions.js"]
-REDIRECT_PAGE = """<!DOCTYPE html>
+# Every page written below starts with this line, by which the redirects of a
+# previous build are told apart from whatever else is in the output directory
+MARKER = "<!-- written by docs/build_docs.py -->\n"
+REDIRECT_PAGE = MARKER + """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -73,6 +88,89 @@ REDIRECT_PAGE = """<!DOCTYPE html>
 </head>
 <body>
   <p>The documentation is at <a href="latest/">latest/</a>.</p>
+</body>
+</html>
+"""
+# The script comes first and takes the anchor of the address along, which the
+# refresh of `noscript` does not.
+PAGE_REDIRECT = MARKER + """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>torch-ecg documentation</title>
+  <script>
+    // The page is in latest/, one directory per version.
+    window.location.replace("{target}" + location.hash);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>
+</head>
+<body>
+  <p>This page has moved to <a href="{target}">{page}</a>.</p>
+</body>
+</html>
+"""
+NOT_FOUND_PAGE = MARKER + """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page not found · torch-ecg documentation</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, sans-serif;
+      line-height: 1.6;
+    }
+    main {
+      max-width: 36rem;
+      padding: 1.5rem;
+    }
+    code {
+      font-size: 0.9em;
+      overflow-wrap: anywhere;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #212529; color: #dee2e6; }
+      a { color: #6ea8fe; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p id="message"></p>
+    <p><a id="documentation" hidden>Go to the documentation</a></p>
+    <noscript>
+      <p>The documentation is in the <code>latest/</code> directory at the root of this site.</p>
+    </noscript>
+  </main>
+  <script>
+    // The host serves this page in place of any address that resolves to nothing,
+    // at that address.  So the root of the site is looked for from there: it is
+    // the outermost directory that holds the list of versions.
+    const directories = location.pathname.split("/").slice(0, -1);
+    const message = document.getElementById("message");
+    const address = document.createElement("code");
+    address.textContent = location.pathname;
+    message.append("There is no page at ", address, ".");
+    const found = directories.map((directory, n) =>
+      fetch(`${directories.slice(0, n + 1).join("/")}/versions.json`, {method: "HEAD"}).then((response) => response.ok)
+    );
+    Promise.all(found)
+      .then((found) => {
+        const n = found.indexOf(true);
+        if (n !== -1) {
+          document.getElementById("documentation").href = `${directories.slice(0, n + 1).join("/")}/latest/`;
+          document.getElementById("documentation").hidden = false;
+        }
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>
 """
@@ -126,8 +224,63 @@ def build_release(version, tag, output_dir):
 
 def write_redirect(output_dir):
     (output_dir / "index.html").write_text(REDIRECT_PAGE, encoding="utf-8")
+    # what GitHub Pages shows for the addresses that resolve to nothing
+    (output_dir / "404.html").write_text(NOT_FOUND_PAGE, encoding="utf-8")
     # keep GitHub Pages from running Jekyll, which would drop the `_static` directories
     (output_dir / ".nojekyll").touch()
+
+
+def is_written_here(path):
+    """Whether the file at ``path`` is a page written by this script."""
+    try:
+        with path.open("rb") as file:
+            return file.read(len(MARKER)) == MARKER.encode("utf-8")
+    except OSError:
+        return False
+
+
+def remove_redirect_pages(output_dir, keep):
+    """Remove the redirects of a previous build, so that none of them leads to a page that is gone.
+
+    Only the pages written here are removed, and the directories left empty;
+    whatever else is in the output directory stays.
+    """
+    for top in sorted(output_dir.iterdir()):
+        if top.name in keep:
+            continue
+        if top.is_dir():
+            # below first, so that the directories left empty go too
+            for directory, _, names in os.walk(top, topdown=False):
+                for name in names:
+                    path = Path(directory) / name
+                    if is_written_here(path):
+                        path.unlink()
+                if not any(Path(directory).iterdir()):
+                    Path(directory).rmdir()
+        elif is_written_here(top):
+            top.unlink()
+
+
+def write_redirect_pages(output_dir):
+    """Write a redirect to each page of ``latest`` at its old address, at the root of the site.
+
+    The old address of a page is relative to the page, like the list of
+    versions, so that the redirects hold no address of the site either.
+    """
+    latest = output_dir / "latest"
+    for page in sorted(latest.rglob("*.html")):
+        if "_static" in page.parts:
+            continue  # the files copied verbatim, not pages
+        if page == latest / "index.html":
+            continue  # the root of the site redirects to it already
+        path = page.relative_to(latest)
+        # from the directory of the old address up to the root of the site, where `latest` is
+        target = "../" * (len(path.parts) - 1) + f"latest/{path.as_posix()}"
+        redirect = output_dir / path
+        redirect.parent.mkdir(parents=True, exist_ok=True)
+        redirect.write_text(PAGE_REDIRECT.format(target=target, page=f"latest/{path.as_posix()}"), encoding="utf-8")
+    # for the documentation builders that link to the pages through the inventory, at its old address
+    shutil.copy2(latest / "objects.inv", output_dir / "objects.inv")
 
 
 def write_versions_json(output_dir, releases, built):
@@ -199,6 +352,9 @@ def main():
             built.append(version)
 
     write_redirect(args.output)
+    # what a repeated build leaves at the root of the output directory
+    remove_redirect_pages(args.output, keep={"index.html", "404.html", "objects.inv", "versions.json", ".nojekyll", *built})
+    write_redirect_pages(args.output)
     write_versions_json(args.output, releases, built)
     print(f"Built into {args.output}: {', '.join(built)}", flush=True)
 
