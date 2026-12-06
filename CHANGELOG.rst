@@ -16,6 +16,10 @@ Added
 
 - Add a pure-Python ``boto3`` downloader for ``s3://`` URLs, used by
   ``http_get`` when the AWS CLI is not installed.
+- Add a user guide (reading databases, preprocessing and augmentation,
+  models, training, evaluation) and a concepts section (data
+  representation, the configuration system, the trainer, model
+  assembly) to the documentation, and write the tutorial.
 - Add an executable examples gallery (sphinx-gallery) to the
   documentation: reading and plotting ECG records, preprocessing,
   augmentation, datasets, models, and a small training run, executed on
