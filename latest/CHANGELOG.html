@@ -534,8 +534,10 @@ the bundled sample data at documentation build time.</p></li>
 <li><p>Add versioned documentation: the site builds <code class="docutils literal notranslate"><span class="pre">latest</span></code> and every
 release listed in <code class="docutils literal notranslate"><span class="pre">docs/versions.yaml</span></code> (from 0.0.33 on), with a
 version switcher in the pages and a banner on the pages that are not
-of the latest release; the addresses of the previous layout
-(<code class="docutils literal notranslate"><span class="pre">&lt;page&gt;.html</span></code> at the root of the site) no longer resolve.</p></li>
+of the latest release; the pages keep their addresses of the previous
+layout (<code class="docutils literal notranslate"><span class="pre">&lt;page&gt;.html</span></code> at the root of the site) as redirects to
+<code class="docutils literal notranslate"><span class="pre">latest/</span></code>, and the addresses that resolve to nothing get a page of
+their own.</p></li>
 </ul>
 </section>
 <section id="changed">

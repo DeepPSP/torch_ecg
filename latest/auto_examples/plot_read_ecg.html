@@ -530,7 +530,11 @@ repository and renders its 12 standard leads.</p>
 interface over the heterogeneous on-disk formats of the supported databases:
 a reader is constructed with the database directory, iterates over record
 names, and returns each record as an array of shape <code class="docutils literal notranslate"><span class="pre">(n_leads,</span> <span class="pre">n_samples)</span></code>.</p>
-<img src="../_images/sphx_glr_plot_read_ecg_001.png" srcset="../_images/sphx_glr_plot_read_ecg_001.png" alt="Record A1980, CPSC 2018 sample data, first 5 s" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>10 records available, e.g. ['A1980', 'A1981', 'A1982']
+<img src="../_images/sphx_glr_plot_read_ecg_001.png" srcset="../_images/sphx_glr_plot_read_ecg_001.png" alt="Record A1980, CPSC 2018 sample data, first 5 s" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/bib_lookup/citation_mixin.py:434: RuntimeWarning: Lookup failed, defaults to the DOI(s).
+  warnings.warn("Lookup failed, defaults to the DOI(s).", RuntimeWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/bib_lookup/citation_mixin.py:434: RuntimeWarning: Lookup failed, defaults to the DOI(s).
+  warnings.warn("Lookup failed, defaults to the DOI(s).", RuntimeWarning)
+10 records available, e.g. ['A1980', 'A1981', 'A1982']
 record A1980: shape = (12, 5000), sampling rate = 500 Hz
 </pre></div>
 </div>
@@ -591,6 +595,7 @@ record A1980: shape = (12, 5000), sampling rate = 500 Hz
 </span><a class="sphx-glr-backref-module-matplotlib-figure sphx-glr-backref-type-py-method reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.suptitle.html#matplotlib.figure.Figure.suptitle" title="matplotlib.figure.Figure.suptitle"><span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span></a><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Record </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">rec</span></a><span class="si">}</span><span class="s2">, CPSC 2018 sample data, first 5 s</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-matplotlib-figure sphx-glr-backref-type-py-method reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.tight_layout.html#matplotlib.figure.Figure.tight_layout" title="matplotlib.figure.Figure.tight_layout"><span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 19.775 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-auto-examples-plot-read-ecg-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../_downloads/089ebb6142e8913e4ebe78bede260686/plot_read_ecg.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">plot_read_ecg.ipynb</span></code></a></p>

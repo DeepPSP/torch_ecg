@@ -1,0 +1,64 @@
+<!-- written by docs/build_docs.py -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page not found · torch-ecg documentation</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, sans-serif;
+      line-height: 1.6;
+    }
+    main {
+      max-width: 36rem;
+      padding: 1.5rem;
+    }
+    code {
+      font-size: 0.9em;
+      overflow-wrap: anywhere;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #212529; color: #dee2e6; }
+      a { color: #6ea8fe; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p id="message"></p>
+    <p><a id="documentation" hidden>Go to the documentation</a></p>
+    <noscript>
+      <p>The documentation is in the <code>latest/</code> directory at the root of this site.</p>
+    </noscript>
+  </main>
+  <script>
+    // The host serves this page in place of any address that resolves to nothing,
+    // at that address.  So the root of the site is looked for from there: it is
+    // the outermost directory that holds the list of versions.
+    const directories = location.pathname.split("/").slice(0, -1);
+    const message = document.getElementById("message");
+    const address = document.createElement("code");
+    address.textContent = location.pathname;
+    message.append("There is no page at ", address, ".");
+    const found = directories.map((directory, n) =>
+      fetch(`${directories.slice(0, n + 1).join("/")}/versions.json`, {method: "HEAD"}).then((response) => response.ok)
+    );
+    Promise.all(found)
+      .then((found) => {
+        const n = found.indexOf(true);
+        if (n !== -1) {
+          document.getElementById("documentation").href = `${directories.slice(0, n + 1).join("/")}/latest/`;
+          document.getElementById("documentation").hidden = false;
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

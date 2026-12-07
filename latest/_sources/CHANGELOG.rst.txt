@@ -27,8 +27,10 @@ Added
 - Add versioned documentation: the site builds ``latest`` and every
   release listed in ``docs/versions.yaml`` (from 0.0.33 on), with a
   version switcher in the pages and a banner on the pages that are not
-  of the latest release; the addresses of the previous layout
-  (``<page>.html`` at the root of the site) no longer resolve.
+  of the latest release; the pages keep their addresses of the previous
+  layout (``<page>.html`` at the root of the site) as redirects to
+  ``latest/``, and the addresses that resolve to nothing get a page of
+  their own.
 
 Changed
 ~~~~~~~

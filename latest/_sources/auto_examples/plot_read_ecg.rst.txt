@@ -44,6 +44,10 @@ names, and returns each record as an array of shape ``(n_leads, n_samples)``.
 
  .. code-block:: none
 
+    /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/bib_lookup/citation_mixin.py:434: RuntimeWarning: Lookup failed, defaults to the DOI(s).
+      warnings.warn("Lookup failed, defaults to the DOI(s).", RuntimeWarning)
+    /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/bib_lookup/citation_mixin.py:434: RuntimeWarning: Lookup failed, defaults to the DOI(s).
+      warnings.warn("Lookup failed, defaults to the DOI(s).", RuntimeWarning)
     10 records available, e.g. ['A1980', 'A1981', 'A1982']
     record A1980: shape = (12, 5000), sampling rate = 500 Hz
 
@@ -110,6 +114,11 @@ names, and returns each record as an array of shape ``(n_leads, n_samples)``.
         ax.set_xlabel("")
     fig.suptitle(f"Record {rec}, CPSC 2018 sample data, first 5 s")
     fig.tight_layout()
+
+
+.. rst-class:: sphx-glr-timing
+
+   **Total running time of the script:** (0 minutes 19.775 seconds)
 
 
 .. _sphx_glr_download_auto_examples_plot_read_ecg.py:
