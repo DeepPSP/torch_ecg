@@ -70,6 +70,14 @@ Changed
   gdrive quota errors made the test flaky (``gdown`` failures escape
   as-is instead of the expected ``RuntimeError``).
 
+Removed
+~~~~~~~
+
+- Remove ``torch_ecg.utils.rdheader``, a copy of ``wfdb.rdheader`` that
+  followed the private parsers of wfdb by hand and broke with wfdb 6.2;
+  call ``wfdb.rdheader`` instead, which takes a ``pathlib.Path`` as
+  well, with the name of the record without the ``.hea`` suffix.
+
 Fixed
 ~~~~~
 
