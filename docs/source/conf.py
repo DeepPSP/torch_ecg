@@ -267,10 +267,11 @@ linkcheck_ignore = [
     r"https://doi.org/*",  # 418 Client Error
     r"https://stackoverflow.com/questions/",  # 403 Client Error: Forbidden (anti-bot ?)
     # 403 Client Error as well: the pages open in a browser, the hosts
-    # refuse the link checker
-    r"https://d2l\.ai/",
-    r"https://dsp\.stackexchange\.com/",
-    r"https://www\.mayoclinic\.org/",
+    # refuse the link checker.  A slash or the end of the address, so that
+    # the bare address of a host counts too.
+    r"https://d2l\.ai(/|$)",
+    r"https://dsp\.stackexchange\.com(/|$)",
+    r"https://www\.mayoclinic\.org(/|$)",
 ]
 
 # The pages of the torch documentation under docs.pytorch.org/docs/stable/
