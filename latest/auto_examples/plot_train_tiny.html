@@ -26,8 +26,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -41,10 +41,10 @@
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=db64d466" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=565bc8c8"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
@@ -57,7 +57,7 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'auto_examples/plot_train_tiny';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'versions.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'latest';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -744,8 +744,8 @@ their progress on the console; the output is discarded here</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>training set: 38 records, validation set: 10 records
 best model: epoch 1, challenge_metric = 0.203
 metrics of the best model on the validation split:
-  auroc             0.594
-  auprc             0.461
+  auroc             0.613
+  auprc             0.467
   accuracy          0.000
   f_measure         0.101
   f_beta_measure    0.133
@@ -804,7 +804,7 @@ model directory holds the best model only.</p>
 </span><a class="sphx-glr-backref-module-torch_ecg-components sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../api/generated/torch_ecg.components.MultiLabelClassificationOutput.html#torch_ecg.components.MultiLabelClassificationOutput" title="torch_ecg.components.MultiLabelClassificationOutput"><span class="n">output</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch_ecg-models sphx-glr-backref-type-py-method reference internal" href="../api/generated/torch_ecg.models.ECG_CRNN.html#torch_ecg.models.ECG_CRNN.inference" title="torch_ecg.models.ECG_CRNN.inference"><span class="n">best_model</span><span class="o">.</span><span class="n">inference</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch_ecg-databases-datasets sphx-glr-backref-type-py-property reference internal" href="../api/generated/torch_ecg.databases.datasets.CINC2021Dataset.html#torch_ecg.databases.datasets.CINC2021Dataset.signals" title="torch_ecg.databases.datasets.CINC2021Dataset.signals"><span class="n">val_set</span><span class="o">.</span><span class="n">signals</span></a><span class="p">)</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">probabilities of shape </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">output</span><span class="o">.</span><span class="n">prob</span><span class="o">.</span><span class="n">shape</span></a><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-torch_ecg-databases-datasets sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../api/generated/torch_ecg.databases.datasets.CINC2021Dataset.html#torch_ecg.databases.datasets.CINC2021Dataset" title="torch_ecg.databases.datasets.CINC2021Dataset"><span class="n">val_set</span></a><span class="p">)</span><span class="si">}</span><span class="s2"> validation records</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>checkpoint: BestModel_MultiLabelECG_CRNN_epoch1_12-07_14-50_metric_0.20.safetensors
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>checkpoint: BestModel_MultiLabelECG_CRNN_epoch1_12-12_06-38_metric_0.20.safetensors
 probabilities of shape (10, 26) for 10 validation records
 </pre></div>
 </div>
@@ -840,7 +840,7 @@ threshold), and a red frame marks a statement of the reference labels.</p>
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-tempfile sphx-glr-backref-type-py-method reference external" href="https://docs.python.org/3/library/tempfile.html#tempfile.TemporaryDirectory.cleanup" title="tempfile.TemporaryDirectory.cleanup"><span class="n">tmp_dir</span><span class="o">.</span><span class="n">cleanup</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../_images/sphx_glr_plot_train_tiny_002.png" srcset="../_images/sphx_glr_plot_train_tiny_002.png" alt="plot train tiny" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 27.827 seconds)</p>
+<img src="../_images/sphx_glr_plot_train_tiny_002.png" srcset="../_images/sphx_glr_plot_train_tiny_002.png" alt="plot train tiny" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 31.775 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-auto-examples-plot-train-tiny-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../_downloads/dc955d7cf38753a6097610be1bcdd4a1/plot_train_tiny.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">plot_train_tiny.ipynb</span></code></a></p>
@@ -925,8 +925,8 @@ threshold), and a red frame marks a statement of the reference labels.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -959,7 +959,7 @@ threshold), and a red frame marks a statement of the reference labels.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

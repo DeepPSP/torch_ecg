@@ -26,8 +26,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -41,10 +41,10 @@
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=db64d466" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/documentation_options.js?v=565bc8c8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
@@ -57,7 +57,7 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/torch_ecg.databases.CINC2021';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'versions.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'latest';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -850,7 +850,7 @@ this tranche contains two subsets:</p>
 </pre></div>
 </div>
 </li>
-<li><p>the .mat files all contain digital signals, which has to be converted to physical values using adc gain, basesline, etc. in corresponding .hea files. <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v6.1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a> has already done this conversion, hence greatly simplifies the data loading process. NOTE that there”s a difference when using <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v6.1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a>: data from <cite>loadmat</cite> are in “channel_first” format, while <cite>wfdb.rdrecord.p_signal</cite> produces data in the “channel_last” format</p></li>
+<li><p>the .mat files all contain digital signals, which has to be converted to physical values using adc gain, basesline, etc. in corresponding .hea files. <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v6.3.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a> has already done this conversion, hence greatly simplifies the data loading process. NOTE that there”s a difference when using <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v6.3.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a>: data from <cite>loadmat</cite> are in “channel_first” format, while <cite>wfdb.rdrecord.p_signal</cite> produces data in the “channel_last” format</p></li>
 <li><p>there are 3 equivalent (2 classes are equivalent if the corr. value in the scoring matrix is 1): (RBBB, CRBBB), (PAC, SVPB), (PVC, VPB)</p></li>
 <li><p>in the newly (Feb., 2021) created dataset (ref. <a class="footnote-reference brackets" href="#id17" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>), header files of each subset were gathered into one separate compressed file. This is due to the fact that updates on the dataset are almost always done in the header files. The correct usage of ref. [7], after uncompressing, is replacing the header files in the folder <cite>All_training_WFDB</cite> by header files from the 6 folders containing all header files from the 6 subsets. This procedure has to be done, since <cite>All_training_WFDB</cite> contains the very original headers with baselines: {“A”: {1000.0}, “B”: {1000.0}, “C”: {1000.0}, “D”: {2000000.0}, “E”: {200.0}, “F”: {4880.0}} (the last 3 are NOT correct)</p></li>
 <li><p>IMPORTANT: organization of the total dataset:
@@ -876,7 +876,7 @@ or at least one moves the subsets Chapman_Shaoxing (WFDB_ChapmanShaoxing) and Ni
 <li><p>many records (headers) have duplicate labels. For example, many records in the Georgia subset has duplicate “PAC” (“284470004”) label</p></li>
 <li><p>some records in tranche G has #Dx ending with “,” (at least “JS00344”), or consecutive “,” (at least “JS03287”) in corresponding .hea file</p></li>
 <li><p>tranche G has 2 Dx (“251238007”, “6180003”) which are listed in neither of dx_mapping_scored.csv nor dx_mapping_unscored.csv</p></li>
-<li><p>about 68 records from tranche G has <cite>nan</cite> values loaded via <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v6.1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a>, which might be caused by motion artefact in some leads</p></li>
+<li><p>about 68 records from tranche G has <cite>nan</cite> values loaded via <a class="reference external" href="https://wfdb.readthedocs.io/en/latest/wfdb.html#wfdb.rdrecord" title="(in wfdb v6.3.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">wfdb.rdrecord()</span></code></a>, which might be caused by motion artefact in some leads</p></li>
 <li><p>“Q0400”, “Q2961” are completely flat (constant), while many other records have flat leads, especially V1-V6 leads</p></li>
 </ol>
 <p class="rubric">References</p>
@@ -920,7 +920,17 @@ or at least one moves the subsets Chapman_Shaoxing (WFDB_ChapmanShaoxing) and Ni
 </aside>
 </aside>
 <p class="rubric">Citation</p>
-<div class="highlight-bibtex notranslate"><div class="highlight"><pre><span></span><span class="nc">@misc</span><span class="p">{</span><span class="nl">https://doi.org/10.13026/jz9p-0m02</span><span class="p">,</span>
+<div class="highlight-bibtex notranslate"><div class="highlight"><pre><span></span><span class="nc">@inproceedings</span><span class="p">{</span><span class="nl">Reyna_2021</span><span class="p">,</span>
+<span class="w">      </span><span class="na">title</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{Will Two Do? Varying Dimensions in Electrocardiography: The PhysioNet/Computing in Cardiology Challenge 2021}</span><span class="p">,</span>
+<span class="w">     </span><span class="na">author</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{Reyna, Matthew A and Sadr, Nadi and Alday, Erick A Perez and Gu, Annie and Shah, Amit J and Robichaux, Chad and Rad, Ali Bahrami and Elola, Andoni and Seyedi, Salman and Ansari, Sardar and Ghanbari, Hamid and Li, Qiao and Sharma, Ashish and Clifford, Gari D}</span><span class="p">,</span>
+<span class="w">  </span><span class="na">booktitle</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{2021 Computing in Cardiology (CinC)}</span><span class="p">,</span>
+<span class="w">        </span><span class="na">doi</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{10.23919/cinc53138.2021.9662687}</span><span class="p">,</span>
+<span class="w">  </span><span class="na">publisher</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{IEEE}</span><span class="p">,</span>
+<span class="w">       </span><span class="na">year</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{2021}</span><span class="p">,</span>
+<span class="w">      </span><span class="na">month</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{9}</span><span class="p">,</span>
+<span class="w">      </span><span class="na">pages</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{1–4}</span>
+<span class="p">}</span>
+<span class="nc">@misc</span><span class="p">{</span><span class="nl">https://doi.org/10.13026/jz9p-0m02</span><span class="p">,</span>
 <span class="w">      </span><span class="na">title</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{Will Two Do? Varying Dimensions in Electrocardiography: The PhysioNet/Computing in Cardiology Challenge 2021}</span><span class="p">,</span>
 <span class="w">     </span><span class="na">author</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{Reyna, Matthew and Sadr, Nadi and Gu, Annie and Perez Alday, Erick Andres and Liu, Chengyu and Seyedi, Salman and Shah, Amit and Clifford, Gari D.}</span><span class="p">,</span>
 <span class="w">        </span><span class="na">doi</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{10.13026/JZ9P-0M02}</span><span class="p">,</span>
@@ -1461,8 +1471,8 @@ If not modifying this number, at most 40 seconds of signal could be plotted once
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1495,7 +1505,7 @@ If not modifying this number, at most 40 seconds of signal could be plotted once
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
