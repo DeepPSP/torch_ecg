@@ -266,6 +266,19 @@ numfig = False
 linkcheck_ignore = [
     r"https://doi.org/*",  # 418 Client Error
     r"https://stackoverflow.com/questions/",  # 403 Client Error: Forbidden (anti-bot ?)
+    # 403 Client Error as well: the pages open in a browser, the hosts
+    # refuse the link checker
+    r"https://d2l\.ai/",
+    r"https://dsp\.stackexchange\.com/",
+    r"https://www\.mayoclinic\.org/",
+]
+
+# The pages of the torch documentation under docs.pytorch.org/docs/stable/
+# are stubs that forward to the page of the released version with a script,
+# which keeps the anchor but leaves no anchor for the link checker to find.
+# The page is still requested; only its anchor is not looked for.
+linkcheck_anchors_ignore_for_url = [
+    r"https://docs\.pytorch\.org/docs/stable/",
 ]
 
 linkcheck_request_headers = {
