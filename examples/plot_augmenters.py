@@ -10,9 +10,10 @@ wander, random masking, and stretch-compress -- on one record from the CPSC
 Augmenters operate on batches of shape ``(batch, n_leads, n_samples)`` together
 with their labels.  They are assembled into an
 :class:`~torch_ecg.augmenters.AugmenterManager` from a configuration mapping,
-mirroring the ``augmenter`` section of a training configuration.  Here each
+mirroring the entries of the augmenters in a training configuration.  Here each
 augmenter is applied in isolation to make its individual effect visible;
-during training they are composed in one manager and applied to every batch.
+during training the trainer composes them in one manager and applies it to
+every batch.
 """
 
 import contextlib
