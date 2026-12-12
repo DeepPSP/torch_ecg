@@ -500,7 +500,9 @@ class CINC2023Reader(PhysioNetDataBase):
             # merge self._df_records and df_tmp
             self._df_records = self._df_records.join(df_tmp, how="outer")
             # fill NaNs with False
-            self._df_records[aux_sig].fillna(False, inplace=True)
+            # (assigned, since under pandas 3 an in-place method on a column
+            # does not update the table the column was taken from)
+            self._df_records[aux_sig] = self._df_records[aux_sig].fillna(False)
             del df_tmp
 
         self._df_records_all_bak = self._df_records_all.copy()
