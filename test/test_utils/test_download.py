@@ -16,6 +16,12 @@ import torch_ecg.utils.download as dl
 _TMP_DIR = Path(__file__).resolve().parents[2] / "tmp" / "test_download"
 _TMP_DIR.mkdir(parents=True, exist_ok=True)
 
+# The hosts that the doubles of `requests.get` and `requests.head` below answer
+# for, compared as they are: a look-alike such as "not-dropbox.com" is not in.
+_DROPBOX_HOSTS = ("www.dropbox.com",)
+_GITHUB_HOSTS = ("github.com", "raw.githubusercontent.com")
+_GOOGLE_HOSTS = ("drive.google.com",)
+
 
 def test_http_get(monkeypatch):
     # Mocking the requests.get to avoid real network calls and 429 errors
@@ -82,12 +88,12 @@ def test_http_get(monkeypatch):
     original_get = requests.get
 
     def side_effect_get(url, *args, **kwargs):
-        parsed = urllib.parse.urlparse(url)
-        if parsed.netloc.endswith("dropbox.com"):
+        host = urllib.parse.urlparse(url).hostname
+        if host in _DROPBOX_HOSTS:
             return mock_get_dropbox()
-        elif parsed.netloc.endswith(("github.com", "raw.githubusercontent.com")):
+        elif host in _GITHUB_HOSTS:
             return mock_get_text()
-        elif parsed.netloc.endswith("google.com"):
+        elif host in _GOOGLE_HOSTS:
             # Let the google drive test fail naturally or handle it if it makes requests
             return MockResponse(status_code=404)
         return original_get(url, *args, **kwargs)
@@ -231,8 +237,8 @@ def test_url_is_reachable(monkeypatch):
             def __init__(self, status_code):
                 self.status_code = status_code
 
-        parsed = urllib.parse.urlparse(url)
-        if parsed.netloc.endswith("dropbox.com"):
+        host = urllib.parse.urlparse(url).hostname
+        if host in _DROPBOX_HOSTS:
             return MockResponse(200)
         return MockResponse(404)
 
@@ -240,6 +246,8 @@ def test_url_is_reachable(monkeypatch):
 
     assert dl.url_is_reachable("https://www.dropbox.com/s/oz0n1j3o1m31cbh/action_test.zip?dl=1")
     assert not dl.url_is_reachable("https://www.some-unknown-domain.com/unknown-path/unknown-file.zip")
+    # a host that merely ends with "dropbox.com" is not Dropbox
+    assert not dl.url_is_reachable("https://not-dropbox.com/s/oz0n1j3o1m31cbh/action_test.zip?dl=1")
 
 
 def test_is_compressed_file():
