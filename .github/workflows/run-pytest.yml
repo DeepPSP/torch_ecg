@@ -139,22 +139,33 @@ jobs:
         # torch gate is open), but h5py has no cp315 wheel and its
         # sdist build fails on the runner (hdf5 headers absent), which
         # would fail every PR on the 3.15 lane.  Probe for installable
-        # wheels and skip such lanes with a visible notice instead;
-        # each lane lights up by itself once the wheels appear.
+        # wheels and skip such lanes with a warning and a note in the
+        # summary of the job instead; each lane lights up by itself once
+        # the wheels appear.
         torch_check() { python -m pip index versions torch > /dev/null 2>&1; }
         # h5py also publishes sdists, so `pip index versions` would
         # list versions regardless of wheel availability; require an
         # actual compatible wheel
         h5py_check() { python -m pip download --no-deps --only-binary :all: --dest /tmp/wheel-probe h5py > /dev/null 2>&1; }
-        if ! torch_check && ! torch_check; then
-          echo "::notice title=torch unavailable on Python ${{ matrix.python-version }}::No torch wheel for this Python version on PyPI yet; skipping this lane until PyTorch publishes one."
+        # A lane that is skipped still ends green, because the steps that
+        # test are skipped with it.  Say so where it is seen.
+        skip_lane() {
+          echo "::warning title=$1 on Python ${{ matrix.python-version }}::$2"
           echo "TORCH_SKIP=true" >> "$GITHUB_ENV"
+          {
+            echo "## No test ran on this lane"
+            echo
+            echo "$2"
+            echo
+            echo "The job is green because the steps that test were skipped, not because the tests passed."
+          } >> "$GITHUB_STEP_SUMMARY"
           exit 0
+        }
+        if ! torch_check && ! torch_check; then
+          skip_lane "torch unavailable" "No torch wheel for this Python version on PyPI yet; skipping this lane until PyTorch publishes one."
         fi
         if ! h5py_check && ! h5py_check; then
-          echo "::notice title=h5py wheel unavailable on Python ${{ matrix.python-version }}::No h5py wheel for this Python version on PyPI yet (its sdist build fails on the runner); skipping this lane until h5py publishes one."
-          echo "TORCH_SKIP=true" >> "$GITHUB_ENV"
-          exit 0
+          skip_lane "h5py wheel unavailable" "No h5py wheel for this Python version on PyPI yet (its sdist build fails on the runner); skipping this lane until h5py publishes one."
         fi
         python -m pip install -r requirements.txt
         python -m pip install pytest pytest-xdist pytest-cov # Testing packages
