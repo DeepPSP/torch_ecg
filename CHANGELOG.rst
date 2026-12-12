@@ -153,6 +153,11 @@ Fixed
   importer's ``os.replace`` consumed the temp file and the remaining
   importers' replaces failed with ``FileNotFoundError`` (3/6 concurrent
   importers crashed in the nightly full suite).
+- ``benchmarks/train_crnn_cinc2023``: under pandas 3, the flags of the
+  auxiliary signals (``ECG``, ``REF``, ``OTHER``) of the record table
+  stayed missing instead of turning into ``False``, since an in-place
+  method on a column no longer updates the table it was taken from;
+  the filled column is assigned.
 
 `0.0.33 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.32...v0.0.33>`__ - 2026-10-11
 ----------------------------------------------------------------------------------------
