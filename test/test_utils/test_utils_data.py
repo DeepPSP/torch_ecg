@@ -7,7 +7,6 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
-import wfdb
 
 from torch_ecg.cfg import DEFAULTS
 from torch_ecg.utils.utils_data import (
@@ -21,7 +20,6 @@ from torch_ecg.utils.utils_data import (
     mask_to_intervals,
     masks_to_waveforms,
     one_hot_encode,
-    rdheader,
     stratified_train_test_split,
     uniform,
 )
@@ -115,21 +113,6 @@ def test_class_weight_to_sample_weight():
         match="""if `y` are of type str, then class_weight should be "balanced" or a dict""",
     ):
         class_weight_to_sample_weight(y, class_weight=[1, 2, 3])
-
-
-def test_rdheader():
-    sample_path = Path(__file__).parents[2] / "sample-data" / "cinc2021" / "E07500.hea"
-    header_lines = sample_path.read_text().splitlines()
-    assert isinstance(rdheader(header_lines), wfdb.io.record.Record)
-    assert (
-        rdheader(str(sample_path)).__dict__
-        == rdheader(header_lines).__dict__
-        == wfdb.rdheader(str(sample_path).replace(".hea", "")).__dict__
-    )
-    with pytest.raises(FileNotFoundError, match="file `not_exist_file\\.hea` not found"):
-        rdheader("not_exist_file")
-    with pytest.raises(TypeError, match="header_data must be str or sequence of str, but got"):
-        rdheader(1)  # type: ignore
 
 
 def test_ensure_lead_fmt():

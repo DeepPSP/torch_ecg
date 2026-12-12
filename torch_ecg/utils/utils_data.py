@@ -2,12 +2,10 @@
 Utilities for convertions of data, labels, masks, etc.
 """
 
-import os
 import warnings
 from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple, Union
 
 import numpy as np
@@ -16,8 +14,6 @@ from numpy.typing import NDArray
 from sklearn.utils import compute_class_weight
 from torch import Tensor, from_numpy
 from torch.nn.functional import interpolate
-from wfdb import MultiRecord, Record
-from wfdb.io import _header
 
 from ..cfg import CFG, DEFAULTS
 from .misc import add_docstring
@@ -25,7 +21,6 @@ from .misc import add_docstring
 __all__ = [
     "get_mask",
     "class_weight_to_sample_weight",
-    "rdheader",
     "ensure_lead_fmt",
     "ensure_siglen",
     "ECGWaveForm",
@@ -157,99 +152,6 @@ def class_weight_to_sample_weight(
         sample_weight = np.vectorize(lambda s: class_weight[s])(sample_weight)
     sample_weight = sample_weight / np.max(sample_weight)
     return sample_weight
-
-
-def rdheader(header_data: Union[Path, str, Sequence[str]]) -> Union[Record, MultiRecord]:
-    """Modified from `wfdb.rdheader`.
-
-    Parameters
-    ----------
-    head_data : pathlib.Path or str or Sequence[str]
-        Path of the .hea header file,
-        or lines of the .hea header file.
-
-    Returns
-    -------
-    wfdb.Record or wfdb.MultiRecord
-        The record object.
-
-    """
-    if isinstance(header_data, (str, Path)):
-        header_data = str(header_data)
-        if not header_data.endswith(".hea"):
-            _header_data = header_data + ".hea"
-        else:
-            _header_data = header_data
-        if not os.path.isfile(_header_data):
-            raise FileNotFoundError(f"file `{_header_data}` not found")
-        with open(_header_data, "r") as f:
-            _header_data = f.read().splitlines()
-    elif isinstance(header_data, Sequence):
-        _header_data = header_data
-    else:
-        raise TypeError(f"header_data must be str or sequence of str, but got {type(header_data)}")
-    # Read the header file. Separate comment and non-comment lines
-    header_lines, comment_lines = [], []
-    for line in _header_data:
-        striped_line = line.strip()
-        # Comment line
-        if striped_line.startswith("#"):
-            comment_lines.append(striped_line)
-        # Non-empty non-comment line = header line.
-        elif striped_line:
-            # Look for a comment in the line
-            ci = striped_line.find("#")
-            if ci > 0:
-                header_lines.append(striped_line[:ci])
-                # comment on same line as header line
-                comment_lines.append(striped_line[ci:])
-            else:
-                header_lines.append(striped_line)
-
-    # Get fields from record line
-    record_fields = _header._parse_record_line(header_lines[0])
-
-    # Single segment header - Process signal specification lines
-    if record_fields["n_seg"] is None:
-        # Create a single-segment WFDB record object
-        record = Record()
-
-        # There are signals
-        if len(header_lines) > 1:
-            # Read the fields from the signal lines
-            signal_fields = _header._parse_signal_lines(header_lines[1:])
-            # Set the object's signal fields
-            for field in signal_fields:
-                setattr(record, field, signal_fields[field])
-
-        # Set the object's record line fields
-        for field in record_fields:
-            if field == "n_seg":
-                continue
-            setattr(record, field, record_fields[field])
-    # Multi segment header - Process segment specification lines
-    else:
-        # Create a multi-segment WFDB record object
-        record = MultiRecord()
-        # Read the fields from the segment lines
-        segment_fields = _header._read_segment_lines(header_lines[1:])
-        # Set the object's segment fields
-        for field in segment_fields:
-            setattr(record, field, segment_fields[field])
-        # Set the objects' record fields
-        for field in record_fields:
-            setattr(record, field, record_fields[field])
-
-        # Determine whether the record is fixed or variable
-        if record.seg_len[0] == 0:
-            record.layout = "variable"
-        else:
-            record.layout = "fixed"
-
-    # Set the comments field
-    record.comments = [line.strip(" \t#") for line in comment_lines]
-
-    return record
 
 
 def ensure_lead_fmt(values: NDArray, n_leads: int = 12, fmt: str = "lead_first") -> NDArray:
