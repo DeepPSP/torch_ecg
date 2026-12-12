@@ -663,6 +663,11 @@ process id in its name: with a single shared name, a concurrent
 importer’s <code class="docutils literal notranslate"><span class="pre">os.replace</span></code> consumed the temp file and the remaining
 importers’ replaces failed with <code class="docutils literal notranslate"><span class="pre">FileNotFoundError</span></code> (3/6 concurrent
 importers crashed in the nightly full suite).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/train_crnn_cinc2023</span></code>: under pandas 3, the flags of the
+auxiliary signals (<code class="docutils literal notranslate"><span class="pre">ECG</span></code>, <code class="docutils literal notranslate"><span class="pre">REF</span></code>, <code class="docutils literal notranslate"><span class="pre">OTHER</span></code>) of the record table
+stayed missing instead of turning into <code class="docutils literal notranslate"><span class="pre">False</span></code>, since an in-place
+method on a column no longer updates the table it was taken from;
+the filled column is assigned.</p></li>
 </ul>
 </section>
 </section>
