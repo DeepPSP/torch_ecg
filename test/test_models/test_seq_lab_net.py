@@ -62,6 +62,9 @@ def test_ecg_seq_lab_net():
     assert isinstance(doi, list)
     assert all([isinstance(d, str) for d in doi]), doi
 
+    # `http_get` does not overwrite an existing file, so a download left behind by
+    # an earlier run would raise FileExistsError before the checkpoint is read
+    (_TMP_DIR / "best_model.pth").unlink(missing_ok=True)
     with pytest.raises(RuntimeError, match="Failed to load the checkpoint"):
         ECG_SEQ_LAB_NET.from_remote(
             # a 2021 legacy checkpoint (saved under torch/numpy 1), hosted on
