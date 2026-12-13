@@ -14,3 +14,4 @@ API Reference
    preprocessors
    components
    utils
+   cfg

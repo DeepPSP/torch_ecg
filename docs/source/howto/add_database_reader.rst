@@ -13,7 +13,8 @@ each record one file with the signal and one file with its annotation.
 What a reader is
 ----------------
 
-A reader is a class derived from ``_DataBase`` that lists the records of
+A reader is a class derived from
+:class:`~torch_ecg.databases.base._DataBase` that lists the records of
 a database and loads their signals and annotations.  A dataset, a
 training script, or a notebook of yours uses it through five members:
 

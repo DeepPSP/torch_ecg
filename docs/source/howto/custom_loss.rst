@@ -97,9 +97,9 @@ in ``loss_kw``:
     TrainCfg.loss = "MissedPositiveBCELoss"
     TrainCfg.loss_kw = CFG(pos_weight=3.0)
 
-Assign ``loss_kw`` as a whole.  ``CFG.update`` merges
-nested dictionaries key by key, so the keywords of the loss that the
-configuration came with would stay next to the new ones:
+Assign ``loss_kw`` as a whole.  :meth:`~torch_ecg.cfg.CFG.update`
+merges nested dictionaries key by key, so the keywords of the loss
+that the configuration came with would stay next to the new ones:
 
 .. code-block:: python
 

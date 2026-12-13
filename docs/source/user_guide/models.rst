@@ -53,7 +53,7 @@ Checkpoints
 -----------
 
 Checkpoints written via
-:meth:`~torch_ecg.utils.utils_nn.CkptMixin.save` carry the **full**
+:meth:`~torch_ecg.utils.CkptMixin.save` carry the **full**
 model config, so a trained model can be reloaded with a single call,
 on any machine:
 

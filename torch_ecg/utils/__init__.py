@@ -31,6 +31,7 @@ Neural network auxiliary functions and classes
     adjust_cnn_filter_lengths
     SizeMixin
     CkptMixin
+    utils_nn.make_safe_globals
 
 Signal processing functions
 ---------------------------
@@ -66,6 +67,7 @@ Data operations
     generate_weight_mask
     ECGWaveForm
     ECGWaveFormNames
+    ecg_arrhythmia_knowledge.Standard12Leads
 
 Interval operations
 -------------------
@@ -88,6 +90,8 @@ Interval operations
     find_extrema
     is_intersect
     max_disjoint_covering
+    utils_interval.Interval
+    utils_interval.GeneralizedInterval
 
 Metrics computations
 --------------------

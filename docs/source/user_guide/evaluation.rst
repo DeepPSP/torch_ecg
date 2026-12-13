@@ -24,7 +24,7 @@ multi-label support:
     metrics = metrics_from_confusion_matrix(labels, probs)  # sens/spec/prec/f1/auc per class + macro
 
 When class sets differ between training and evaluation,
-:func:`~torch_ecg.utils.utils_nn.extend_predictions` remaps prediction
+:func:`~torch_ecg.utils.extend_predictions` remaps prediction
 arrays to a superset of classes.
 
 Official challenge metrics
@@ -46,7 +46,7 @@ Waveform delineation
 --------------------
 
 For P/QRS/T delineation (mask output of the U-Net models),
-:func:`~torch_ecg.utils.utils_metrics.compute_wave_delineation_metrics`
+:func:`~torch_ecg.utils.compute_wave_delineation_metrics`
 turns truth/prediction masks into sensitivities, F1 and onset/offset
 deviation statistics; LUDB additionally provides
 ``compute_metrics`` / ``compute_metrics_waveform`` used by its example:
@@ -60,7 +60,7 @@ deviation statistics; LUDB additionally provides
 R-peak detection
 ----------------
 
-:func:`~torch_ecg.utils.utils_metrics.QRS_score` computes the standard
+:func:`~torch_ecg.utils.QRS_score` computes the standard
 score (Se/+P/F1) for QRS detectors from reference and detected R-peak
 locations, given as **lists of per-record arrays**:
 
