@@ -149,10 +149,10 @@ The reader
 
 A record is addressed by its name or by its index in ``all_records``.
 
-Two choices in ``__init__`` are worth knowing.  The call of
-``_ls_rec`` lists the records when the reader is created: until they
-are listed, ``len(reader)`` is 0, although ``all_records`` lists them
-on its own.  And ``working_dir`` is where the reader keeps its
+One choice in ``__init__`` is worth knowing.  The call of ``_ls_rec``
+lists the records when the reader is created, as the built-in readers
+do; without it, ``len`` and ``all_records`` would list them at their
+first call.  And ``working_dir`` is where the reader keeps its
 intermediate files, in a folder named after the database; without it
 the folder lies under ``DEFAULTS.working_dir``, in the cache of the
 package, so the toy database keeps everything in its temporary

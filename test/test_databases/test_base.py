@@ -49,6 +49,43 @@ def test_base_database():
         db = CPSCDataBase()  # type: ignore[abstract]
 
 
+def test_len_lists_records(tmp_path):
+    """`len` of a reader lists the records when they were not listed yet."""
+
+    class _Reader(_DataBase):
+        __name__ = "_Reader"
+
+        def __init__(self, db_dir: Path) -> None:
+            super().__init__(db_name="test-len", db_dir=db_dir)
+            self._all_records = None
+            self.n_listings = 0
+
+        def _ls_rec(self) -> None:
+            self.n_listings += 1
+            self._all_records = [f"rec-{n}" for n in range(3)]
+
+        def load_data(self, rec, leads=None, data_format="channel_first", **kwargs):
+            raise NotImplementedError
+
+        def load_ann(self, rec, **kwargs):
+            raise NotImplementedError
+
+        @property
+        def database_info(self) -> DataBaseInfo:
+            return DataBaseInfo(title="test", about=[], usage=[], references=[])
+
+        @property
+        def url(self) -> str:
+            return ""
+
+    reader = _Reader(tmp_path)
+    assert reader._all_records is None
+    assert len(reader) == 3
+    assert reader.n_listings == 1
+    assert reader.all_records == ["rec-0", "rec-1", "rec-2"]
+    assert reader.n_listings == 1
+
+
 def test_beat_ann():
     index = 100
     for symbol, name in WFDB_Beat_Annotations.items():
