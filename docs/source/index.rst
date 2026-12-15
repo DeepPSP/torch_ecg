@@ -21,6 +21,7 @@ The overall system design is depicted in
    Installation <install>
    Tutorial <tutorial>
    User Guide <user_guide/index>
+   How-to Guides <howto/index>
    Concepts <concepts/index>
    Examples Gallery <auto_examples/index>
    Benchmarks <examples>

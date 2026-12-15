@@ -20,6 +20,8 @@ Added
   models, training, evaluation) and a concepts section (data
   representation, the configuration system, the trainer, model
   assembly) to the documentation, and write the tutorial.
+- Add three how-to guides (a custom loss, an augmenter, and a reader
+  for a database of one's own) and a glossary to the documentation.
 - Add an executable examples gallery (sphinx-gallery) to the
   documentation: reading and plotting ECG records, preprocessing,
   augmentation, datasets, models, and a small training run, executed on

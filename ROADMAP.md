@@ -32,8 +32,10 @@ This document outlines the architectural upgrades and future development plans f
 - **Dimension Agnostic Transforms** ⬜ (augmenters pending): Preprocessors now handle arbitrary leading batch dimensions (`..., n_leads, siglen`). Augmenters still need to be updated.
 - **Numpy Version Maintenance** ✅: `_preprocessors` (NumPy) is kept only for offline data preparation or deployment environments without PyTorch, while making the PyTorch `preprocessors` the primary choice for training pipelines.
 
-### 5. Pandas 3.0 Migration and Dtype Consistency ⬜ Not started
+### 5. Pandas 3.0 Migration and Dtype Consistency ✅ Compatible
 **Objective**: Ensure compatibility with Pandas 3.0+, particularly concerning Arrow-backed strings and stricter type checking.
+- **Status**: Compatible. `pandas` has no upper bound, and the full test suite passes on CI with pandas 3.1 and pyarrow 26 installed, where the strings of the data frames are Arrow-backed.
+- The three points below were the planned way there. They were not carried out, and the suite passes without them, so they are left as optional cleanup:
 - **Explicit Object Dtypes**: Explicitly set `dtype=object` for DataFrame columns intended to hold list-like objects (e.g., diagnoses, available signals) to prevent errors when Arrow-backed strings are used.
 - **Initialization Refactoring**: Replace patterns of initializing columns with `None` or `""` and then populating with lists via `.at[]` with more robust initializations like `[[] for _ in range(len(df))]` or using `.apply()`.
 - **Vectorized Operations**: Prefer `.apply()` or other vectorized pandas operations over `iterrows()` loops for better performance and type consistency.
@@ -42,14 +44,13 @@ This document outlines the architectural upgrades and future development plans f
 
 ## Complete Incomplete Models ⬜
 
-Several model files in `torch_ecg/models/` are currently stubs (`raise NotImplementedError` throughout). All stubs already inherit the correct mixins (`SizeMixin`, `CitationMixin`) and have backbone API signatures (`forward_features`, `compute_features_output_shape`) scaffolded. These should be completed before the SSL phase.
+Several model files in `torch_ecg/models/` are currently stubs (`raise NotImplementedError` throughout). All stubs already inherit the correct mixins (`SizeMixin`, `CitationMixin`) and have backbone API signatures (`forward_features`, `compute_features_output_shape`) scaffolded. None of them is exported by `torch_ecg.models`, so they are not part of the public interface. These should be completed before the SSL phase.
 
 | File | Classes | Notes |
 |---|---|---|
 | `models/cnn/darknet.py` | `DarkNet` | Backbone for YOLO-style detection |
 | `models/cnn/efficientnet.py` | `EfficientNet`, `EfficientNetV2` | Mobile-efficient compound scaling |
 | `models/cnn/ho_resnet.py` | `MidPointResNet`, `RK4ResNet`, `RK8ResNet` | Higher-Order ODE ResNets |
-| `models/grad_cam.py` | `GradCam` | Saliency analysis (logic partially drafted, not wired up) |
 | `models/ecg_fcn.py` | `ECG_FCN` | Fully-convolutional segmentation (fully commented out) |
 
 ---
@@ -71,6 +72,10 @@ The `torch_ecg/ssl/` module is an empty shell. `ssl/README.md` contains a survey
 
 ## Other Tasks
 
-- [ ] Improve test coverage, especially for the newly introduced SSL and Transformer modules.
+- [ ] Improve test coverage, especially for the Transformer modules and for `GradCam` (`models/grad_cam.py`), which is implemented and exported but has no dedicated test.
+- [ ] Resume an interrupted training. `BaseTrainer.resume_from_checkpoint` raises `NotImplementedError`: a checkpoint keeps the weights of the model and its configuration, but not the state of the optimizer, of the scheduler or of the random generators.
+- [ ] Catch misspelled keys in the configurations. `AugmenterManager.from_config` passes over a key that is not the name of a registered augmenter without a word, so a misspelled name leaves the augmenter out of the training. A first step is a warning for a key that is close to a registered name.
+- [ ] Move the remaining 7 jobs from `ubuntu-22.04` to `ubuntu-24.04`, before the image is removed on 2027-04-17.
+- [ ] Run the tests on Python 3.15 once `h5py` has wheels for it; the lane is skipped until then.
 - [ ] Optimize automated documentation generation.
 - [ ] Release more pre-trained weights for SOTA models from PhysioNet/CinC challenges.
