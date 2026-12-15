@@ -1,0 +1,13 @@
+[
+  {
+    "name": "latest",
+    "version": "latest",
+    "url": "latest/"
+  },
+  {
+    "name": "0.0.33",
+    "version": "0.0.33",
+    "url": "v0.0.33/",
+    "preferred": true
+  }
+]

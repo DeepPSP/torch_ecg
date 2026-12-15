@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link id="favicon" rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/3a-62-65-61-74-69-6e-67-5f-68-65-61-72-74-3a.png">
+    <title>Glossary &#8212; torch-ecg 0.0.33 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=db64d466" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/codeblock.css?v=d29e50c4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=db64d466" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=565bc8c8"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/js/codeblock.js?v=82bf629b"></script>
+    <script src="../_static/js/versions.js?v=fe7256a1"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'concepts/glossary';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'latest';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Examples Gallery" href="../auto_examples/index.html" />
+    <link rel="prev" title="Inside the trainer" href="training_internals.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.33" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/deep-psp-logo.png" class="logo__image only-light" alt=""/>
+    <img src="../_static/deep-psp-logo.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">torch-ecg</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorial.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../howto/index.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Concepts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../auto_examples/index.html">
+    Examples Gallery
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../examples.html">
+    Benchmarks
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../api/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../CHANGELOG.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/DeepPSP/torch_ecg" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorial.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../howto/index.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Concepts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../auto_examples/index.html">
+    Examples Gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples.html">
+    Benchmarks
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../CHANGELOG.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/DeepPSP/torch_ecg" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="config_system.html">The configuration system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="representations.html">Data representation conventions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Model assembly</a></li>
+<li class="toctree-l1"><a class="reference internal" href="training_internals.html">Inside the trainer</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Glossary</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Concepts</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Glossary</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="glossary">
+<span id="concepts-glossary"></span><h1>Glossary<a class="headerlink" href="#glossary" title="Link to this heading">#</a></h1>
+<p>The words that the documentation uses with a meaning of their own:
+those of the domain, and those of the package.</p>
+<dl class="simple glossary">
+<dt id="term-annotation">annotation<a class="headerlink" href="#term-annotation" title="Link to this term">#</a></dt><dd><p>The labels stored with a record: the positions of the beats, the
+rhythms, the diagnoses, and so on, depending on the database.  A
+<a class="reference internal" href="#term-reader"><span class="xref std std-term">reader</span></a> loads them with <code class="docutils literal notranslate"><span class="pre">load_ann</span></code>.</p>
+</dd>
+<dt id="term-attention-block">attention block<a class="headerlink" href="#term-attention-block" title="Link to this term">#</a></dt><dd><p>A module of a <a class="reference internal" href="#term-task-model"><span class="xref std std-term">task model</span></a> placed between its backbone and
+its head, named in the <code class="docutils literal notranslate"><span class="pre">attn</span></code> entry of the
+<a class="reference internal" href="#term-model-configuration"><span class="xref std std-term">model configuration</span></a> and taken from the <code class="docutils literal notranslate"><span class="pre">ATTN_LAYERS</span></code>
+registry, as <code class="docutils literal notranslate"><span class="pre">SE</span></code> and <code class="docutils literal notranslate"><span class="pre">Transformer</span></code> are.</p>
+</dd>
+<dt id="term-augmenter">augmenter<a class="headerlink" href="#term-augmenter" title="Link to this term">#</a></dt><dd><p>A random transform applied to a batch of signals during training,
+together with their labels, to widen the variety of the training
+data: baseline wander, random masking, mixup, and so on.  The
+<a class="reference internal" href="#term-trainer"><span class="xref std std-term">trainer</span></a> keeps them in one <code class="docutils literal notranslate"><span class="pre">AugmenterManager</span></code> and applies
+it to every batch.  The page <a class="reference internal" href="../howto/add_augmenter.html#howto-add-augmenter"><span class="std std-ref">Add an augmenter</span></a> shows how to add
+one.</p>
+</dd>
+<dt id="term-backbone">backbone<a class="headerlink" href="#term-backbone" title="Link to this term">#</a></dt><dd><p>The network of a <a class="reference internal" href="#term-task-model"><span class="xref std std-term">task model</span></a> that extracts features from
+the signal, named in the <code class="docutils literal notranslate"><span class="pre">cnn</span></code> entry of the
+<a class="reference internal" href="#term-model-configuration"><span class="xref std std-term">model configuration</span></a> and taken from the <code class="docutils literal notranslate"><span class="pre">BACKBONES</span></code>
+registry.</p>
+</dd>
+<dt id="term-benchmark">benchmark<a class="headerlink" href="#term-benchmark" title="Link to this term">#</a></dt><dd><p>A training script under <code class="docutils literal notranslate"><span class="pre">benchmarks/</span></code> that reproduces the entry
+of the package into one of the contests.  They are the reference
+for how the pieces are put together; several of them run in the
+<a class="reference internal" href="../examples.html#examples"><span class="std std-ref">gallery</span></a>.</p>
+</dd>
+<dt id="term-checkpoint">checkpoint<a class="headerlink" href="#term-checkpoint" title="Link to this term">#</a></dt><dd><p>The weights of a model together with its
+<a class="reference internal" href="#term-model-configuration"><span class="xref std std-term">model configuration</span></a>, in the <code class="docutils literal notranslate"><span class="pre">safetensors</span></code> format and
+written by <code class="docutils literal notranslate"><span class="pre">CkptMixin.save</span></code>; <code class="docutils literal notranslate"><span class="pre">CkptMixin.from_checkpoint</span></code>
+rebuilds the model from it.  The state of the optimizer is not
+part of it.</p>
+</dd>
+<dt id="term-CFG">CFG<a class="headerlink" href="#term-CFG" title="Link to this term">#</a></dt><dd><p>The dictionary that carries every configuration of the package
+and mirrors each of its entries as an attribute, so that
+<code class="docutils literal notranslate"><span class="pre">config.key</span></code> and <code class="docutils literal notranslate"><span class="pre">config[&quot;key&quot;]</span></code> are the same thing.  Its
+<code class="docutils literal notranslate"><span class="pre">update</span></code> merges nested dictionaries.  See
+<a class="reference internal" href="config_system.html#concepts-config-system"><span class="std std-ref">The configuration system</span></a>.</p>
+</dd>
+<dt id="term-criterion">criterion<a class="headerlink" href="#term-criterion" title="Link to this term">#</a></dt><dd><p>Another name for the <a class="reference internal" href="#term-loss"><span class="xref std std-term">loss</span></a>.</p>
+</dd>
+<dt id="term-DEFAULTS">DEFAULTS<a class="headerlink" href="#term-DEFAULTS" title="Link to this term">#</a></dt><dd><p>The object that holds the settings of the whole package: the data
+type (<code class="docutils literal notranslate"><span class="pre">DTYPE</span></code>, <code class="docutils literal notranslate"><span class="pre">np_dtype</span></code>, <code class="docutils literal notranslate"><span class="pre">dtype</span></code>), the seed and the random
+generator (<code class="docutils literal notranslate"><span class="pre">SEED</span></code>, <code class="docutils literal notranslate"><span class="pre">RNG</span></code>), the directories of logs,
+checkpoints, models and work, and the device.  See
+<a class="reference internal" href="config_system.html#concepts-config-system"><span class="std std-ref">The configuration system</span></a>.</p>
+</dd>
+<dt id="term-database">database<a class="headerlink" href="#term-database" title="Link to this term">#</a></dt><dd><p>A collection of ECG records with their annotations, as PhysioNet
+distributes them, or one of your own.  In the package the word
+also covers its <a class="reference internal" href="#term-reader"><span class="xref std std-term">reader</span></a>.</p>
+</dd>
+<dt id="term-dataset">dataset<a class="headerlink" href="#term-dataset" title="Link to this term">#</a></dt><dd><p>A <code class="docutils literal notranslate"><span class="pre">torch.utils.data.Dataset</span></code> that turns the records of a
+<a class="reference internal" href="#term-database"><span class="xref std std-term">database</span></a> into the tensors a model is trained on:
+<a class="reference internal" href="#term-segment"><span class="xref std std-term">segments</span></a> of a fixed length, with the leads
+selected and the signals preprocessed, each with its
+<a class="reference internal" href="#term-label"><span class="xref std std-term">label</span></a>.  The datasets of the package take a
+<a class="reference internal" href="#term-train-configuration"><span class="xref std std-term">train configuration</span></a> and a <a class="reference internal" href="#term-reader"><span class="xref std std-term">reader</span></a>.</p>
+</dd>
+<dt id="term-generalized-interval">generalized interval<a class="headerlink" href="#term-generalized-interval" title="Link to this term">#</a></dt><dd><p>A list of <a class="reference internal" href="#term-interval"><span class="xref std std-term">intervals</span></a>, for a span that consists
+of several parts, as all the QRS complexes of a record do.  See
+<a class="reference internal" href="representations.html#concepts-representations"><span class="std std-ref">Data representation conventions</span></a>.</p>
+</dd>
+<dt id="term-head">head<a class="headerlink" href="#term-head" title="Link to this term">#</a></dt><dd><p>The last part of a <a class="reference internal" href="#term-task-model"><span class="xref std std-term">task model</span></a>, after the backbone and the
+attention block, which turns the features into the outputs of the
+task; for a classification, pooling over time followed by a
+linear layer.  In the <a class="reference internal" href="#term-model-configuration"><span class="xref std std-term">model configuration</span></a> of
+<a class="reference internal" href="../api/generated/torch_ecg.models.ECG_CRNN.html#torch_ecg.models.ECG_CRNN" title="torch_ecg.models.ECG_CRNN"><code class="xref py py-class docutils literal notranslate"><span class="pre">ECG_CRNN</span></code></a> it is the <code class="docutils literal notranslate"><span class="pre">clf</span></code> entry.</p>
+</dd>
+<dt id="term-interval">interval<a class="headerlink" href="#term-interval" title="Link to this term">#</a></dt><dd><p>A pair <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b]</span></code> of indices of samples.  See
+<a class="reference internal" href="representations.html#concepts-representations"><span class="std std-ref">Data representation conventions</span></a>.</p>
+</dd>
+<dt id="term-label">label<a class="headerlink" href="#term-label" title="Link to this term">#</a></dt><dd><p>What a model is trained to predict.  For a classification, a
+vector of ones and zeros over the classes of the task, with a one
+for each class that holds.  For the delineation of waves, a
+<a class="reference internal" href="#term-waveform-mask"><span class="xref std std-term">waveform mask</span></a>.</p>
+</dd>
+<dt id="term-lead">lead<a class="headerlink" href="#term-lead" title="Link to this term">#</a></dt><dd><p>One channel of an ECG: the voltage between two electrodes, named
+<code class="docutils literal notranslate"><span class="pre">I</span></code>, <code class="docutils literal notranslate"><span class="pre">II</span></code>, <code class="docutils literal notranslate"><span class="pre">III</span></code>, <code class="docutils literal notranslate"><span class="pre">aVR</span></code>, <code class="docutils literal notranslate"><span class="pre">aVL</span></code>, <code class="docutils literal notranslate"><span class="pre">aVF</span></code> or <code class="docutils literal notranslate"><span class="pre">V1</span></code> to
+<code class="docutils literal notranslate"><span class="pre">V6</span></code> in the standard of twelve leads.  A signal has one row per
+lead.</p>
+</dd>
+<dt id="term-lead-first">lead-first<a class="headerlink" href="#term-lead-first" title="Link to this term">#</a></dt><dd><p>The layout of a signal in which the lead is the first axis: an
+array of the shape <code class="docutils literal notranslate"><span class="pre">(n_leads,</span> <span class="pre">n_samples)</span></code>.  It is the default
+of the package; the other layout is called <code class="docutils literal notranslate"><span class="pre">lead_last</span></code>.  See
+<a class="reference internal" href="representations.html#concepts-representations"><span class="std std-ref">Data representation conventions</span></a>.</p>
+</dd>
+<dt id="term-loss">loss<a class="headerlink" href="#term-loss" title="Link to this term">#</a></dt><dd><p>The function that measures how far the predictions are from the
+labels; its value is what training minimises.  The
+<a class="reference internal" href="#term-trainer"><span class="xref std std-term">trainer</span></a> builds it by name from the
+<a class="reference internal" href="#term-train-configuration"><span class="xref std std-term">train configuration</span></a>, with <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">loss_kw</span></code>,
+through the <code class="docutils literal notranslate"><span class="pre">LOSSES</span></code> registry.  Also called the
+<a class="reference internal" href="#term-criterion"><span class="xref std std-term">criterion</span></a>.  The page <a class="reference internal" href="../howto/custom_loss.html#howto-custom-loss"><span class="std std-ref">Train with a custom loss</span></a> shows how to add
+one.</p>
+</dd>
+<dt id="term-model-configuration">model configuration<a class="headerlink" href="#term-model-configuration" title="Link to this term">#</a></dt><dd><p>The <a class="reference internal" href="#term-CFG"><span class="xref std std-term">CFG</span></a> that describes a <a class="reference internal" href="#term-task-model"><span class="xref std std-term">task model</span></a>: its
+backbone, its attention block and its head with their parameters,
+together with the fields of the task such as <code class="docutils literal notranslate"><span class="pre">classes</span></code> and
+<code class="docutils literal notranslate"><span class="pre">n_leads</span></code>.  A <a class="reference internal" href="#term-checkpoint"><span class="xref std std-term">checkpoint</span></a> keeps it.  See
+<a class="reference internal" href="config_system.html#concepts-config-system"><span class="std std-ref">The configuration system</span></a>.</p>
+</dd>
+<dt id="term-monitor">monitor<a class="headerlink" href="#term-monitor" title="Link to this term">#</a></dt><dd><p>The entry of the <a class="reference internal" href="#term-train-configuration"><span class="xref std std-term">train configuration</span></a> that names the
+metric of the validation set by which the best model is chosen; a
+larger value is the better one.  Without it the model of the last
+epoch is kept.</p>
+</dd>
+<dt id="term-preprocessor">preprocessor<a class="headerlink" href="#term-preprocessor" title="Link to this term">#</a></dt><dd><p>A transform that a <a class="reference internal" href="#term-dataset"><span class="xref std std-term">dataset</span></a> applies to every signal in the
+same way, before it becomes a segment: removing the baseline,
+filtering, normalising.  The datasets compose them with a
+<code class="docutils literal notranslate"><span class="pre">PreprocManager</span></code>; the classes are in the <code class="docutils literal notranslate"><span class="pre">PREPROCESSORS</span></code>
+registry.</p>
+</dd>
+<dt id="term-R-peak">R-peak<a class="headerlink" href="#term-R-peak" title="Link to this term">#</a></dt><dd><p>The peak of the QRS complex; its position is taken as the
+position of the beat.</p>
+</dd>
+<dt id="term-reader">reader<a class="headerlink" href="#term-reader" title="Link to this term">#</a></dt><dd><p>A class derived from <code class="docutils literal notranslate"><span class="pre">_DataBase</span></code> or from
+<a class="reference internal" href="../api/generated/torch_ecg.databases.PhysioNetDataBase.html#torch_ecg.databases.PhysioNetDataBase" title="torch_ecg.databases.PhysioNetDataBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">PhysioNetDataBase</span></code></a> that lists the
+records of a <a class="reference internal" href="#term-database"><span class="xref std std-term">database</span></a> and loads their signals and
+annotations.  The page <a class="reference internal" href="../user_guide/data.html#ug-data"><span class="std std-ref">Reading databases</span></a> shows the ones of the package,
+and the page <a class="reference internal" href="../howto/add_database_reader.html#howto-add-database-reader"><span class="std std-ref">Add a reader for your own database</span></a> how to add one.</p>
+</dd>
+<dt id="term-record">record<a class="headerlink" href="#term-record" title="Link to this term">#</a></dt><dd><p>One recording of a <a class="reference internal" href="#term-database"><span class="xref std std-term">database</span></a>, with a name.  The unit that
+a <a class="reference internal" href="#term-reader"><span class="xref std std-term">reader</span></a> lists, in <code class="docutils literal notranslate"><span class="pre">all_records</span></code>, and loads, with
+<code class="docutils literal notranslate"><span class="pre">load_data</span></code> and <code class="docutils literal notranslate"><span class="pre">load_ann</span></code>.</p>
+</dd>
+<dt id="term-registry">registry<a class="headerlink" href="#term-registry" title="Link to this term">#</a></dt><dd><p>A table from names to classes, so that a configuration can name a
+class and the code finds it: <code class="docutils literal notranslate"><span class="pre">MODELS</span></code>, <code class="docutils literal notranslate"><span class="pre">BACKBONES</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ATTN_LAYERS</span></code>, <code class="docutils literal notranslate"><span class="pre">LOSSES</span></code>, <code class="docutils literal notranslate"><span class="pre">OPTIMIZERS</span></code>, <code class="docutils literal notranslate"><span class="pre">SCHEDULERS</span></code>,
+<code class="docutils literal notranslate"><span class="pre">PREPROCESSORS</span></code>, <code class="docutils literal notranslate"><span class="pre">AUGMENTERS</span></code>.  <code class="docutils literal notranslate"><span class="pre">build(name,</span> <span class="pre">**kwargs)</span></code>
+creates an instance.  See <a class="reference internal" href="architecture.html#concepts-architecture"><span class="std std-ref">Model assembly</span></a>.</p>
+</dd>
+<dt id="term-sampling-frequency">sampling frequency<a class="headerlink" href="#term-sampling-frequency" title="Link to this term">#</a></dt><dd><p>The number of samples of a signal in one second, in Hz.  A reader
+exposes it as <code class="docutils literal notranslate"><span class="pre">fs</span></code>; at 500 Hz, ten seconds make 5000 samples.</p>
+</dd>
+<dt id="term-segment">segment<a class="headerlink" href="#term-segment" title="Link to this term">#</a></dt><dd><p>A number of consecutive samples of a record, of the
+<a class="reference internal" href="#term-signal-length"><span class="xref std std-term">signal length</span></a> a model takes: the unit that a model
+receives.  Datasets cut the records into segments.</p>
+</dd>
+<dt id="term-sequence-tagging">sequence tagging<a class="headerlink" href="#term-sequence-tagging" title="Link to this term">#</a></dt><dd><p>A task in which every sample of the signal gets a label, rather
+than the whole record; the delineation of the waves is one.  The
+model returns a
+<a class="reference internal" href="../api/generated/torch_ecg.components.SequenceTaggingOutput.html#torch_ecg.components.SequenceTaggingOutput" title="torch_ecg.components.outputs.SequenceTaggingOutput"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceTaggingOutput</span></code></a>.</p>
+</dd>
+<dt id="term-signal-length">signal length<a class="headerlink" href="#term-signal-length" title="Link to this term">#</a></dt><dd><p>The number of samples of a <a class="reference internal" href="#term-segment"><span class="xref std std-term">segment</span></a>, along the axis of
+time; the entry <code class="docutils literal notranslate"><span class="pre">siglen</span></code> of the <a class="reference internal" href="#term-train-configuration"><span class="xref std std-term">train configuration</span></a>.</p>
+</dd>
+<dt id="term-subject">subject<a class="headerlink" href="#term-subject" title="Link to this term">#</a></dt><dd><p>The person a record was taken from.  Records of one subject
+resemble each other more than records of different subjects do.</p>
+</dd>
+<dt id="term-task-model">task model<a class="headerlink" href="#term-task-model" title="Link to this term">#</a></dt><dd><p>A model in the <code class="docutils literal notranslate"><span class="pre">MODELS</span></code> registry that owns the inputs and the
+outputs of a task (the leads, the signal length, the classes) and
+combines a backbone, an attention block and a head:
+<a class="reference internal" href="../api/generated/torch_ecg.models.ECG_CRNN.html#torch_ecg.models.ECG_CRNN" title="torch_ecg.models.ECG_CRNN"><code class="xref py py-class docutils literal notranslate"><span class="pre">ECG_CRNN</span></code></a>,
+<a class="reference internal" href="../api/generated/torch_ecg.models.ECG_SEQ_LAB_NET.html#torch_ecg.models.ECG_SEQ_LAB_NET" title="torch_ecg.models.ECG_SEQ_LAB_NET"><code class="xref py py-class docutils literal notranslate"><span class="pre">ECG_SEQ_LAB_NET</span></code></a>,
+<a class="reference internal" href="../api/generated/torch_ecg.models.ECG_UNET.html#torch_ecg.models.ECG_UNET" title="torch_ecg.models.ECG_UNET"><code class="xref py py-class docutils literal notranslate"><span class="pre">ECG_UNET</span></code></a>.</p>
+</dd>
+<dt id="term-train-configuration">train configuration<a class="headerlink" href="#term-train-configuration" title="Link to this term">#</a></dt><dd><p>The <a class="reference internal" href="#term-CFG"><span class="xref std std-term">CFG</span></a> that says how a model is trained: the optimizer,
+the scheduler, the loss, the augmenters, the batch size, the
+number of epochs, the monitored metric.  It belongs to the
+<a class="reference internal" href="#term-trainer"><span class="xref std std-term">trainer</span></a>; the benchmarks call it <code class="docutils literal notranslate"><span class="pre">TrainCfg</span></code>.</p>
+</dd>
+<dt id="term-trainer">trainer<a class="headerlink" href="#term-trainer" title="Link to this term">#</a></dt><dd><p><a class="reference internal" href="../api/generated/torch_ecg.components.BaseTrainer.html#torch_ecg.components.BaseTrainer" title="torch_ecg.components.trainer.BaseTrainer"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseTrainer</span></code></a>: the loop that
+trains a model, one step per batch and one validation per epoch,
+with its checkpoints and its early stopping.  A subclass provides
+the data loaders, <code class="docutils literal notranslate"><span class="pre">run_one_step</span></code> and <code class="docutils literal notranslate"><span class="pre">evaluate</span></code>.  See
+<a class="reference internal" href="training_internals.html#concepts-training-internals"><span class="std std-ref">Inside the trainer</span></a>.</p>
+</dd>
+<dt id="term-tranche">tranche<a class="headerlink" href="#term-tranche" title="Link to this term">#</a></dt><dd><p>A named part of the records of the CinC 2021 database, named by a
+letter, as <code class="docutils literal notranslate"><span class="pre">A</span></code> or <code class="docutils literal notranslate"><span class="pre">E</span></code>; <code class="docutils literal notranslate"><span class="pre">tranches_for_training</span></code> in its
+<a class="reference internal" href="#term-train-configuration"><span class="xref std std-term">train configuration</span></a> says which ones are used.</p>
+</dd>
+<dt id="term-waveform-mask">waveform mask<a class="headerlink" href="#term-waveform-mask" title="Link to this term">#</a></dt><dd><p>An integer array with the shape of the signal in which the value
+of each sample names the wave it belongs to, zero for none, with
+a <code class="docutils literal notranslate"><span class="pre">class_map</span></code> that pairs the names and the values.  See
+<a class="reference internal" href="representations.html#concepts-representations"><span class="std std-ref">Data representation conventions</span></a>.</p>
+</dd>
+<dt id="term-working-directory">working directory<a class="headerlink" href="#term-working-directory" title="Link to this term">#</a></dt><dd><p>The directory in which a <a class="reference internal" href="#term-reader"><span class="xref std std-term">reader</span></a> or a <a class="reference internal" href="#term-trainer"><span class="xref std std-term">trainer</span></a>
+keeps its intermediate files.  A reader takes <code class="docutils literal notranslate"><span class="pre">working_dir</span></code>
+when it is created and puts a folder named after the database
+inside; by default it lies under <code class="docutils literal notranslate"><span class="pre">DEFAULTS.working_dir</span></code>, in the
+cache of the package.</p>
+</dd>
+</dl>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="training_internals.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Inside the trainer</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../auto_examples/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Examples Gallery</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021, WEN Hao, KANG Jingsu.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

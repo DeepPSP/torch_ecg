@@ -8,7 +8,7 @@ Overview
 
 :class:`~torch_ecg.components.trainer.BaseTrainer` implements the
 training loop (epochs, device handling, criterion setup, logging,
-early stopping, checkpoint retention, resume); the subclass defines
+early stopping, checkpoint retention); the subclass defines
 what is trained: the datasets, one optimization step, and the
 evaluation.  The
 complete reference implementation is
@@ -87,7 +87,7 @@ Provided by the base class
 - **checkpoints**: best-on-monitor and periodic checkpoints via
   ``CkptMixin.save`` with the **full** model config (``keep_checkpoint_max``
   bounds disk usage; checkpoints reload anywhere via ``from_checkpoint``)
-- **early stopping** on the monitored metric; **resume** from a checkpoint
+- **early stopping** on the monitored metric
 - **criterion**: chosen by name from the train config (``TrainCfg.loss``),
   set up by the base class
 - **logging**: per-run log files auto-named from the config, tensorboard
@@ -96,3 +96,9 @@ Provided by the base class
   benchmark shows how) and call
   :func:`~torch_ecg.utils.seed_everything` once in ``main()``; with a
   fixed seed a run is fully determined
+
+Resuming a training that was interrupted is not supported:
+``resume_from_checkpoint`` raises ``NotImplementedError``, since a
+checkpoint keeps the weights and the configuration of the model, and
+not the state of the optimizer.  A checkpoint serves to rebuild the
+model, with ``from_checkpoint``.

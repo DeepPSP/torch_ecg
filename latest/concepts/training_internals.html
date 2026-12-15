@@ -66,7 +66,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Examples Gallery" href="../auto_examples/index.html" />
+    <link rel="next" title="Glossary" href="glossary.html" />
     <link rel="prev" title="Model assembly" href="architecture.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -182,6 +182,13 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../howto/index.html">
+    How-to Guides
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     Concepts
@@ -195,13 +202,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../examples.html">
-    Benchmarks
-  </a>
-</li>
-
             <li class="nav-item dropdown">
                 <button class="btn dropdown-toggle nav-item" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false"
@@ -210,6 +210,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../examples.html">
+    Benchmarks
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../api/index.html">
     API Reference
@@ -343,6 +350,13 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../howto/index.html">
+    How-to Guides
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     Concepts
@@ -459,6 +473,7 @@
 <li class="toctree-l1"><a class="reference internal" href="representations.html">Data representation conventions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="architecture.html">Model assembly</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Inside the trainer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 </ul>
 </div>
 </nav></div>
@@ -549,10 +564,13 @@ for enough epochs.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">keep_checkpoint_max</span></code> bounds how many per-epoch checkpoints stay
 on disk — the oldest are removed beyond the limit.</p></li>
 <li><p>If no monitor is set, the <strong>last</strong> model is kept as the best (the
-trainer logs this explicitly), and resuming
-(<code class="docutils literal notranslate"><span class="pre">train(...,</span> <span class="pre">resume=True)</span></code>) restores the model, optimizer state
-and epoch counter from the checkpoint written by this same loop.</p></li>
+trainer logs this explicitly).</p></li>
 </ul>
+<p>Resuming a training that was interrupted is not supported at the
+moment: <code class="docutils literal notranslate"><span class="pre">resume_from_checkpoint</span></code> raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>.  A
+checkpoint keeps the weights and the configuration of the model, and
+not the state of the optimizer, of the scheduler or of the random
+generators; it serves to rebuild the model, with <code class="docutils literal notranslate"><span class="pre">from_checkpoint</span></code>.</p>
 </section>
 <section id="determinism-seeding-and-workers">
 <h2>Determinism: seeding and workers<a class="headerlink" href="#determinism-seeding-and-workers" title="Link to this heading">#</a></h2>
@@ -587,20 +605,23 @@ give bit-wise reproducible runs:</p>
 </section>
 <section id="where-augmentation-happens">
 <h2>Where augmentation happens<a class="headerlink" href="#where-augmentation-happens" title="Link to this heading">#</a></h2>
-<p>Online augmentation runs <strong>inside the DataLoader workers</strong>: the
-dataset’s <code class="docutils literal notranslate"><span class="pre">__getitem__</span></code> applies its
-<a class="reference internal" href="../api/generated/torch_ecg.augmenters.AugmenterManager.html#torch_ecg.augmenters.AugmenterManager" title="torch_ecg.augmenters.AugmenterManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">AugmenterManager</span></code></a> to each sample before
-collation, so the training loop receives only augmented data and the
-CPU work parallelizes across workers.</p>
-<p>The manager’s callable takes <strong>two</strong> arguments — <code class="docutils literal notranslate"><span class="pre">(sig,</span> <span class="pre">label)</span></code> —
-because correct ECG augmentation must be able to keep the annotation
-in sync with the signal. Today’s classification labels are multi-hot
-vectors that are invariant to signal-level transforms (nothing to
-re-permute for transforms such as baseline wander), but transforms that <em>do</em>
-reorder or reshape the signal would break if the label were not in
-the signature; the two-argument contract preserves composability for
-waveform-level tasks (e.g. lead-sensitive augmenters) without changes
-to the calling convention.</p>
+<p>The augmenters of <a class="reference internal" href="../api/augmenters.html#module-torch_ecg.augmenters" title="torch_ecg.augmenters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch_ecg.augmenters</span></code></a> run online, in the
+<strong>training process</strong>: the trainer builds one
+<a class="reference internal" href="../api/generated/torch_ecg.augmenters.AugmenterManager.html#torch_ecg.augmenters.AugmenterManager" title="torch_ecg.augmenters.AugmenterManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">AugmenterManager</span></code></a> from the train
+configuration and applies it to every batch in its training loop,
+before the batch reaches <code class="docutils literal notranslate"><span class="pre">run_one_step</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">augmenter_manager</span><span class="p">(</span><span class="o">*</span><span class="n">data</span><span class="p">)</span>   <span class="c1"># signals, labels, *extra tensors</span>
+<span class="n">out_tensors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_one_step</span><span class="p">(</span><span class="o">*</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The data loaders deliver the batches as the datasets made them, and an
+augmenter sees whole batches.  The augmenters are named by the keys of
+the train configuration; the page <a class="reference internal" href="../howto/add_augmenter.html#howto-add-augmenter"><span class="std std-ref">Add an augmenter</span></a> shows the
+conventions and the way to add one.</p>
+<p>A dataset can add augmented segments of its own while it slices the
+records, as the dataset of CPSC 2021 does with stretch-compressed
+segments; that is a preparation of the data, done once, and not the
+manager of the trainer.</p>
 </section>
 </section>
 
@@ -624,11 +645,11 @@ to the calling convention.</p>
       </div>
     </a>
     <a class="right-next"
-       href="../auto_examples/index.html"
+       href="glossary.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Examples Gallery</p>
+        <p class="prev-next-title">Glossary</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

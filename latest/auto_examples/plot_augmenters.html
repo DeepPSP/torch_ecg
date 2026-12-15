@@ -183,6 +183,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../howto/index.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../concepts/index.html">
     Concepts
   </a>
@@ -195,13 +202,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../examples.html">
-    Benchmarks
-  </a>
-</li>
-
             <li class="nav-item dropdown">
                 <button class="btn dropdown-toggle nav-item" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false"
@@ -210,6 +210,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../examples.html">
+    Benchmarks
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../api/index.html">
     API Reference
@@ -335,6 +342,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../user_guide/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../howto/index.html">
+    How-to Guides
   </a>
 </li>
 
@@ -530,9 +544,10 @@ wander, random masking, and stretch-compress – on one record from the CPSC
 <p>Augmenters operate on batches of shape <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">n_leads,</span> <span class="pre">n_samples)</span></code> together
 with their labels.  They are assembled into an
 <a class="reference internal" href="../api/generated/torch_ecg.augmenters.AugmenterManager.html#torch_ecg.augmenters.AugmenterManager" title="torch_ecg.augmenters.AugmenterManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">AugmenterManager</span></code></a> from a configuration mapping,
-mirroring the <code class="docutils literal notranslate"><span class="pre">augmenter</span></code> section of a training configuration.  Here each
+mirroring the entries of the augmenters in a training configuration.  Here each
 augmenter is applied in isolation to make its individual effect visible;
-during training they are composed in one manager and applied to every batch.</p>
+during training the trainer composes them in one manager and applies it to
+every batch.</p>
 <img src="../_images/sphx_glr_plot_augmenters_001.png" srcset="../_images/sphx_glr_plot_augmenters_001.png" alt="Record A1980, lead I, first 5 s" class = "sphx-glr-single-img"/><div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="w">

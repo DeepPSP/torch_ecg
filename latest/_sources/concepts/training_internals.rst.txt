@@ -34,9 +34,13 @@ following decision logic:
 - ``keep_checkpoint_max`` bounds how many per-epoch checkpoints stay
   on disk — the oldest are removed beyond the limit.
 - If no monitor is set, the **last** model is kept as the best (the
-  trainer logs this explicitly), and resuming
-  (``train(..., resume=True)``) restores the model, optimizer state
-  and epoch counter from the checkpoint written by this same loop.
+  trainer logs this explicitly).
+
+Resuming a training that was interrupted is not supported at the
+moment: ``resume_from_checkpoint`` raises ``NotImplementedError``.  A
+checkpoint keeps the weights and the configuration of the model, and
+not the state of the optimizer, of the scheduler or of the random
+generators; it serves to rebuild the model, with ``from_checkpoint``.
 
 Determinism: seeding and workers
 --------------------------------
@@ -74,18 +78,21 @@ give bit-wise reproducible runs:
 Where augmentation happens
 --------------------------
 
-Online augmentation runs **inside the DataLoader workers**: the
-dataset's ``__getitem__`` applies its
-:class:`~torch_ecg.augmenters.AugmenterManager` to each sample before
-collation, so the training loop receives only augmented data and the
-CPU work parallelizes across workers.
+The augmenters of :mod:`torch_ecg.augmenters` run online, in the
+**training process**: the trainer builds one
+:class:`~torch_ecg.augmenters.AugmenterManager` from the train
+configuration and applies it to every batch in its training loop,
+before the batch reaches ``run_one_step``::
 
-The manager's callable takes **two** arguments — ``(sig, label)`` —
-because correct ECG augmentation must be able to keep the annotation
-in sync with the signal. Today's classification labels are multi-hot
-vectors that are invariant to signal-level transforms (nothing to
-re-permute for transforms such as baseline wander), but transforms that *do*
-reorder or reshape the signal would break if the label were not in
-the signature; the two-argument contract preserves composability for
-waveform-level tasks (e.g. lead-sensitive augmenters) without changes
-to the calling convention.
+    data = self.augmenter_manager(*data)   # signals, labels, *extra tensors
+    out_tensors = self.run_one_step(*data)
+
+The data loaders deliver the batches as the datasets made them, and an
+augmenter sees whole batches.  The augmenters are named by the keys of
+the train configuration; the page :ref:`howto_add_augmenter` shows the
+conventions and the way to add one.
+
+A dataset can add augmented segments of its own while it slices the
+records, as the dataset of CPSC 2021 does with stretch-compressed
+segments; that is a preparation of the data, done once, and not the
+manager of the trainer.
