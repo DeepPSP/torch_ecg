@@ -91,6 +91,7 @@ __all__ = [
 ]
 
 
+#: The names of the twelve standard leads, in their order.
 Standard12Leads = [
     "I",
     "II",

@@ -417,7 +417,14 @@ class _DataBase(ReprMixin, ABC):
     def __len__(self) -> int:
         """Number of records in the database.
 
+        The records are listed by :meth:`_ls_rec` if they were not
+        listed yet, as :attr:`all_records` does.
+
         .. versionadded:: 0.0.6
+
+        .. versionchanged:: 0.0.34
+            The records are listed on demand, instead of 0 being
+            returned before the first listing.
 
         Returns
         -------
@@ -425,8 +432,6 @@ class _DataBase(ReprMixin, ABC):
             Number of records in the database.
 
         """
-        if self._all_records is None:
-            return 0
         return len(self.all_records)  # type: ignore
 
     def __getitem__(self, index: int) -> str:

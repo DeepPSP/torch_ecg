@@ -17,6 +17,7 @@ Base classes
     :toctree: generated/
     :recursive:
 
+    base._DataBase
     PhysioNetDataBase
     NSRRDataBase
     CPSCDataBase

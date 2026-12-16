@@ -13,7 +13,11 @@ import torch
 # local-env compatibility shim: torch_audiomentations 0.11.0 predates
 # torchaudio 2.x (set_audio_backend removed); CI installs the current
 # release where this is not needed
-import torchaudio
+# the module is skipped when torchaudio is not installed, instead of failing to be collected
+try:
+    import torchaudio
+except ImportError:
+    pytest.skip("torchaudio is not installed", allow_module_level=True)
 from torch.utils.data import DataLoader
 
 if not hasattr(torchaudio, "set_audio_backend"):

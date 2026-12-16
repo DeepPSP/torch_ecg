@@ -26,7 +26,7 @@ A trained model is described by three nested layers:
    model) — what the model actually consumes: which backbone, its
    building-block parameters, attention and classifier settings.
 
-The outer layer is what :meth:`~torch_ecg.models.ECG_CRNN.from_checkpoint`
+The outer layer is what :meth:`~torch_ecg.utils.CkptMixin.from_checkpoint`
 persists and reloads. Losing the distinction between the outer and
 inner layers is not a cosmetic issue — see the case study below.
 
@@ -107,7 +107,7 @@ dropped. ``from_checkpoint`` reconstructs the model via
 ``config.classes``, loading a 0.0.32 checkpoint crashed.
 
 Version 0.0.34 fixes the asymmetry at the saving side:
-:meth:`CkptMixin.save <torch_ecg.utils.utils_nn.CkptMixin.save>`
+:meth:`CkptMixin.save <torch_ecg.utils.CkptMixin.save>`
 gained a ``model_config`` parameter and the trainer passes its full
 ``model_config``, so trainer-written checkpoints again contain the
 complete outer config, as the pre-0.0.32 ``torch.save`` path did.

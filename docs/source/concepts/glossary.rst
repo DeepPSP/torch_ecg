@@ -47,17 +47,18 @@ those of the domain, and those of the package.
       part of it.
 
    CFG
-      The dictionary that carries every configuration of the package
-      and mirrors each of its entries as an attribute, so that
-      ``config.key`` and ``config["key"]`` are the same thing.  Its
-      ``update`` merges nested dictionaries.  See
-      :ref:`concepts/config_system`.
+      :class:`~torch_ecg.cfg.CFG`, the dictionary that carries every
+      configuration of the package and mirrors each of its entries as
+      an attribute, so that ``config.key`` and ``config["key"]`` are
+      the same thing.  Its :meth:`~torch_ecg.cfg.CFG.update` merges
+      nested dictionaries.  See :ref:`concepts/config_system`.
 
    criterion
       Another name for the :term:`loss`.
 
    DEFAULTS
-      The object that holds the settings of the whole package: the data
+      :data:`~torch_ecg.cfg.DEFAULTS`, the object that holds the
+      settings of the whole package: the data
       type (``DTYPE``, ``np_dtype``, ``dtype``), the seed and the random
       generator (``SEED``, ``RNG``), the directories of logs,
       checkpoints, models and work, and the device.  See
@@ -144,7 +145,8 @@ those of the domain, and those of the package.
       position of the beat.
 
    reader
-      A class derived from ``_DataBase`` or from
+      A class derived from :class:`~torch_ecg.databases.base._DataBase`
+      or from
       :class:`~torch_ecg.databases.PhysioNetDataBase` that lists the
       records of a :term:`database` and loads their signals and
       annotations.  The page :ref:`ug_data` shows the ones of the package,

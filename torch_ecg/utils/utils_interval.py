@@ -42,7 +42,9 @@ __all__ = [
 
 
 EMPTY_SET = []
+#: A pair ``[a, b]`` of indices of samples, or an empty list for no interval.
 Interval = Union[Sequence[Union[int, float]], type(EMPTY_SET)]
+#: A list of :data:`Interval`, for a span that consists of several parts; or an empty list.
 GeneralizedInterval = Union[Sequence[Interval], type(EMPTY_SET)]
 
 
