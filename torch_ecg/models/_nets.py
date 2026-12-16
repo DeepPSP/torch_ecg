@@ -3835,6 +3835,11 @@ class CRF(nn.Module, SizeMixin):
             one hot encoding Tensor of the most likely tag sequence,
             of shape (seq_len, batch_size, num_tags) if batch_first is False,
             of shape (batch_size, seq_len, num_tags) if batch_first is True.
+            The time steps after the end of a sequence, where `mask` is 0,
+            are all zero.
+
+        .. versionchanged:: 0.0.34
+            A batch of sequences of different lengths raised `ValueError`.
 
         """
         self._validate(emissions, mask=mask)
@@ -3844,9 +3849,13 @@ class CRF(nn.Module, SizeMixin):
         if self.batch_first:
             emissions = emissions.transpose(0, 1)
             mask = mask.transpose(0, 1)
-        best_tags = Tensor(self._viterbi_decode(emissions, mask)).to(torch.int64)
-        output = F.one_hot(best_tags.to(_device), num_classes=self.num_tags).permute(*self.__permute_tuple)
-        return output
+        seq_len, batch_size = mask.shape
+        output = torch.zeros(batch_size, seq_len, self.num_tags, dtype=torch.int64, device=_device)
+        for idx, best_tags in enumerate(self._viterbi_decode(emissions, mask)):
+            # the sequences of a batch end at different time steps
+            best_tags = torch.as_tensor(best_tags, dtype=torch.int64, device=_device)
+            output[idx, torch.arange(len(best_tags), device=_device), best_tags] = 1
+        return output.permute(*self.__permute_tuple)
 
     def _validate(
         self,
