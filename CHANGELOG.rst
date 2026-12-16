@@ -72,6 +72,15 @@ Changed
   gdrive quota errors made the test flaky (``gdown`` failures escape
   as-is instead of the expected ``RuntimeError``).
 
+Deprecated
+~~~~~~~~~~
+
+- ``AttentionWithContext``: it does not attend over the time steps (the
+  sum runs over the channels, ``mask`` is ignored, and the normalized
+  weights are not used). Use ``AttentivePooling`` instead. The class
+  raises a ``DeprecationWarning``, and will be removed in a future
+  release.
+
 Removed
 ~~~~~~~
 
