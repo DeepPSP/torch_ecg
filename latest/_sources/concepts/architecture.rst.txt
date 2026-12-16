@@ -81,8 +81,8 @@ Outputs: tensors and output dataclasses
 The classic task models, such as ``ECG_CRNN``, return plain
 logit tensors. Newer code — the
 `benchmarks <https://github.com/DeepPSP/torch_ecg/tree/master/benchmarks>`__
-being the reference — wraps model outputs in typed dataclasses from
-:mod:`torch_ecg.components.outputs`
+being the reference — wraps model outputs in typed dataclasses of
+``torch_ecg.components.outputs``
 (:class:`~torch_ecg.components.outputs.ClassificationOutput`,
 ``MultiLabelClassificationOutput``,
 :class:`~torch_ecg.components.outputs.WaveDelineationOutput`,

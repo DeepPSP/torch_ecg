@@ -567,15 +567,16 @@ written by <code class="docutils literal notranslate"><span class="pre">CkptMixi
 rebuilds the model from it.  The state of the optimizer is not
 part of it.</p>
 </dd>
-<dt id="term-CFG">CFG<a class="headerlink" href="#term-CFG" title="Link to this term">#</a></dt><dd><p>The dictionary that carries every configuration of the package
-and mirrors each of its entries as an attribute, so that
-<code class="docutils literal notranslate"><span class="pre">config.key</span></code> and <code class="docutils literal notranslate"><span class="pre">config[&quot;key&quot;]</span></code> are the same thing.  Its
-<code class="docutils literal notranslate"><span class="pre">update</span></code> merges nested dictionaries.  See
-<a class="reference internal" href="config_system.html#concepts-config-system"><span class="std std-ref">The configuration system</span></a>.</p>
+<dt id="term-CFG">CFG<a class="headerlink" href="#term-CFG" title="Link to this term">#</a></dt><dd><p><a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.CFG" title="torch_ecg.cfg.CFG"><code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code></a>, the dictionary that carries every
+configuration of the package and mirrors each of its entries as
+an attribute, so that <code class="docutils literal notranslate"><span class="pre">config.key</span></code> and <code class="docutils literal notranslate"><span class="pre">config[&quot;key&quot;]</span></code> are
+the same thing.  Its <a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.CFG.update" title="torch_ecg.cfg.CFG.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a> merges
+nested dictionaries.  See <a class="reference internal" href="config_system.html#concepts-config-system"><span class="std std-ref">The configuration system</span></a>.</p>
 </dd>
 <dt id="term-criterion">criterion<a class="headerlink" href="#term-criterion" title="Link to this term">#</a></dt><dd><p>Another name for the <a class="reference internal" href="#term-loss"><span class="xref std std-term">loss</span></a>.</p>
 </dd>
-<dt id="term-DEFAULTS">DEFAULTS<a class="headerlink" href="#term-DEFAULTS" title="Link to this term">#</a></dt><dd><p>The object that holds the settings of the whole package: the data
+<dt id="term-DEFAULTS">DEFAULTS<a class="headerlink" href="#term-DEFAULTS" title="Link to this term">#</a></dt><dd><p><a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.DEFAULTS" title="torch_ecg.cfg.DEFAULTS"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULTS</span></code></a>, the object that holds the
+settings of the whole package: the data
 type (<code class="docutils literal notranslate"><span class="pre">DTYPE</span></code>, <code class="docutils literal notranslate"><span class="pre">np_dtype</span></code>, <code class="docutils literal notranslate"><span class="pre">dtype</span></code>), the seed and the random
 generator (<code class="docutils literal notranslate"><span class="pre">SEED</span></code>, <code class="docutils literal notranslate"><span class="pre">RNG</span></code>), the directories of logs,
 checkpoints, models and work, and the device.  See
@@ -648,7 +649,8 @@ registry.</p>
 <dt id="term-R-peak">R-peak<a class="headerlink" href="#term-R-peak" title="Link to this term">#</a></dt><dd><p>The peak of the QRS complex; its position is taken as the
 position of the beat.</p>
 </dd>
-<dt id="term-reader">reader<a class="headerlink" href="#term-reader" title="Link to this term">#</a></dt><dd><p>A class derived from <code class="docutils literal notranslate"><span class="pre">_DataBase</span></code> or from
+<dt id="term-reader">reader<a class="headerlink" href="#term-reader" title="Link to this term">#</a></dt><dd><p>A class derived from <a class="reference internal" href="../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases.base._DataBase" title="torch_ecg.databases.base._DataBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">_DataBase</span></code></a>
+or from
 <a class="reference internal" href="../api/generated/torch_ecg.databases.PhysioNetDataBase.html#torch_ecg.databases.PhysioNetDataBase" title="torch_ecg.databases.PhysioNetDataBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">PhysioNetDataBase</span></code></a> that lists the
 records of a <a class="reference internal" href="#term-database"><span class="xref std std-term">database</span></a> and loads their signals and
 annotations.  The page <a class="reference internal" href="../user_guide/data.html#ug-data"><span class="std std-ref">Reading databases</span></a> shows the ones of the package,

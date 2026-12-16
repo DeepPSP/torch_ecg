@@ -542,7 +542,8 @@ each record one file with the signal and one file with its annotation.</p>
 </section>
 <section id="what-a-reader-is">
 <h2>What a reader is<a class="headerlink" href="#what-a-reader-is" title="Link to this heading">#</a></h2>
-<p>A reader is a class derived from <code class="docutils literal notranslate"><span class="pre">_DataBase</span></code> that lists the records of
+<p>A reader is a class derived from
+<a class="reference internal" href="../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases.base._DataBase" title="torch_ecg.databases.base._DataBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">_DataBase</span></code></a> that lists the records of
 a database and loads their signals and annotations.  A dataset, a
 training script, or a notebook of yours uses it through five members:</p>
 <ul class="simple">
@@ -671,10 +672,10 @@ which adds the listing and the downloading of that format.</p>
 </pre></div>
 </div>
 <p>A record is addressed by its name or by its index in <code class="docutils literal notranslate"><span class="pre">all_records</span></code>.</p>
-<p>Two choices in <code class="docutils literal notranslate"><span class="pre">__init__</span></code> are worth knowing.  The call of
-<code class="docutils literal notranslate"><span class="pre">_ls_rec</span></code> lists the records when the reader is created: until they
-are listed, <code class="docutils literal notranslate"><span class="pre">len(reader)</span></code> is 0, although <code class="docutils literal notranslate"><span class="pre">all_records</span></code> lists them
-on its own.  And <code class="docutils literal notranslate"><span class="pre">working_dir</span></code> is where the reader keeps its
+<p>One choice in <code class="docutils literal notranslate"><span class="pre">__init__</span></code> is worth knowing.  The call of <code class="docutils literal notranslate"><span class="pre">_ls_rec</span></code>
+lists the records when the reader is created, as the built-in readers
+do; without it, <code class="docutils literal notranslate"><span class="pre">len</span></code> and <code class="docutils literal notranslate"><span class="pre">all_records</span></code> would list them at their
+first call.  And <code class="docutils literal notranslate"><span class="pre">working_dir</span></code> is where the reader keeps its
 intermediate files, in a folder named after the database; without it
 the folder lies under <code class="docutils literal notranslate"><span class="pre">DEFAULTS.working_dir</span></code>, in the cache of the
 package, so the toy database keeps everything in its temporary

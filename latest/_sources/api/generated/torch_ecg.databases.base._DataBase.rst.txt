@@ -1,0 +1,8 @@
+﻿.. currentmodule:: torch_ecg.databases.base
+
+
+_DataBase
+=========
+
+.. autoclass:: _DataBase
+    :members:

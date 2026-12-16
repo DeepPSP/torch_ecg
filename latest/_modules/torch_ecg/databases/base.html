@@ -658,6 +658,8 @@
     <span class="n">wfdb_get_version</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">record</span><span class="o">.</span><span class="n">get_version</span>
 
 
+<div class="viewcode-block" id="_DataBase">
+<a class="viewcode-back" href="../../../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases._DataBase">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">_DataBase</span><span class="p">(</span><span class="n">ReprMixin</span><span class="p">,</span> <span class="n">ABC</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Universal abstract base class for all databases.</span>
 
@@ -741,18 +743,24 @@
 <span class="w">        </span><span class="sd">"""Find all records in the database."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
+<div class="viewcode-block" id="_DataBase.load_data">
+<a class="viewcode-back" href="../../../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases._DataBase.load_data">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">load_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Load data from the record."""</span>
-        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
+
+<div class="viewcode-block" id="_DataBase.load_ann">
+<a class="viewcode-back" href="../../../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases._DataBase.load_ann">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">load_ann</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Load annotations of the record.</span>
 
 <span class="sd">        NOTE that the records might have several annotation files.</span>
 <span class="sd">        """</span>
-        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
+
 
     <span class="nd">@property</span>
     <span class="nd">@abstractmethod</span>
@@ -760,6 +768,8 @@
 <span class="w">        </span><span class="sd">"""The :class:`DataBaseInfo` object of the database."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
+<div class="viewcode-block" id="_DataBase.get_citation">
+<a class="viewcode-back" href="../../../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases._DataBase.get_citation">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_citation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">format</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">style</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Get the citations of the papers related to the database.</span>
 
@@ -783,7 +793,8 @@
 <span class="sd">        None</span>
 
 <span class="sd">        """</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">database_info</span><span class="o">.</span><span class="n">get_citation</span><span class="p">(</span><span class="n">lookup</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="nb">format</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">print_result</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">database_info</span><span class="o">.</span><span class="n">get_citation</span><span class="p">(</span><span class="n">lookup</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="nb">format</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">print_result</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_auto_infer_units</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sig</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span> <span class="n">sig_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ECG"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Automatically infer the units of the signal.</span>
@@ -820,6 +831,8 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">_ls_rec</span><span class="p">()</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_all_records</span>
 
+<div class="viewcode-block" id="_DataBase.get_absolute_path">
+<a class="viewcode-back" href="../../../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases._DataBase.get_absolute_path">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_absolute_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">extension</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Get the absolute path of the record.</span>
 
@@ -842,7 +855,8 @@
         <span class="k">if</span> <span class="n">extension</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">path</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="n">extension</span> <span class="k">if</span> <span class="n">extension</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">extension</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>  <span class="c1"># type: ignore</span>
-        <span class="k">return</span> <span class="n">path</span>
+        <span class="k">return</span> <span class="n">path</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_normalize_leads</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -896,6 +910,8 @@
             <span class="n">_leads</span> <span class="o">=</span> <span class="p">[</span><span class="n">all_leads</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">ld</span><span class="p">)</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
         <span class="k">return</span> <span class="n">_leads</span>  <span class="c1"># type: ignore</span>
 
+<div class="viewcode-block" id="_DataBase.get_arrhythmia_knowledge">
+<a class="viewcode-back" href="../../../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases._DataBase.get_arrhythmia_knowledge">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_arrhythmia_knowledge</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">arrhythmias</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Knowledge about ECG features of specific arrhythmias.</span>
@@ -918,13 +934,17 @@
         <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
             <span class="nb">print</span><span class="p">(</span><span class="n">dict_to_str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">EAK</span><span class="p">,</span> <span class="n">item</span><span class="p">)))</span>
             <span class="k">if</span> <span class="n">idx</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">"*"</span> <span class="o">*</span> <span class="mi">110</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"*"</span> <span class="o">*</span> <span class="mi">110</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="_DataBase.extra_repr_keys">
+<a class="viewcode-back" href="../../../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases._DataBase.extra_repr_keys">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">extra_repr_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
         <span class="k">return</span> <span class="p">[</span>
             <span class="s2">"db_name"</span><span class="p">,</span>
             <span class="s2">"db_dir"</span><span class="p">,</span>
-        <span class="p">]</span>
+        <span class="p">]</span></div>
+
 
     <span class="nd">@property</span>
     <span class="nd">@abstractmethod</span>
@@ -938,7 +958,14 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Number of records in the database.</span>
 
+<span class="sd">        The records are listed by :meth:`_ls_rec` if they were not</span>
+<span class="sd">        listed yet, as :attr:`all_records` does.</span>
+
 <span class="sd">        .. versionadded:: 0.0.6</span>
+
+<span class="sd">        .. versionchanged:: 0.0.34</span>
+<span class="sd">            The records are listed on demand, instead of 0 being</span>
+<span class="sd">            returned before the first listing.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -946,8 +973,6 @@
 <span class="sd">            Number of records in the database.</span>
 
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_all_records</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="mi">0</span>
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">all_records</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -966,7 +991,8 @@
 <span class="sd">            Record name.</span>
 
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_records</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>  <span class="c1"># type: ignore</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_records</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>  <span class="c1"># type: ignore</span></div>
+
 
 
 <div class="viewcode-block" id="PhysioNetDataBase">

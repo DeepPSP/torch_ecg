@@ -545,16 +545,16 @@ documents them.</p>
 <p>A multi-lead signal is a numpy array (or tensor) of shape
 <code class="docutils literal notranslate"><span class="pre">(n_leads,</span> <span class="pre">n_samples)</span></code> — <strong>lead-first</strong> — matching
 <code class="docutils literal notranslate"><span class="pre">(channel,</span> <span class="pre">time)</span></code> in PyTorch. The 12-lead order is fixed by
-<code class="xref py py-class docutils literal notranslate"><span class="pre">Standard12Leads</span></code>:</p>
+<a class="reference internal" href="../api/generated/torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads.html#torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads" title="torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads"><code class="xref py py-data docutils literal notranslate"><span class="pre">Standard12Leads</span></code></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.utils.ecg_arrhythmia_knowledge</span><span class="w"> </span><span class="kn">import</span> <span class="n">Standard12Leads</span>
 
 <span class="nb">list</span><span class="p">(</span><span class="n">Standard12Leads</span><span class="p">)</span>
 <span class="c1"># ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', ..., 'V6']</span>
 </pre></div>
 </div>
-<p>Use <code class="xref py py-func docutils literal notranslate"><span class="pre">ensure_lead_fmt()</span></code> when a source
+<p>Use <a class="reference internal" href="../api/generated/torch_ecg.utils.ensure_lead_fmt.html#torch_ecg.utils.ensure_lead_fmt" title="torch_ecg.utils.ensure_lead_fmt"><code class="xref py py-func docutils literal notranslate"><span class="pre">ensure_lead_fmt()</span></code></a> when a source
 uses the lead-last layout, and
-<code class="xref py py-func docutils literal notranslate"><span class="pre">ensure_siglen()</span></code> to pad or crop to a
+<a class="reference internal" href="../api/generated/torch_ecg.utils.ensure_siglen.html#torch_ecg.utils.ensure_siglen" title="torch_ecg.utils.ensure_siglen"><code class="xref py py-func docutils literal notranslate"><span class="pre">ensure_siglen()</span></code></a> to pad or crop to a
 fixed length:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.utils.utils_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_lead_fmt</span>
 
@@ -570,7 +570,7 @@ of shape ``(n_leads, n_samples)``</strong>, with a per-task <code class="docutil
 assigning wave names to integers, e.g. <code class="docutils literal notranslate"><span class="pre">{&quot;pwave&quot;:</span> <span class="pre">1,</span> <span class="pre">&quot;qrs&quot;:</span> <span class="pre">2}</span></code>.
 Two converters move between masks and explicit waveforms/intervals:</p>
 <ul>
-<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">mask_to_intervals()</span></code> works on a
+<li><p><a class="reference internal" href="../api/generated/torch_ecg.utils.mask_to_intervals.html#torch_ecg.utils.mask_to_intervals" title="torch_ecg.utils.mask_to_intervals"><code class="xref py py-func docutils literal notranslate"><span class="pre">mask_to_intervals()</span></code></a> works on a
 <strong>single lead</strong> (a 1-D mask) and returns half-open intervals
 <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b)</span></code> by default (<code class="docutils literal notranslate"><span class="pre">right_inclusive=True</span></code> switches to <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b]</span></code>):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
@@ -579,9 +579,9 @@ Two converters move between masks and explicit waveforms/intervals:</p>
 </pre></div>
 </div>
 </li>
-<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">masks_to_waveforms()</span></code> converts the
+<li><p><a class="reference internal" href="../api/generated/torch_ecg.utils.masks_to_waveforms.html#torch_ecg.utils.masks_to_waveforms" title="torch_ecg.utils.masks_to_waveforms"><code class="xref py py-func docutils literal notranslate"><span class="pre">masks_to_waveforms()</span></code></a> converts the
 full <code class="docutils literal notranslate"><span class="pre">(n_leads,</span> <span class="pre">n_samples)</span></code> mask into per-lead lists of
-<a class="reference internal" href="../api/generated/torch_ecg.utils.ECGWaveForm.html#torch_ecg.utils.ECGWaveForm" title="torch_ecg.utils.utils_data.ECGWaveForm"><code class="xref py py-class docutils literal notranslate"><span class="pre">ECGWaveForm</span></code></a> dataclasses, with
+<a class="reference internal" href="../api/generated/torch_ecg.utils.ECGWaveForm.html#torch_ecg.utils.ECGWaveForm" title="torch_ecg.utils.ECGWaveForm"><code class="xref py py-class docutils literal notranslate"><span class="pre">ECGWaveForm</span></code></a> dataclasses, with
 <code class="docutils literal notranslate"><span class="pre">onset</span></code>/<code class="docutils literal notranslate"><span class="pre">offset</span></code>/<code class="docutils literal notranslate"><span class="pre">peak</span></code> indices and a <code class="docutils literal notranslate"><span class="pre">duration</span></code> in
 milliseconds:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">wfs</span> <span class="o">=</span> <span class="n">masks_to_waveforms</span><span class="p">(</span><span class="n">mask_2d</span><span class="p">,</span> <span class="n">class_map</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">leads</span><span class="o">=</span><span class="p">[</span><span class="s2">"I"</span><span class="p">,</span> <span class="s2">"II"</span><span class="p">])</span>
@@ -594,22 +594,21 @@ milliseconds:</p>
 </section>
 <section id="intervals-and-generalized-intervals">
 <h2>Intervals and generalized intervals<a class="headerlink" href="#intervals-and-generalized-intervals" title="Link to this heading">#</a></h2>
-<p>An <code class="xref py py-data docutils literal notranslate"><span class="pre">Interval</span></code> is a pair
-<code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b]</span></code>; a <code class="xref py py-data docutils literal notranslate"><span class="pre">GeneralizedInterval</span></code>
+<p>An <a class="reference internal" href="../api/generated/torch_ecg.utils.utils_interval.Interval.html#torch_ecg.utils.utils_interval.Interval" title="torch_ecg.utils.utils_interval.Interval"><code class="xref py py-data docutils literal notranslate"><span class="pre">Interval</span></code></a> is a pair
+<code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b]</span></code>; a <a class="reference internal" href="../api/generated/torch_ecg.utils.utils_interval.GeneralizedInterval.html#torch_ecg.utils.utils_interval.GeneralizedInterval" title="torch_ecg.utils.utils_interval.GeneralizedInterval"><code class="xref py py-data docutils literal notranslate"><span class="pre">GeneralizedInterval</span></code></a>
 is a list of such pairs (a possibly non-contiguous span, e.g. the
-union of all QRS complexes). The
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">utils_interval</span></code> module provides the algebra
-over them — <code class="xref py py-func docutils literal notranslate"><span class="pre">intervals_union()</span></code>,
-<code class="xref py py-func docutils literal notranslate"><span class="pre">generalized_intervals_union()</span></code>,
-<code class="xref py py-func docutils literal notranslate"><span class="pre">intervals_intersection()</span></code>,
-<code class="xref py py-func docutils literal notranslate"><span class="pre">generalized_interval_complement()</span></code>,
+union of all QRS complexes). The interval operations of <a class="reference internal" href="../api/utils.html#utils"><span class="std std-ref">torch_ecg.utils</span></a>
+provide the algebra over them — <a class="reference internal" href="../api/generated/torch_ecg.utils.intervals_union.html#torch_ecg.utils.intervals_union" title="torch_ecg.utils.intervals_union"><code class="xref py py-func docutils literal notranslate"><span class="pre">intervals_union()</span></code></a>,
+<a class="reference internal" href="../api/generated/torch_ecg.utils.generalized_intervals_union.html#torch_ecg.utils.generalized_intervals_union" title="torch_ecg.utils.generalized_intervals_union"><code class="xref py py-func docutils literal notranslate"><span class="pre">generalized_intervals_union()</span></code></a>,
+<a class="reference internal" href="../api/generated/torch_ecg.utils.intervals_intersection.html#torch_ecg.utils.intervals_intersection" title="torch_ecg.utils.intervals_intersection"><code class="xref py py-func docutils literal notranslate"><span class="pre">intervals_intersection()</span></code></a>,
+<a class="reference internal" href="../api/generated/torch_ecg.utils.generalized_interval_complement.html#torch_ecg.utils.generalized_interval_complement" title="torch_ecg.utils.generalized_interval_complement"><code class="xref py py-func docutils literal notranslate"><span class="pre">generalized_interval_complement()</span></code></a>,
 length helpers, and cover-finding utilities — which the dataset
 samplers use to extract training segments around annotated structures.</p>
 </section>
 <section id="labels">
 <h2>Labels<a class="headerlink" href="#labels" title="Link to this heading">#</a></h2>
 <p>Classification labels are <strong>multi-hot vectors</strong> over the task’s
-<code class="docutils literal notranslate"><span class="pre">classes</span></code> list. <code class="xref py py-func docutils literal notranslate"><span class="pre">one_hot_encode()</span></code>
+<code class="docutils literal notranslate"><span class="pre">classes</span></code> list. <a class="reference internal" href="../api/generated/torch_ecg.utils.one_hot_encode.html#torch_ecg.utils.one_hot_encode" title="torch_ecg.utils.one_hot_encode"><code class="xref py py-func docutils literal notranslate"><span class="pre">one_hot_encode()</span></code></a>
 builds them from class indices, for both the single-label and the
 multi-label case:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.utils.utils_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">one_hot_encode</span>

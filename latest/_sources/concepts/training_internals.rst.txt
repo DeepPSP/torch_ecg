@@ -3,9 +3,9 @@
 Inside the trainer
 ==================
 
-:mod:`torch_ecg.components.trainer` provides the training loop every
-benchmark builds on. This page describes that loop, together with its
-determinism machinery.
+:class:`~torch_ecg.components.BaseTrainer` provides the training loop
+every benchmark builds on. This page describes that loop, together
+with its determinism machinery.
 
 Anatomy of the training loop
 ----------------------------

@@ -550,7 +550,7 @@ loading; it never assumes the data is already present:</p>
 <span class="n">ann</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">load_ann</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># database-specific annotation structure</span>
 </pre></div>
 </div>
-<p>Readers expose a uniform surface (<code class="xref py py-meth docutils literal notranslate"><span class="pre">get_absolute_path()</span></code>,
+<p>Readers expose a uniform surface (<a class="reference internal" href="../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases.base._DataBase.get_absolute_path" title="torch_ecg.databases.base._DataBase.get_absolute_path"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_absolute_path()</span></code></a>,
 <code class="docutils literal notranslate"><span class="pre">fs</span></code>, <code class="docutils literal notranslate"><span class="pre">all_leads</span></code>, database metadata via <code class="docutils literal notranslate"><span class="pre">database_info</span></code>) so that
 downstream code can be database-agnostic.  Use
 <a class="reference internal" href="../api/generated/torch_ecg.databases.list_databases.html#torch_ecg.databases.list_databases" title="torch_ecg.databases.list_databases"><code class="xref py py-func docutils literal notranslate"><span class="pre">list_databases()</span></code></a> to enumerate the available

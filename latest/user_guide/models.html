@@ -580,7 +580,7 @@ are registered through the same registries:</p>
 <section id="checkpoints">
 <h2>Checkpoints<a class="headerlink" href="#checkpoints" title="Link to this heading">#</a></h2>
 <p>Checkpoints written via
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code> carry the <strong>full</strong>
+<a class="reference internal" href="../api/generated/torch_ecg.utils.CkptMixin.html#torch_ecg.utils.CkptMixin.save" title="torch_ecg.utils.CkptMixin.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code></a> carry the <strong>full</strong>
 model config, so a trained model can be reloaded with a single call,
 on any machine:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"ckpt_dir"</span><span class="p">,</span> <span class="n">train_config</span><span class="o">=...</span><span class="p">,</span> <span class="n">model_config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>

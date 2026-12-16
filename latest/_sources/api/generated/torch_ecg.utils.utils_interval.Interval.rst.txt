@@ -1,0 +1,6 @@
+﻿torch\_ecg.utils.utils\_interval.Interval
+=========================================
+
+.. currentmodule:: torch_ecg.utils.utils_interval
+
+.. autodata:: Interval

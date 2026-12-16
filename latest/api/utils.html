@@ -471,6 +471,7 @@
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="databases.html">torch_ecg.databases</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.base._DataBase.html">_DataBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.PhysioNetDataBase.html">PhysioNetDataBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.NSRRDataBase.html">NSRRDataBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.databases.CPSCDataBase.html">CPSCDataBase</a></li>
@@ -595,6 +596,7 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.adjust_cnn_filter_lengths.html">torch_ecg.utils.adjust_cnn_filter_lengths</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.SizeMixin.html">SizeMixin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.CkptMixin.html">CkptMixin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.utils_nn.make_safe_globals.html">torch_ecg.utils.utils_nn.make_safe_globals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.smooth.html">torch_ecg.utils.smooth</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.resample_irregular_timeseries.html">torch_ecg.utils.resample_irregular_timeseries</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.detect_peaks.html">torch_ecg.utils.detect_peaks</a></li>
@@ -616,6 +618,7 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.generate_weight_mask.html">torch_ecg.utils.generate_weight_mask</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.ECGWaveForm.html">ECGWaveForm</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.ECGWaveFormNames.html">torch_ecg.utils.ECGWaveFormNames</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads.html">torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.overlaps.html">torch_ecg.utils.overlaps</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.validate_interval.html">torch_ecg.utils.validate_interval</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.in_interval.html">torch_ecg.utils.in_interval</a></li>
@@ -631,6 +634,8 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.find_extrema.html">torch_ecg.utils.find_extrema</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.is_intersect.html">torch_ecg.utils.is_intersect</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.max_disjoint_covering.html">torch_ecg.utils.max_disjoint_covering</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.utils_interval.Interval.html">torch_ecg.utils.utils_interval.Interval</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.utils_interval.GeneralizedInterval.html">torch_ecg.utils.utils_interval.GeneralizedInterval</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.top_n_accuracy.html">torch_ecg.utils.top_n_accuracy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.confusion_matrix.html">torch_ecg.utils.confusion_matrix</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.ovr_confusion_matrix.html">torch_ecg.utils.ovr_confusion_matrix</a></li>
@@ -667,6 +672,7 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/torch_ecg.utils.make_serializable.html">torch_ecg.utils.make_serializable</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="cfg.html">Configuration</a></li>
 </ul>
 </div>
 </nav></div>
@@ -790,6 +796,9 @@ used throughout the package.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/torch_ecg.utils.CkptMixin.html#torch_ecg.utils.CkptMixin" title="torch_ecg.utils.CkptMixin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CkptMixin</span></code></a>()</p></td>
 <td><p>Mixin class for loading from checkpoint class methods</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/torch_ecg.utils.utils_nn.make_safe_globals.html#torch_ecg.utils.utils_nn.make_safe_globals" title="torch_ecg.utils.utils_nn.make_safe_globals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">utils_nn.make_safe_globals</span></code></a>(obj[, remove_paths])</p></td>
+<td><p>Make a dictionary or a dictionary-like object safe for serialization.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -869,6 +878,9 @@ used throughout the package.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/torch_ecg.utils.ECGWaveFormNames.html#torch_ecg.utils.ECGWaveFormNames" title="torch_ecg.utils.ECGWaveFormNames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ECGWaveFormNames</span></code></a></p></td>
 <td><p>Built-in mutable sequence.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads.html#torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads" title="torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ecg_arrhythmia_knowledge.Standard12Leads</span></code></a></p></td>
+<td><p>The names of the twelve standard leads, in their order.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -921,6 +933,12 @@ used throughout the package.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/torch_ecg.utils.max_disjoint_covering.html#torch_ecg.utils.max_disjoint_covering" title="torch_ecg.utils.max_disjoint_covering"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_disjoint_covering</span></code></a>(intervals[, ...])</p></td>
 <td><p>Find the largest (the largest interval length) covering of a sequence of intervals.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/torch_ecg.utils.utils_interval.Interval.html#torch_ecg.utils.utils_interval.Interval" title="torch_ecg.utils.utils_interval.Interval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">utils_interval.Interval</span></code></a></p></td>
+<td><p>A pair <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b]</span></code> of indices of samples, or an empty list for no interval.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/torch_ecg.utils.utils_interval.GeneralizedInterval.html#torch_ecg.utils.utils_interval.GeneralizedInterval" title="torch_ecg.utils.utils_interval.GeneralizedInterval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">utils_interval.GeneralizedInterval</span></code></a></p></td>
+<td><p>A list of <code class="xref py py-data docutils literal notranslate"><span class="pre">Interval</span></code>, for a span that consists of several parts; or an empty list.</p></td>
 </tr>
 </tbody>
 </table>

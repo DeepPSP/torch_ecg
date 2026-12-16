@@ -83,6 +83,8 @@ Removed
 Fixed
 ~~~~~
 
+- ``len`` of a database reader lists the records when they were not
+  listed yet, instead of returning 0.
 - Follow the CPSC challenge websites to their new addresses
   (``https://www.pastconf.com/icbeb/``) in the readers and the
   READMEs. ``CPSC2018`` downloads its labels from there; the

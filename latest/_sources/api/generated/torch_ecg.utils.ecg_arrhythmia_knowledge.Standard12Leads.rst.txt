@@ -1,0 +1,6 @@
+﻿torch\_ecg.utils.ecg\_arrhythmia\_knowledge.Standard12Leads
+===========================================================
+
+.. currentmodule:: torch_ecg.utils.ecg_arrhythmia_knowledge
+
+.. autodata:: Standard12Leads

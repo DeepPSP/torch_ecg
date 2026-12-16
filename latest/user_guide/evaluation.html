@@ -554,7 +554,7 @@ multi-label support:</p>
 </pre></div>
 </div>
 <p>When class sets differ between training and evaluation,
-<code class="xref py py-func docutils literal notranslate"><span class="pre">extend_predictions()</span></code> remaps prediction
+<a class="reference internal" href="../api/generated/torch_ecg.utils.extend_predictions.html#torch_ecg.utils.extend_predictions" title="torch_ecg.utils.extend_predictions"><code class="xref py py-func docutils literal notranslate"><span class="pre">extend_predictions()</span></code></a> remaps prediction
 arrays to a superset of classes.</p>
 </section>
 <section id="official-challenge-metrics">
@@ -572,7 +572,7 @@ score plus its components (the benchmarks show full usage).</p>
 <section id="waveform-delineation">
 <h2>Waveform delineation<a class="headerlink" href="#waveform-delineation" title="Link to this heading">#</a></h2>
 <p>For P/QRS/T delineation (mask output of the U-Net models),
-<code class="xref py py-func docutils literal notranslate"><span class="pre">compute_wave_delineation_metrics()</span></code>
+<a class="reference internal" href="../api/generated/torch_ecg.utils.compute_wave_delineation_metrics.html#torch_ecg.utils.compute_wave_delineation_metrics" title="torch_ecg.utils.compute_wave_delineation_metrics"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_wave_delineation_metrics()</span></code></a>
 turns truth/prediction masks into sensitivities, F1 and onset/offset
 deviation statistics; LUDB additionally provides
 <code class="docutils literal notranslate"><span class="pre">compute_metrics</span></code> / <code class="docutils literal notranslate"><span class="pre">compute_metrics_waveform</span></code> used by its example:</p>
@@ -584,7 +584,7 @@ deviation statistics; LUDB additionally provides
 </section>
 <section id="r-peak-detection">
 <h2>R-peak detection<a class="headerlink" href="#r-peak-detection" title="Link to this heading">#</a></h2>
-<p><code class="xref py py-func docutils literal notranslate"><span class="pre">QRS_score()</span></code> computes the standard
+<p><a class="reference internal" href="../api/generated/torch_ecg.utils.QRS_score.html#torch_ecg.utils.QRS_score" title="torch_ecg.utils.QRS_score"><code class="xref py py-func docutils literal notranslate"><span class="pre">QRS_score()</span></code></a> computes the standard
 score (Se/+P/F1) for QRS detectors from reference and detected R-peak
 locations, given as <strong>lists of per-record arrays</strong>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.utils.utils_metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">QRS_score</span>

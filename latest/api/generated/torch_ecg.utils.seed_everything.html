@@ -470,6 +470,7 @@
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../databases.html">torch_ecg.databases</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.base._DataBase.html">_DataBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.PhysioNetDataBase.html">PhysioNetDataBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.NSRRDataBase.html">NSRRDataBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.databases.CPSCDataBase.html">CPSCDataBase</a></li>
@@ -594,6 +595,7 @@
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.adjust_cnn_filter_lengths.html">torch_ecg.utils.adjust_cnn_filter_lengths</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.SizeMixin.html">SizeMixin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.CkptMixin.html">CkptMixin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.utils_nn.make_safe_globals.html">torch_ecg.utils.utils_nn.make_safe_globals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.smooth.html">torch_ecg.utils.smooth</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.resample_irregular_timeseries.html">torch_ecg.utils.resample_irregular_timeseries</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.detect_peaks.html">torch_ecg.utils.detect_peaks</a></li>
@@ -615,6 +617,7 @@
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.generate_weight_mask.html">torch_ecg.utils.generate_weight_mask</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.ECGWaveForm.html">ECGWaveForm</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.ECGWaveFormNames.html">torch_ecg.utils.ECGWaveFormNames</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads.html">torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.overlaps.html">torch_ecg.utils.overlaps</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.validate_interval.html">torch_ecg.utils.validate_interval</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.in_interval.html">torch_ecg.utils.in_interval</a></li>
@@ -630,6 +633,8 @@
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.find_extrema.html">torch_ecg.utils.find_extrema</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.is_intersect.html">torch_ecg.utils.is_intersect</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.max_disjoint_covering.html">torch_ecg.utils.max_disjoint_covering</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.utils_interval.Interval.html">torch_ecg.utils.utils_interval.Interval</a></li>
+<li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.utils_interval.GeneralizedInterval.html">torch_ecg.utils.utils_interval.GeneralizedInterval</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.top_n_accuracy.html">torch_ecg.utils.top_n_accuracy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.confusion_matrix.html">torch_ecg.utils.confusion_matrix</a></li>
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.ovr_confusion_matrix.html">torch_ecg.utils.ovr_confusion_matrix</a></li>
@@ -666,6 +671,7 @@
 <li class="toctree-l2"><a class="reference internal" href="torch_ecg.utils.make_serializable.html">torch_ecg.utils.make_serializable</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="../cfg.html">Configuration</a></li>
 </ul>
 </div>
 </nav></div>
@@ -736,7 +742,7 @@
 <span class="sig-prename descclassname"><span class="pre">torch_ecg.utils.</span></span><span class="sig-name descname"><span class="pre">seed_everything</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/torch_ecg/utils/rng.html#seed_everything"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch_ecg.utils.seed_everything" title="Link to this definition">#</a></dt>
 <dd><p>Seed all random number generators used by <code class="docutils literal notranslate"><span class="pre">torch_ecg</span></code>
 (and by the libraries it relies on).</p>
-<p>This is an alias of <code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULTS.set_seed</span></code>: it (re)creates <code class="docutils literal notranslate"><span class="pre">DEFAULTS.RNG</span></code>
+<p>This is an alias of <a class="reference internal" href="../cfg.html#torch_ecg.cfg.DEFAULTS" title="torch_ecg.cfg.DEFAULTS"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULTS.set_seed</span></code></a>: it (re)creates <code class="docutils literal notranslate"><span class="pre">DEFAULTS.RNG</span></code>
 (<a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.random.Generator</span></code></a>), and seeds the global <code class="docutils literal notranslate"><span class="pre">random</span></code>
 and <code class="docutils literal notranslate"><span class="pre">numpy.random</span></code> states and the <code class="docutils literal notranslate"><span class="pre">torch</span></code> (CPU and CUDA)
 generators.</p>

@@ -536,9 +536,9 @@
                   
   <section id="inside-the-trainer">
 <span id="concepts-training-internals"></span><h1>Inside the trainer<a class="headerlink" href="#inside-the-trainer" title="Link to this heading">#</a></h1>
-<p><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch_ecg.components.trainer</span></code> provides the training loop every
-benchmark builds on. This page describes that loop, together with its
-determinism machinery.</p>
+<p><a class="reference internal" href="../api/generated/torch_ecg.components.BaseTrainer.html#torch_ecg.components.BaseTrainer" title="torch_ecg.components.BaseTrainer"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseTrainer</span></code></a> provides the training loop
+every benchmark builds on. This page describes that loop, together
+with its determinism machinery.</p>
 <section id="anatomy-of-the-training-loop">
 <h2>Anatomy of the training loop<a class="headerlink" href="#anatomy-of-the-training-loop" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">BaseTrainer</span></code> subclasses implement <code class="docutils literal notranslate"><span class="pre">_setup_dataloaders</span></code>,

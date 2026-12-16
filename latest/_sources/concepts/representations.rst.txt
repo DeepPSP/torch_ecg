@@ -14,7 +14,7 @@ Signals: lead-first by default
 A multi-lead signal is a numpy array (or tensor) of shape
 ``(n_leads, n_samples)`` — **lead-first** — matching
 ``(channel, time)`` in PyTorch. The 12-lead order is fixed by
-:class:`~torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads`:
+:data:`~torch_ecg.utils.ecg_arrhythmia_knowledge.Standard12Leads`:
 
 .. code-block:: python
 
@@ -23,9 +23,9 @@ A multi-lead signal is a numpy array (or tensor) of shape
    list(Standard12Leads)
    # ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', ..., 'V6']
 
-Use :func:`~torch_ecg.utils.utils_data.ensure_lead_fmt` when a source
+Use :func:`~torch_ecg.utils.ensure_lead_fmt` when a source
 uses the lead-last layout, and
-:func:`~torch_ecg.utils.utils_data.ensure_siglen` to pad or crop to a
+:func:`~torch_ecg.utils.ensure_siglen` to pad or crop to a
 fixed length:
 
 .. code-block:: python
@@ -43,7 +43,7 @@ of shape ``(n_leads, n_samples)``**, with a per-task ``class_map``
 assigning wave names to integers, e.g. ``{"pwave": 1, "qrs": 2}``.
 Two converters move between masks and explicit waveforms/intervals:
 
-- :func:`~torch_ecg.utils.utils_data.mask_to_intervals` works on a
+- :func:`~torch_ecg.utils.mask_to_intervals` works on a
   **single lead** (a 1-D mask) and returns half-open intervals
   ``[a, b)`` by default (``right_inclusive=True`` switches to ``[a, b]``):
 
@@ -53,9 +53,9 @@ Two converters move between masks and explicit waveforms/intervals:
      mask[10:20] = 1; mask[80:95] = 1; mask[50:60] = 2
      mask_to_intervals(mask, vals=1)        # [[10, 20], [80, 95]]
 
-- :func:`~torch_ecg.utils.utils_data.masks_to_waveforms` converts the
+- :func:`~torch_ecg.utils.masks_to_waveforms` converts the
   full ``(n_leads, n_samples)`` mask into per-lead lists of
-  :class:`~torch_ecg.utils.utils_data.ECGWaveForm` dataclasses, with
+  :class:`~torch_ecg.utils.ECGWaveForm` dataclasses, with
   ``onset``/``offset``/``peak`` indices and a ``duration`` in
   milliseconds:
 
@@ -71,12 +71,11 @@ Intervals and generalized intervals
 An :data:`~torch_ecg.utils.utils_interval.Interval` is a pair
 ``[a, b]``; a :data:`~torch_ecg.utils.utils_interval.GeneralizedInterval`
 is a list of such pairs (a possibly non-contiguous span, e.g. the
-union of all QRS complexes). The
-:mod:`~torch_ecg.utils.utils_interval` module provides the algebra
-over them — :func:`~torch_ecg.utils.utils_interval.intervals_union`,
-:func:`~torch_ecg.utils.utils_interval.generalized_intervals_union`,
-:func:`~torch_ecg.utils.utils_interval.intervals_intersection`,
-:func:`~torch_ecg.utils.utils_interval.generalized_interval_complement`,
+union of all QRS complexes). The interval operations of :ref:`utils`
+provide the algebra over them — :func:`~torch_ecg.utils.intervals_union`,
+:func:`~torch_ecg.utils.generalized_intervals_union`,
+:func:`~torch_ecg.utils.intervals_intersection`,
+:func:`~torch_ecg.utils.generalized_interval_complement`,
 length helpers, and cover-finding utilities — which the dataset
 samplers use to extract training segments around annotated structures.
 
@@ -84,7 +83,7 @@ Labels
 ------
 
 Classification labels are **multi-hot vectors** over the task's
-``classes`` list. :func:`~torch_ecg.utils.utils_data.one_hot_encode`
+``classes`` list. :func:`~torch_ecg.utils.one_hot_encode`
 builds them from class indices, for both the single-label and the
 multi-label case:
 

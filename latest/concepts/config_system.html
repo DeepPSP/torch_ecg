@@ -538,8 +538,8 @@
 <span id="concepts-config-system"></span><h1>The configuration system<a class="headerlink" href="#the-configuration-system" title="Link to this heading">#</a></h1>
 <p>All components of torch_ecg are configured through dictionary-like
 objects. This page explains the three layers of configuration, the
-<code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code> class that carries them, the
-<code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULTS</span></code> object that stores package-wide
+<a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.CFG" title="torch_ecg.cfg.CFG"><code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code></a> class that carries them, the
+<a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.DEFAULTS" title="torch_ecg.cfg.DEFAULTS"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULTS</span></code></a> object that stores package-wide
 settings, and a checkpoint regression that shows why the distinction
 between the layers matters in practice.</p>
 <section id="three-layers-of-configuration">
@@ -557,13 +557,13 @@ architecture itself never reads, such as <code class="docutils literal notransla
 model) — what the model actually consumes: which backbone, its
 building-block parameters, attention and classifier settings.</p></li>
 </ol>
-<p>The outer layer is what <code class="xref py py-meth docutils literal notranslate"><span class="pre">from_checkpoint()</span></code>
+<p>The outer layer is what <a class="reference internal" href="../api/generated/torch_ecg.utils.CkptMixin.html#torch_ecg.utils.CkptMixin.from_checkpoint" title="torch_ecg.utils.CkptMixin.from_checkpoint"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_checkpoint()</span></code></a>
 persists and reloads. Losing the distinction between the outer and
 inner layers is not a cosmetic issue — see the case study below.</p>
 </section>
 <section id="cfg-one-object-two-views">
 <h2><code class="docutils literal notranslate"><span class="pre">CFG</span></code>: one object, two views<a class="headerlink" href="#cfg-one-object-two-views" title="Link to this heading">#</a></h2>
-<p><code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code> subclasses <code class="docutils literal notranslate"><span class="pre">dict</span></code> and mirrors every
+<p><a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.CFG" title="torch_ecg.cfg.CFG"><code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code></a> subclasses <code class="docutils literal notranslate"><span class="pre">dict</span></code> and mirrors every
 entry as an attribute, so both <code class="docutils literal notranslate"><span class="pre">config[&quot;key&quot;]</span></code> and <code class="docutils literal notranslate"><span class="pre">config.key</span></code>
 work and stay in sync:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.cfg</span><span class="w"> </span><span class="kn">import</span> <span class="n">CFG</span>
@@ -597,13 +597,13 @@ the attribute view is gone, and so is recursive isolation. Always use
 </section>
 <section id="defaults-package-wide-settings">
 <h2><code class="docutils literal notranslate"><span class="pre">DEFAULTS</span></code>: package-wide settings<a class="headerlink" href="#defaults-package-wide-settings" title="Link to this heading">#</a></h2>
-<p><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULTS</span></code> is a module-level <code class="docutils literal notranslate"><span class="pre">CFG</span></code> holding the
+<p><a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.DEFAULTS" title="torch_ecg.cfg.DEFAULTS"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULTS</span></code></a> is a module-level <code class="docutils literal notranslate"><span class="pre">CFG</span></code> holding the
 package defaults:</p>
 <ul class="simple">
-<li><p><strong>dtype</strong> — a <code class="xref py py-class docutils literal notranslate"><span class="pre">DTYPE</span></code> dataclass keeping the
+<li><p><strong>dtype</strong> — a <a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.DTYPE" title="torch_ecg.cfg.DTYPE"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTYPE</span></code></a> dataclass keeping the
 numpy/torch/string/<cite>wfdb</cite> integer views of one dtype consistent
 (<code class="docutils literal notranslate"><span class="pre">DEFAULTS.DTYPE.TORCH</span></code>, <code class="docutils literal notranslate"><span class="pre">DEFAULTS.str_dtype</span></code>, …);
-<code class="xref py py-func docutils literal notranslate"><span class="pre">change_dtype()</span></code> switches it globally.</p></li>
+<a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.DEFAULTS.change_dtype" title="torch_ecg.cfg.DEFAULTS.change_dtype"><code class="xref py py-func docutils literal notranslate"><span class="pre">change_dtype()</span></code></a> switches it globally.</p></li>
 <li><p><strong>RNG</strong> — <code class="docutils literal notranslate"><span class="pre">DEFAULTS.RNG</span></code> is the canonical
 <a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.random.Generator</span></code></a> of the package, a <em>single</em> global
 stream that every stochastic component draws from.
@@ -630,12 +630,12 @@ dropped. <code class="docutils literal notranslate"><span class="pre">from_check
 <code class="docutils literal notranslate"><span class="pre">cls(config=...)</span></code>; for any model whose <code class="docutils literal notranslate"><span class="pre">__init__</span></code> reads
 <code class="docutils literal notranslate"><span class="pre">config.classes</span></code>, loading a 0.0.32 checkpoint crashed.</p>
 <p>Version 0.0.34 fixes the asymmetry at the saving side:
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">CkptMixin.save</span></code>
+<a class="reference internal" href="../api/generated/torch_ecg.utils.CkptMixin.html#torch_ecg.utils.CkptMixin.save" title="torch_ecg.utils.CkptMixin.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">CkptMixin.save</span></code></a>
 gained a <code class="docutils literal notranslate"><span class="pre">model_config</span></code> parameter and the trainer passes its full
 <code class="docutils literal notranslate"><span class="pre">model_config</span></code>, so trainer-written checkpoints again contain the
 complete outer config, as the pre-0.0.32 <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> path did.</p>
 <p>The second half of the fix generalizes beyond this case: serializing a config
-requires <code class="xref py py-func docutils literal notranslate"><span class="pre">make_safe_globals()</span></code> to strip
+requires <a class="reference internal" href="../api/generated/torch_ecg.utils.utils_nn.make_safe_globals.html#torch_ecg.utils.utils_nn.make_safe_globals" title="torch_ecg.utils.utils_nn.make_safe_globals"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_safe_globals()</span></code></a> to strip
 values that cannot round-trip (callables, path-like values, …).
 Before the fix these fields <strong>vanished silently</strong> (a checkpoint lost
 its <code class="docutils literal notranslate"><span class="pre">db_dir</span></code> with no trace); now the function emits a

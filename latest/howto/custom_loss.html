@@ -618,9 +618,9 @@ in <code class="docutils literal notranslate"><span class="pre">loss_kw</span></
 <span class="n">TrainCfg</span><span class="o">.</span><span class="n">loss_kw</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="n">pos_weight</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Assign <code class="docutils literal notranslate"><span class="pre">loss_kw</span></code> as a whole.  <code class="docutils literal notranslate"><span class="pre">CFG.update</span></code> merges
-nested dictionaries key by key, so the keywords of the loss that the
-configuration came with would stay next to the new ones:</p>
+<p>Assign <code class="docutils literal notranslate"><span class="pre">loss_kw</span></code> as a whole.  <a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.CFG.update" title="torch_ecg.cfg.CFG.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>
+merges nested dictionaries key by key, so the keywords of the loss
+that the configuration came with would stay next to the new ones:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">dict</span><span class="p">(</span><span class="n">CINC2021TrainCfg</span><span class="o">.</span><span class="n">loss_kw</span><span class="p">)</span>   <span class="c1"># {'gamma_pos': 0, 'gamma_neg': 0.2, 'implementation': 'deep-psp'}</span>
 </pre></div>
 </div>

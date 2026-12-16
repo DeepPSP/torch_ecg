@@ -544,7 +544,7 @@ and the two output conventions present in the codebase.</p>
 <h2>The layering<a class="headerlink" href="#the-layering" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p><strong>Building-block configs</strong> — <a class="reference internal" href="../api/models.html#module-torch_ecg.model_configs" title="torch_ecg.model_configs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch_ecg.model_configs</span></code></a> holds
-ready-made <code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code> objects for every backbone
+ready-made <a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.CFG" title="torch_ecg.cfg.CFG"><code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code></a> objects for every backbone
 family (<code class="docutils literal notranslate"><span class="pre">resnet</span></code>, <code class="docutils literal notranslate"><span class="pre">mobilenet_v1/v2/v3</span></code>, <code class="docutils literal notranslate"><span class="pre">vgg16</span></code>,
 <code class="docutils literal notranslate"><span class="pre">densenet</span></code>, <code class="docutils literal notranslate"><span class="pre">multi_scopic</span></code>, <code class="docutils literal notranslate"><span class="pre">xception</span></code>, <code class="docutils literal notranslate"><span class="pre">regnet</span></code>, plus the
 <code class="docutils literal notranslate"><span class="pre">Transformer</span></code> attention block and classifier/RNN heads), grouped
@@ -620,15 +620,15 @@ is <code class="docutils literal notranslate"><span class="pre">(batch,</span> <
 <p>The classic task models, such as <code class="docutils literal notranslate"><span class="pre">ECG_CRNN</span></code>, return plain
 logit tensors. Newer code — the
 <a class="reference external" href="https://github.com/DeepPSP/torch_ecg/tree/master/benchmarks">benchmarks</a>
-being the reference — wraps model outputs in typed dataclasses from
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">torch_ecg.components.outputs</span></code>
+being the reference — wraps model outputs in typed dataclasses of
+<code class="docutils literal notranslate"><span class="pre">torch_ecg.components.outputs</span></code>
 (<a class="reference internal" href="../api/generated/torch_ecg.components.ClassificationOutput.html#torch_ecg.components.ClassificationOutput" title="torch_ecg.components.outputs.ClassificationOutput"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClassificationOutput</span></code></a>,
 <code class="docutils literal notranslate"><span class="pre">MultiLabelClassificationOutput</span></code>,
 <a class="reference internal" href="../api/generated/torch_ecg.components.WaveDelineationOutput.html#torch_ecg.components.WaveDelineationOutput" title="torch_ecg.components.outputs.WaveDelineationOutput"><code class="xref py py-class docutils literal notranslate"><span class="pre">WaveDelineationOutput</span></code></a>,
 <code class="docutils literal notranslate"><span class="pre">RPeaksDetectionOutput</span></code>, …): fields carry explicit names
 (<code class="docutils literal notranslate"><span class="pre">logits</span></code>, <code class="docutils literal notranslate"><span class="pre">bin_pred</span></code>, <code class="docutils literal notranslate"><span class="pre">pred_classes</span></code>, …), the objects
 support <code class="docutils literal notranslate"><span class="pre">+</span></code> for batching and remain plain
-<code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code> dicts underneath, so checkpoints and
+<a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.CFG" title="torch_ecg.cfg.CFG"><code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code></a> dicts underneath, so checkpoints and
 logging keep working. When writing a new task model, prefer the
 dataclass contract.</p>
 </section>
