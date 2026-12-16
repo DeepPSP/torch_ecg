@@ -2236,7 +2236,17 @@ class StackedLSTM(nn.Sequential, SizeMixin):
         output, _hx = input, hx
         for idx, (name, module) in enumerate(zip(self.__module_names, self)):
             if name == "dp":
-                output = module(output)
+                if isinstance(output, PackedSequence):
+                    # the dropout is applied to the data of the packed sequence,
+                    # which leaves the padding out
+                    output = PackedSequence(
+                        module(output.data),
+                        output.batch_sizes,
+                        output.sorted_indices,
+                        output.unsorted_indices,
+                    )
+                else:
+                    output = module(output)
             elif name == "lstm":
                 if idx > 0:
                     _hx = None

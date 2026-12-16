@@ -696,7 +696,8 @@ def test_stacked_lstm():
 def test_lstm_wrappers_packed_input():
     """A packed sequence is accepted for both values of `return_sequences`."""
     seq_len = SEQ_LEN // 50
-    lengths = [seq_len, seq_len // 2, seq_len // 4]
+    # not sorted, so that the sequences are reordered inside the packed sequence
+    lengths = [seq_len // 2, seq_len, seq_len // 4]
     sample_input = torch.randn(seq_len, len(lengths), IN_CHANNELS).to(DEVICE)
     packed_input = pack_padded_sequence(sample_input, lengths, enforce_sorted=False)
     cases = [
@@ -705,6 +706,8 @@ def test_lstm_wrappers_packed_input():
         (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4]), True),
         (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4], bidirectional=True), False),
         (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4], bidirectional=False), False),
+        (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4], dropouts=0.5, bidirectional=True), True),
+        (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4], dropouts=0.5, bidirectional=True), False),
     ]  # class, keyword arguments, return_sequences
     for cls, kwargs, return_sequences in cases:
         lstm = cls(input_size=IN_CHANNELS, return_sequences=return_sequences, **kwargs).to(DEVICE)
@@ -738,6 +741,25 @@ def test_lstm_wrappers_packed_input():
                 torch.testing.assert_close(output[idx], alone[0])
             else:
                 assert not torch.allclose(output[idx], alone[0])
+
+    # in training mode, the dropout between the LSTM layers is applied
+    # to the data of the packed sequence, where the padding is not
+    lstm = StackedLSTM(
+        input_size=IN_CHANNELS,
+        hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4],
+        dropouts=0.5,
+        bidirectional=True,
+        return_sequences=False,
+    ).to(DEVICE)
+    lstm.train()
+    dropout_inputs = []
+    handle = lstm.dropout_1.register_forward_pre_hook(  # type: ignore
+        lambda module, args: dropout_inputs.append(tuple(args[0].shape))
+    )
+    output = lstm(packed_input)
+    handle.remove()
+    assert output.shape == lstm.compute_output_shape(batch_size=len(lengths))
+    assert dropout_inputs == [(sum(lengths), 2 * IN_CHANNELS * 2)]
 
 
 @torch.no_grad()
