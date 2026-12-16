@@ -103,6 +103,10 @@ Fixed
   of raising ``TypeError`` with ``return_sequences`` False, or with
   dropout between the layers of ``StackedLSTM``, and ``StackedLSTM``
   raises ``ValueError`` for an empty ``hidden_sizes``.
+- ``CRF`` decodes a batch of sequences of different lengths: with a
+  ``mask`` that ends them at different time steps, the decoder raised
+  ``ValueError``. The time steps after the end of a sequence are all
+  zero in its output.
 - ``len`` of a database reader lists the records when they were not
   listed yet, instead of returning 0.
 - Follow the CPSC challenge websites to their new addresses
