@@ -8,10 +8,12 @@ import functools
 import inspect
 import itertools
 import operator
+import warnings
 from typing import Tuple
 
 import pytest
 import torch
+from torch.nn import functional as F
 from torch.nn.utils.rnn import PackedSequence, pack_padded_sequence, pad_packed_sequence
 from tqdm.auto import tqdm
 
@@ -1240,3 +1242,319 @@ def test_ScaledDotProductAttention():
     model.eval()
     query, key, value = [torch.randn(2, 12, 2000) for _ in range(3)]
     assert model(query, key, value).shape == torch.Size([2, 12, 2000])
+
+
+# ------------------------------------------------
+# value checks against plain PyTorch
+#
+# The tests above check the shapes of the outputs. The tests below check the
+# numbers, which is where the LSTM wrappers, with `return_sequences` False,
+# and the decoder of the CRF, with a mask, were wrong while the shapes were
+# right.
+
+
+def _batch_norm_eval(norm: torch.nn.BatchNorm1d, input: torch.Tensor) -> torch.Tensor:
+    """Apply a batch normalization as it behaves in eval mode, by its formula."""
+    return (input - norm.running_mean[None, :, None]) / torch.sqrt(norm.running_var[None, :, None] + norm.eps) * norm.weight[
+        None, :, None
+    ] + norm.bias[None, :, None]
+
+
+@torch.no_grad()
+def test_conv_bn_activation_values():
+    """The operations run in the order of `ordering`, with the convolution asked for."""
+    in_channels = IN_CHANNELS // 2
+    sample_input = torch.randn(3, in_channels, 64).to(DEVICE)
+    grid = itertools.product(
+        [None, "cba", "cab", "bac", "bc", "acb", "ac", "bca", "c"],  # ordering
+        [True, False],  # batch_norm
+        ["relu", None],  # activation
+        [3, 4],  # kernel_size
+        [1, 2],  # stride
+        [1, 2],  # dilation
+        [1, 2],  # groups
+        [None, 1],  # padding
+    )
+    for ordering, batch_norm, activation, kernel_size, stride, dilation, groups, padding in grid:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # `ordering` adjusts itself to the other arguments
+            layer = Conv_Bn_Activation(
+                in_channels=in_channels,
+                out_channels=8,
+                kernel_size=kernel_size,
+                stride=stride,
+                padding=padding,
+                dilation=dilation,
+                groups=groups,
+                batch_norm=batch_norm,
+                activation=activation,
+                ordering=ordering,
+            ).to(DEVICE)
+        layer.eval()
+        expected = sample_input
+        for step in layer.ordering.lower():
+            if step == "c":
+                conv = layer.conv1d
+                expected = F.conv1d(
+                    expected,
+                    conv.weight,
+                    conv.bias,
+                    stride=conv.stride,
+                    padding=conv.padding,
+                    dilation=conv.dilation,
+                    groups=conv.groups,
+                )
+                if stride == 1 and kernel_size % 2 == 0 and layer.ordering.lower() != "c":
+                    expected = F.pad(expected, (1, 0))  # the layer pads an even kernel back, except for the ordering "c"
+            elif step == "b":
+                expected = _batch_norm_eval(layer.batch_norm, expected)
+            else:
+                expected = F.relu(expected)
+        torch.testing.assert_close(layer(sample_input), expected)
+
+
+@torch.no_grad()
+def test_separable_conv_values():
+    """A depthwise convolution, followed by a pointwise one."""
+    sample_input = torch.randn(3, IN_CHANNELS, 64).to(DEVICE)
+    for kernel_size, stride, dilation, padding, depth_multiplier in itertools.product(
+        [3, 4], [1, 2], [1, 2], [None, 1], [1, 2]
+    ):
+        layer = SeparableConv(
+            in_channels=IN_CHANNELS,
+            out_channels=16,
+            kernel_size=kernel_size,
+            stride=stride,
+            padding=padding,
+            dilation=dilation,
+            depth_multiplier=depth_multiplier,
+        ).to(DEVICE)
+        layer.eval()
+        depthwise, pointwise = layer.depthwise_conv, layer.pointwise_conv
+        expected = F.conv1d(
+            sample_input,
+            depthwise.weight,
+            depthwise.bias,
+            stride=depthwise.stride,
+            padding=depthwise.padding,
+            dilation=depthwise.dilation,
+            groups=depthwise.groups,
+        )
+        expected = F.conv1d(expected, pointwise.weight, pointwise.bias, groups=pointwise.groups)
+        torch.testing.assert_close(layer(sample_input), expected)
+
+
+@torch.no_grad()
+def test_down_sample_values():
+    """Each mode does what its name says."""
+    sample_input = torch.randn(3, IN_CHANNELS, 64).to(DEVICE)
+    for mode in ["max", "avg", "conv", "blur", "lp"]:
+        for out_channels in [None, IN_CHANNELS * 2]:
+            layer = DownSample(down_scale=2, in_channels=IN_CHANNELS, out_channels=out_channels, kernel_size=2, mode=mode).to(
+                DEVICE
+            )
+            layer.eval()
+            if mode == "max":
+                expected = F.max_pool1d(sample_input, 2, 2)
+            elif mode == "avg":
+                expected = F.avg_pool1d(sample_input, 2, 2)
+            elif mode == "conv":
+                conv = layer.down_sample
+                expected = F.conv1d(sample_input, conv.weight, conv.bias, stride=conv.stride, groups=conv.groups)
+            elif mode == "blur":
+                blur = layer.down_sample[0] if out_channels is not None else layer.down_sample
+                expected = F.conv1d(F.pad(sample_input, (1, 1), mode="reflect"), blur.filt, stride=2, groups=IN_CHANNELS)
+            else:
+                expected = F.lp_pool1d(sample_input, 2, 2, 2)
+            if out_channels is not None and mode != "conv":
+                conv = layer.down_sample[-1]  # the 1x1 convolution that follows the pooling
+                expected = F.conv1d(expected, conv.weight, conv.bias, groups=conv.groups)
+            torch.testing.assert_close(layer(sample_input), expected)
+
+
+@torch.no_grad()
+def test_blur_pool_values():
+    """A fixed binomial filter, then every `down_scale`-th sample."""
+    sample_input = torch.randn(3, IN_CHANNELS, 64).to(DEVICE)
+    for filt_size, down_scale, pad_type in itertools.product([1, 2, 3, 4, 5], [1, 2], ["reflect", "replicate", "zero"]):
+        layer = BlurPool(down_scale=down_scale, in_channels=IN_CHANNELS, filt_size=filt_size, pad_type=pad_type).to(DEVICE)
+        if filt_size == 1:
+            expected = sample_input[..., ::down_scale]
+        else:
+            left = (filt_size - 1) // 2
+            padded = (
+                F.pad(sample_input, (left, filt_size - 1 - left))
+                if pad_type == "zero"
+                else F.pad(sample_input, (left, filt_size - 1 - left), mode=pad_type)
+            )
+            expected = F.conv1d(padded, layer.filt, stride=down_scale, groups=IN_CHANNELS)
+        torch.testing.assert_close(layer(sample_input), expected)
+
+
+@torch.no_grad()
+def test_anti_alias_conv_values():
+    """A stride-one convolution, followed by a BlurPool when the stride is above one."""
+    sample_input = torch.randn(3, IN_CHANNELS, 64).to(DEVICE)
+    for kernel_size, stride in itertools.product([3, 4], [1, 2, 4]):
+        layer = AntiAliasConv(IN_CHANNELS, 16, kernel_size, stride).to(DEVICE)
+        layer.eval()
+        conv = layer.conv
+        expected = F.conv1d(
+            sample_input, conv.weight, conv.bias, padding=conv.padding, dilation=conv.dilation, groups=conv.groups
+        )
+        if stride > 1:
+            expected = F.conv1d(F.pad(expected, (1, 1), mode="reflect"), layer.aa.filt, stride=stride, groups=16)
+        torch.testing.assert_close(layer(sample_input), expected)
+
+
+@torch.no_grad()
+def test_mlp_values():
+    """Linear layers with their activation, the last activation skipped on request."""
+    sample_input = torch.randn(4, 37).to(DEVICE)
+    functions = {"relu": F.relu, "gelu": F.gelu, "mish": F.mish}
+    for activation, skip_last_activation, bias, dropouts in itertools.product(
+        ["relu", "gelu", "mish"],  # activation
+        [False, True],  # skip_last_activation
+        [True, False],  # bias
+        [0.0, [0.1, 0.2, 0.0]],  # dropouts
+    ):
+        mlp = MLP(
+            in_channels=37,
+            out_channels=[24, 16, 5],
+            activation=activation,
+            bias=bias,
+            dropouts=dropouts,
+            skip_last_activation=skip_last_activation,
+        ).to(DEVICE)
+        mlp.eval()
+        expected = sample_input
+        linear_layers = [module for module in mlp if isinstance(module, torch.nn.Linear)]
+        for idx, linear in enumerate(linear_layers):
+            expected = F.linear(expected, linear.weight, linear.bias)
+            if not (skip_last_activation and idx == len(linear_layers) - 1):
+                expected = functions[activation](expected)
+        torch.testing.assert_close(mlp(sample_input), expected)
+
+
+@torch.no_grad()
+def test_crf_values():
+    """The score, the normalizer and the decoding agree with an enumeration of all tag sequences."""
+    num_tags, seq_len, batch_size = 3, 5, 2
+    lengths = [seq_len, 3]
+    emissions = torch.randn(seq_len, batch_size, num_tags).to(DEVICE)
+    tags = torch.randint(0, num_tags, (seq_len, batch_size)).to(DEVICE)
+    mask = torch.zeros(seq_len, batch_size, dtype=torch.long).to(DEVICE)
+    for idx, length in enumerate(lengths):
+        mask[:length, idx] = 1
+    candidates = {length: list(itertools.product(range(num_tags), repeat=length)) for length in set(lengths)}
+
+    for batch_first in [False, True]:
+        crf = CRF(num_tags=num_tags, batch_first=batch_first).to(DEVICE)
+        for name in ["start_transitions", "end_transitions", "transitions"]:
+            parameter = getattr(crf, name)
+            parameter.copy_(torch.randn_like(parameter))
+
+        def score(sequence, emit):
+            total = crf.start_transitions[sequence[0]] + emit[0, sequence[0]]
+            for i in range(1, len(sequence)):
+                total = total + crf.transitions[sequence[i - 1], sequence[i]] + emit[i, sequence[i]]
+            return total + crf.end_transitions[sequence[-1]]
+
+        for with_mask in [False, True]:
+            used_mask = mask if with_mask else torch.ones_like(mask)
+            if batch_first:
+                emissions_in, tags_in = emissions.permute(1, 0, 2), tags.permute(1, 0)
+                mask_in = used_mask.T
+            else:
+                emissions_in, tags_in, mask_in = emissions, tags, used_mask
+            effective = lengths if with_mask else [seq_len] * batch_size
+
+            expected_scores, expected_normalizers, expected_tags = [], [], []
+            for idx, length in enumerate(effective):
+                scores = torch.stack([score(list(sequence), emissions[:, idx, :]) for sequence in candidates[length]])
+                expected_scores.append(score(tags[:length, idx].tolist(), emissions[:, idx, :]))
+                expected_normalizers.append(torch.logsumexp(scores, dim=0))
+                expected_tags.append(list(candidates[length][int(scores.argmax())]))
+            expected_scores, expected_normalizers = torch.stack(expected_scores), torch.stack(expected_normalizers)
+            torch.testing.assert_close(crf._compute_score(emissions, tags, used_mask), expected_scores)
+            torch.testing.assert_close(crf._compute_normalizer(emissions, used_mask), expected_normalizers)
+            nll = crf.neg_log_likelihood(emissions_in, tags_in, mask_in if with_mask else None, reduction="none")
+            torch.testing.assert_close(nll, expected_normalizers - expected_scores)
+
+            decoded = crf(emissions_in, mask_in if with_mask else None)
+            decoded = decoded.transpose(0, 1) if batch_first else decoded  # (seq_len, batch_size, num_tags)
+            for idx, length in enumerate(effective):
+                assert decoded[:length, idx].argmax(dim=-1).tolist() == expected_tags[idx]
+                assert not decoded[length:, idx].any()  # the time steps after the end of the sequence
+
+
+@torch.no_grad()
+def test_extended_crf_values():
+    """A projection to the tags, then the CRF decoder."""
+    sample_input = torch.randn(6, 3, 16).to(DEVICE)
+    for in_channels, num_tags in [(16, 16), (16, 4)]:
+        layer = ExtendedCRF(in_channels=in_channels, num_tags=num_tags).to(DEVICE)
+        projected = layer.proj(sample_input) if in_channels != num_tags else sample_input
+        assert torch.equal(layer(sample_input), layer.crf(projected))
+
+
+@torch.no_grad()
+def test_attention_values():
+    """Each attention block computes what it stands for."""
+    batch_size, n_channels, seq_len = 3, IN_CHANNELS, 20
+    sample_input = torch.randn(batch_size, n_channels, seq_len).to(DEVICE)
+    channels_last = sample_input.permute(0, 2, 1)
+
+    # squeeze and excitation: one gate per sample and channel, shared by all time steps
+    layer = SEBlock(n_channels, reduction=4).to(DEVICE)
+    layer.eval()
+    ratio = layer(sample_input) / sample_input
+    torch.testing.assert_close(ratio, ratio[:, :, :1].expand_as(ratio))
+
+    # attentive pooling: the time steps summed with their softmax weights
+    layer = AttentivePooling(n_channels).to(DEVICE)
+    layer.eval()
+    scores = layer.contraction(torch.tanh(layer.mid_linear(layer.dropout(channels_last)))).squeeze(-1)
+    torch.testing.assert_close(layer(sample_input), (channels_last * torch.softmax(scores, dim=-1)[..., None]).sum(1))
+
+    # CBAM: a channel gate from the average and the maximum pooling, then a spatial gate
+    layer = CBAMBlock(n_channels, reduction=2).to(DEVICE)
+    layer.eval()
+    gate = torch.sigmoid(layer.channel_gate_mlp(sample_input.mean(-1)) + layer.channel_gate_mlp(sample_input.max(-1)[0]))
+    after_channel_gate = gate[:, :, None] * sample_input
+    concatenated = torch.cat(
+        [after_channel_gate.max(dim=1, keepdim=True)[0], after_channel_gate.mean(dim=1, keepdim=True)], dim=1
+    )
+    torch.testing.assert_close(layer(sample_input), layer.spatial_gate_conv(concatenated) * after_channel_gate)
+
+    # non-local: the input plus a transformation of the attention over the time steps
+    for subsample_length in [1, 2]:
+        layer = NonLocalBlock(n_channels, subsample_length=subsample_length).to(DEVICE)
+        layer.eval()
+        theta = layer.mid_layers["theta"](sample_input).permute(0, 2, 1)
+        phi = layer.mid_layers["phi"](sample_input)
+        g = layer.mid_layers["g"](sample_input).permute(0, 2, 1)
+        attention = torch.softmax(torch.matmul(theta, phi), dim=-1)
+        context = layer.W(torch.matmul(attention, g).permute(0, 2, 1))
+        torch.testing.assert_close(layer(sample_input), sample_input + context)
+
+    # global context: a gate or a bias per sample and channel, from the pooled context
+    for pooling_type, fusion_types in itertools.product(["attn", "avg"], [["add"], ["mul"], ["add", "mul"]]):
+        layer = GlobalContextBlock(n_channels, ratio=2, pooling_type=pooling_type, fusion_types=fusion_types).to(DEVICE)
+        layer.eval()
+        context = layer.spatial_pool(sample_input)
+        expected = sample_input
+        if layer.channel_mul_conv is not None:
+            expected = expected * torch.sigmoid(layer.channel_mul_conv(context))
+        if layer.channel_add_conv is not None:
+            expected = expected + layer.channel_add_conv(context)
+        torch.testing.assert_close(layer(sample_input), expected)
+
+    # self attention: the multi-head attention of PyTorch on the projected input
+    layer = SelfAttention(embed_dim=n_channels, num_heads=2).to(DEVICE)
+    layer.eval()
+    reference = torch.nn.MultiheadAttention(n_channels, 2).to(DEVICE)
+    reference.eval()
+    reference.load_state_dict(layer.mha.state_dict())
+    projected = layer.project(sample_input.permute(2, 0, 1))
+    torch.testing.assert_close(layer(sample_input.permute(2, 0, 1)), reference(projected, projected, projected)[0])
