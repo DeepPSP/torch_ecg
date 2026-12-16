@@ -659,7 +659,7 @@ def test_stacked_lstm():
             input_size=IN_CHANNELS,
             hidden_sizes=hidden_sizes,
             bias=bias,
-            dropout=dropouts,
+            dropouts=dropouts,
             bidirectional=bidirectional,
             return_sequences=return_sequences,
         ).to(DEVICE)
@@ -682,7 +682,7 @@ def test_stacked_lstm():
         input_size=IN_CHANNELS,
         hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4, IN_CHANNELS * 8],
         bias=[True, False, True],
-        dropout=[0.0, 0.2, 0.1],
+        dropouts=[0.0, 0.2, 0.1],
     ).to(DEVICE)
     slstm.eval()
     assert slstm(sample_input).shape == slstm.compute_output_shape(seq_len=SEQ_LEN // 50, batch_size=BATCH_SIZE)
@@ -972,7 +972,7 @@ def test_mlp():
             activation=activation,
             kernel_initializer=kernel_initializer,
             bias=bias,
-            dropout=dropout,
+            dropouts=dropout,
         ).to(DEVICE)
         mlp.eval()
         assert mlp(SAMPLE_INPUT.permute(0, 2, 1)).shape == mlp.compute_output_shape(seq_len=SEQ_LEN, batch_size=BATCH_SIZE)
