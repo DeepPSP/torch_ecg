@@ -107,6 +107,9 @@ Fixed
   ``mask`` that ends them at different time steps, the decoder raised
   ``ValueError``. The time steps after the end of a sequence are all
   zero in its output.
+- ``ATI_CNN_CONFIG`` sets the dropout between its LSTM layers under
+  ``rnn.lstm.dropouts``, the key the models read; ``rnn.lstm.dropout``
+  was read by nothing. The value is the same, so the model is the same.
 - ``len`` of a database reader lists the records when they were not
   listed yet, instead of returning 0.
 - Follow the CPSC challenge websites to their new addresses
