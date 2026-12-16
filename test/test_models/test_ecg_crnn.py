@@ -144,3 +144,58 @@ def test_ati_cnn():
     inp = torch.randn(2, n_leads, 2000).to(DEVICE)
     out = model(inp)
     assert out.shape == model.compute_output_shape(inp.shape[-1], inp.shape[0])
+
+
+@torch.no_grad()
+def test_crnn_lstm_without_sequences():
+    """With `retseq` False, the classifier receives the final hidden state of each direction of the LSTM."""
+    n_leads = 12
+    classes = ["NSR", "AF", "PVC", "LBBB", "RBBB", "PAB", "VFL"]
+    inp = torch.randn(2, n_leads, 2000).to(DEVICE)
+    # the first half of the signal replaced
+    other_inp = inp.clone()
+    other_inp[..., :1000] = torch.randn(2, n_leads, 1000).to(DEVICE)
+
+    for base_config in [ATI_CNN_CONFIG, ECG_CRNN_CONFIG]:
+        for hidden_sizes in [None, [32]]:
+            config = deepcopy(base_config)
+            config.rnn.name = "lstm"  # type: ignore
+            config.rnn.lstm.retseq = False  # type: ignore
+            config.rnn.lstm.bidirectional = True  # type: ignore
+            config.attn.name = "none"  # type: ignore
+            config.global_pool = "none"  # type: ignore
+            if hidden_sizes is not None:
+                config.rnn.lstm.hidden_sizes = hidden_sizes  # type: ignore
+            hidden_size = config.rnn.lstm.hidden_sizes[-1]  # type: ignore
+
+            for model_cls in [ECG_CRNN, ECG_CRNN_v1]:
+                model = model_cls(classes=classes, n_leads=n_leads, config=config).to(DEVICE)
+                model.eval()
+                # (batch_size, channels, seq_len) --> (seq_len, batch_size, channels)
+                rnn_input = model.cnn(inp).permute(2, 0, 1)
+                rnn_output = model.rnn(rnn_input)  # type: ignore
+                features = model.extract_features(inp)
+                out = model(inp)
+                assert rnn_output.shape == (inp.shape[0], 2 * hidden_size)
+                assert features.shape == rnn_output.shape
+                assert out.shape == (inp.shape[0], len(classes))
+                # the classifier takes the output of the LSTM as it is
+                assert torch.equal(out, model.clf(features))  # type: ignore
+                clf_in_features = [module for module in model.clf if isinstance(module, torch.nn.Linear)][0].in_features
+                assert clf_in_features == rnn_output.shape[-1]
+
+                # the final hidden state of each direction of the last LSTM layer of the model
+                sequence, hx = rnn_input, None
+                for module in model.rnn:  # type: ignore
+                    if isinstance(module, torch.nn.LSTM):
+                        sequence, hx = module(sequence)
+                    else:
+                        sequence = module(sequence)
+                h_n = hx[0]
+                assert torch.equal(rnn_output, torch.cat([h_n[-2], h_n[-1]], dim=-1))
+
+                # the backward half changes with the start of the signal;
+                # with one LSTM layer, the state after the last time step,
+                # which it used to be, would not
+                other_rnn_output = model.rnn(model.cnn(other_inp).permute(2, 0, 1))  # type: ignore
+                assert not torch.allclose(rnn_output[..., hidden_size:], other_rnn_output[..., hidden_size:])
