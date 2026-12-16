@@ -2285,6 +2285,14 @@ class AttentionWithContext(nn.Module, SizeMixin):
     """Attention layer with context,
     adapted from entry 0236 of CPSC2018 challenge.
 
+    .. deprecated:: 0.0.34
+        The layer does not attend over the time steps: it sums over the
+        channels instead, ignores `mask`, and leaves its normalized
+        weights unused. Use :class:`AttentivePooling` instead, which
+        sums the time steps with their softmax weights. The class raises
+        a :class:`DeprecationWarning`, and will be removed in a future
+        release.
+
     Parameters
     ----------
     in_channels : int
@@ -2300,6 +2308,11 @@ class AttentionWithContext(nn.Module, SizeMixin):
 
     def __init__(self, in_channels: int, bias: bool = True, initializer: str = "glorot_uniform") -> None:
         super().__init__()
+        warnings.warn(
+            "`AttentionWithContext` is deprecated, and will be removed in a future release: "
+            "it does not attend over the time steps. Use `AttentivePooling` instead.",
+            DeprecationWarning,
+        )
         self.supports_masking = True
         self.init = Initializers[initializer.lower()]
         self.bias = bias

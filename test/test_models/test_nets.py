@@ -799,14 +799,17 @@ def test_attention_with_context():
         ],  # initializer
     )
     for bias, initializer in grid:
-        awc = AttentionWithContext(
-            in_channels=IN_CHANNELS,
-            bias=bias,
-            initializer=initializer,
-        ).to(DEVICE)
+        with pytest.warns(DeprecationWarning, match="`AttentionWithContext` is deprecated"):
+            awc = AttentionWithContext(
+                in_channels=IN_CHANNELS,
+                bias=bias,
+                initializer=initializer,
+            ).to(DEVICE)
         awc.eval()
         assert awc(SAMPLE_INPUT).shape == awc.compute_output_shape(seq_len=SEQ_LEN, batch_size=BATCH_SIZE)
 
+    with pytest.warns(DeprecationWarning, match="`AttentionWithContext` is deprecated"):
+        awc = AttentionWithContext(in_channels=IN_CHANNELS).to(DEVICE)
     with pytest.raises(AssertionError, match="at least one of `seq_len` and `batch_size` must be given"):
         awc.compute_output_shape(seq_len=None, batch_size=None)
 
