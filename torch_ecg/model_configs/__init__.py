@@ -36,7 +36,6 @@ RR_LSTM_CONFIG            :class:`~torch_ecg.models.RR_LSTM` (RR-interval LSTM)
 RR_AF_VANILLA_CONFIG      RR-LSTM head: vanilla
 RR_AF_CRF_CONFIG          RR-LSTM head: CRF
 ATI_CNN_CONFIG            Atari-CNN style small classifier
-ECG_YOLO_CONFIG           YOLO-style detection
 ========================  =========================================================
 
 CNN building blocks (``cnn`` submodule)
@@ -159,7 +158,6 @@ from .ecg_crnn import ECG_CRNN_CONFIG
 from .ecg_seq_lab_net import ECG_SEQ_LAB_NET_CONFIG
 from .ecg_subtract_unet import ECG_SUBTRACT_UNET_CONFIG
 from .ecg_unet import ECG_UNET_VANILLA_CONFIG
-from .ecg_yolo import ECG_YOLO_CONFIG
 from .mlp import linear
 from .rnn import attention, lstm
 from .rr_lstm import RR_AF_CRF_CONFIG, RR_AF_VANILLA_CONFIG, RR_LSTM_CONFIG
@@ -262,7 +260,6 @@ __all__ = [
     "ECG_SEQ_LAB_NET_CONFIG",
     "ECG_SUBTRACT_UNET_CONFIG",
     "ECG_UNET_VANILLA_CONFIG",
-    "ECG_YOLO_CONFIG",
     "RR_AF_CRF_CONFIG",
     "RR_AF_VANILLA_CONFIG",
     "RR_LSTM_CONFIG",
