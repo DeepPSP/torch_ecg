@@ -189,6 +189,16 @@ Fixed
   stayed missing instead of turning into ``False``, since an in-place
   method on a column no longer updates the table it was taken from;
   the filled column is assigned.
+- ``SelfAttention`` no longer raises ``KeyError`` when ``kdim`` or
+  ``vdim`` is given and differs from ``embed_dim``: the value is
+  replaced by ``embed_dim`` with a ``RuntimeWarning``, as the warning
+  says.
+- ``DownSample``: ``padding`` pads the input of the ``"lp"`` mode, as
+  it does for the other modes (it used to be added after the pooling,
+  so that ``compute_output_shape`` did not match the output and the
+  pooled values were shifted); ``compute_output_shape`` of the
+  ``"conv"`` mode no longer counts ``padding``, which the mode does not
+  use; and ``norm`` also accepts a normalization layer, as documented.
 
 `0.0.33 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.32...v0.0.33>`__ - 2026-10-11
 ----------------------------------------------------------------------------------------
