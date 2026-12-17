@@ -531,7 +531,7 @@ class SHHS(NSRRDataBase, PSGDataBaseMixin):
         """
         if isinstance(rec, int):
             rec = self[rec]
-        head_shhs1, head_shhs2v3, head_shhs2v4 = "30000", "30001", "30002"
+        head_shhs1 = "30000"
         tranche, nsrrid, visitnumber = [self.split_rec_name(rec)[k] for k in ["tranche", "nsrrid", "visitnumber"]]
         if visitnumber == "2":
             raise ValueError(

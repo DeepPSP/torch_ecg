@@ -262,7 +262,6 @@ def ensure_siglen(
     else:
         _values = np.array(values, dtype=dtype).copy()
     original_siglen = _values.shape[1]
-    n_leads = _values.shape[0]
 
     if tolerance is None or original_siglen <= siglen * (1 + tolerance):
         if original_siglen >= siglen:

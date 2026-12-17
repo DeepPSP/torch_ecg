@@ -698,7 +698,6 @@ class MITDBDataset(ReprMixin, Dataset):
 
         data, _ = self.ppm(self.reader.load_data(rec), self.config.fs)
         siglen = data.shape[1]
-        rpeaks = self.reader.load_rpeak_indices(rec)
         rhythm_mask = self.reader.load_rhythm_ann(
             rec,
             rhythm_format="mask",

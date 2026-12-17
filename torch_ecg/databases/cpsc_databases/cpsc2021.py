@@ -835,7 +835,7 @@ class CPSC2021(PhysioNetDataBase):
                 _leads
             ), f"number of leads from data of shape ({_data.shape[0]}) does not match the length ({len(_leads)}) of `leads`"
 
-        sf, st = (sampfrom or 0), (sampto or len(_data))
+        sf = sampfrom or 0
 
         if waves:
             if waves.get("p_onsets", None) and waves.get("p_offsets", None):

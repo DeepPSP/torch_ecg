@@ -508,7 +508,6 @@ class LTAFDB(PhysioNetDataBase):
             _leads = leads
         assert all([ld in self.all_leads for ld in _leads])
 
-        lead_indices = [self.all_leads.index(ld) for ld in _leads]
         if data is None:
             _data = self.load_data(
                 rec,

@@ -618,7 +618,6 @@ class CINC2020(PhysioNetDataBase):
         """
         if isinstance(rec, int):
             rec = self[rec]
-        tranche = self._get_tranche(rec)
         ann_fp = self.get_ann_filepath(rec, with_ext=True)
         header_data = Path(ann_fp).read_text().splitlines()
 
@@ -1269,7 +1268,6 @@ class CINC2020(PhysioNetDataBase):
         """
         if isinstance(rec, int):
             rec = self[rec]
-        tranche = self._get_tranche(rec)
         if backend.lower() == "wfdb":
             rec_fp = self.get_data_filepath(rec, with_ext=False)
             wfdb_rec = wfdb.rdrecord(str(rec_fp), physical=False)
@@ -1521,7 +1519,7 @@ def _compute_f_measure(labels: NDArray, outputs: NDArray) -> float:
 
     f_measure = np.zeros(num_classes)
     for k in range(num_classes):
-        tp, fp, fn, tn = A[k, 1, 1], A[k, 1, 0], A[k, 0, 1], A[k, 0, 0]
+        tp, fp, fn = A[k, 1, 1], A[k, 1, 0], A[k, 0, 1]
         if 2 * tp + fp + fn:
             f_measure[k] = float(2 * tp) / float(2 * tp + fp + fn)
         else:
@@ -1561,7 +1559,7 @@ def _compute_beta_measures(labels: NDArray, outputs: NDArray, beta: float) -> Tu
     f_beta_measure = np.zeros(num_classes)
     g_beta_measure = np.zeros(num_classes)
     for k in range(num_classes):
-        tp, fp, fn, tn = A[k, 1, 1], A[k, 1, 0], A[k, 0, 1], A[k, 0, 0]
+        tp, fp, fn = A[k, 1, 1], A[k, 1, 0], A[k, 0, 1]
         if (1 + beta**2) * tp + fp + beta**2 * fn:
             f_beta_measure[k] = float((1 + beta**2) * tp) / float((1 + beta**2) * tp + fp + beta**2 * fn)
         else:

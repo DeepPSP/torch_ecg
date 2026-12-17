@@ -1967,7 +1967,7 @@ def _compute_f_measure(labels: NDArray, outputs: NDArray) -> Tuple[float, NDArra
 
     f_measure = np.zeros(num_classes)
     for k in range(num_classes):
-        tp, fp, fn, tn = A[k, 1, 1], A[k, 1, 0], A[k, 0, 1], A[k, 0, 0]
+        tp, fp, fn = A[k, 1, 1], A[k, 1, 0], A[k, 0, 1]
         if 2 * tp + fp + fn:
             f_measure[k] = float(2 * tp) / float(2 * tp + fp + fn)
         else:
@@ -2010,7 +2010,7 @@ def _compute_beta_measures(labels: NDArray, outputs: NDArray, beta: float) -> Tu
     f_beta_measure = np.zeros(num_classes)
     g_beta_measure = np.zeros(num_classes)
     for k in range(num_classes):
-        tp, fp, fn, tn = A[k, 1, 1], A[k, 1, 0], A[k, 0, 1], A[k, 0, 0]
+        tp, fp, fn = A[k, 1, 1], A[k, 1, 0], A[k, 0, 1]
         if (1 + beta**2) * tp + fp + beta**2 * fn:
             f_beta_measure[k] = float((1 + beta**2) * tp) / float((1 + beta**2) * tp + fp + beta**2 * fn)
         else:

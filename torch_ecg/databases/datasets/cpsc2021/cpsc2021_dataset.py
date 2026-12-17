@@ -807,7 +807,6 @@ class CPSC2021Dataset(ReprMixin, Dataset):
         # data = self.reader.load_data(rec, units="mV")
         data = self.load_preprocessed_data(rec)
         siglen = data.shape[1]
-        rpeaks = self.reader.load_rpeaks(rec)
         af_mask = self.reader.load_af_episodes(rec, fmt="mask")
         forward_len = self.seglen - self.config[self.task].overlap_len
         critical_forward_len = self.seglen - self.config[self.task].critical_overlap_len
