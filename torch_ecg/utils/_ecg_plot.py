@@ -35,7 +35,6 @@ Modified from https://github.com/alphanumericslab/ecg-image-kit/blob/main/codes/
 import os
 import random
 from math import ceil
-from random import randint
 from typing import Dict, List, Literal, Optional, Tuple, Union
 
 import numpy as np
@@ -217,9 +216,6 @@ def ecg_plot(
     import matplotlib.pyplot as plt
     from matplotlib.ticker import AutoMinorLocator
 
-    randindex = randint(0, 99)
-    random_sampler = random.uniform(-0.05, 0.004)
-
     # check if the ecg dict is empty
     if ecg == {}:
         return 0, 0
@@ -288,24 +284,18 @@ def ecg_plot(
         random_colour_index = standard_colours
         color_major = standard_major_colors["colour" + str(random_colour_index)]
         color_minor = standard_minor_colors["colour" + str(random_colour_index)]
-        randcolorindex_grey = randint(0, 24)
         grey_random_color = random.uniform(0, 0.2)
         color_line = (grey_random_color, grey_random_color, grey_random_color)
     else:
-        randcolorindex_red = randint(0, 24)
         major_random_color_sampler_red = random.uniform(0, 0.8)
-        randcolorindex_green = randint(0, 24)
         major_random_color_sampler_green = random.uniform(0, 0.5)
-        randcolorindex_blue = randint(0, 24)
         major_random_color_sampler_blue = random.uniform(0, 0.5)
 
-        randcolorindex_minor = randint(0, 24)
         minor_offset = random.uniform(0, 0.2)
         minor_random_color_sampler_red = major_random_color_sampler_red + minor_offset
         minor_random_color_sampler_green = random.uniform(0, 0.5) + minor_offset
         minor_random_color_sampler_blue = random.uniform(0, 0.5) + minor_offset
 
-        randcolorindex_grey = randint(0, 24)
         grey_random_color = random.uniform(0, 0.2)
         color_major = (major_random_color_sampler_red, major_random_color_sampler_green, major_random_color_sampler_blue)
         color_minor = (minor_random_color_sampler_red, minor_random_color_sampler_green, minor_random_color_sampler_blue)
@@ -332,7 +322,6 @@ def ecg_plot(
     ax.set_xlim(x_min, x_max)
     ax.tick_params(axis="x", colors="white")
     ax.tick_params(axis="y", colors="white")
-    lead_num = 0
 
     # Step size will be number of seconds per sample i.e 1/sampling_rate
     step = 1.0 / sample_rate
@@ -374,8 +363,7 @@ def ecg_plot(
             t1 = ax.text(x_offset + x_gap, y_offset - lead_name_offset - 0.2, leadName, fontsize=lead_fontsize)
 
             if store_text_bbox:
-                renderer1 = fig.canvas.get_renderer()
-                transf = ax.transData.inverted()
+                fig.canvas.get_renderer()
                 bb = t1.get_window_extent()
                 x1 = bb.x0 * resolution / fig.dpi
                 y1 = bb.y0 * resolution / fig.dpi
@@ -389,8 +377,7 @@ def ecg_plot(
                 # Plot dc pulse for 0.2 seconds with 2 trailing and leading zeros to get the pulse
                 t1 = ax.plot(x_range + x_offset + x_gap, dc_pulse + y_offset, linewidth=line_width * 1.5, color=color_line)
                 if bbox:
-                    renderer1 = fig.canvas.get_renderer()
-                    transf = ax.transData.inverted()
+                    fig.canvas.get_renderer()
                     bb = t1[0].get_window_extent()
                     x1, y1 = bb.x0 * resolution / fig.dpi, bb.y0 * resolution / fig.dpi
                     x2, y2 = bb.x1 * resolution / fig.dpi, bb.y1 * resolution / fig.dpi
@@ -405,8 +392,7 @@ def ecg_plot(
                     color=color_line,
                 )
                 if bbox:
-                    renderer1 = fig.canvas.get_renderer()
-                    transf = ax.transData.inverted()
+                    fig.canvas.get_renderer()
                     bb = t1[0].get_window_extent()
                     x1, y1 = bb.x0 * resolution / fig.dpi, bb.y0 * resolution / fig.dpi
                     x2, y2 = bb.x1 * resolution / fig.dpi, bb.y1 * resolution / fig.dpi
@@ -418,8 +404,7 @@ def ecg_plot(
             color=color_line,
         )
         if bbox:
-            renderer1 = fig.canvas.get_renderer()
-            transf = ax.transData.inverted()
+            fig.canvas.get_renderer()
             bb = t1[0].get_window_extent()
             if show_dc_pulse is False or (columns == 4 and (i != 0 and i != 4 and i != 8)):
                 x1, y1 = bb.x0 * resolution / fig.dpi, bb.y0 * resolution / fig.dpi
@@ -431,17 +416,13 @@ def ecg_plot(
 
             lead_bbox.append([x1, y1, x2, y2, 0])
 
-        start_ind = round((x_offset + dc_offset + x_gap) * x_grid_dots / x_grid_size)
-        end_ind = round((x_offset + dc_offset + x_gap + len(ecg[leadName]) * step) * x_grid_dots / x_grid_size)
-
     # Plotting longest lead for 12 seconds
     if full_mode != "None":
         if show_lead_name:
             t1 = ax.text(x_gap, row_height / 2 - lead_name_offset, full_mode, fontsize=lead_fontsize)
 
             if store_text_bbox:
-                renderer1 = fig.canvas.get_renderer()
-                transf = ax.transData.inverted()
+                fig.canvas.get_renderer()
                 bb = t1.get_window_extent(renderer=fig.canvas.renderer)
                 x1 = bb.x0 * resolution / fig.dpi
                 y1 = bb.y0 * resolution / fig.dpi
@@ -458,8 +439,7 @@ def ecg_plot(
             )
 
             if bbox:
-                renderer1 = fig.canvas.get_renderer()
-                transf = ax.transData.inverted()
+                fig.canvas.get_renderer()
                 bb = t1[0].get_window_extent()
                 x1, y1 = bb.x0 * resolution / fig.dpi, bb.y0 * resolution / fig.dpi
                 x2, y2 = bb.x1 * resolution / fig.dpi, bb.y1 * resolution / fig.dpi
@@ -476,8 +456,6 @@ def ecg_plot(
         )
 
         if bbox:
-            renderer1 = fig.canvas.get_renderer()
-            transf = ax.transData.inverted()
             bb = t1[0].get_window_extent()
             if show_dc_pulse is False:
                 x1, y1 = bb.x0 * resolution / fig.dpi, bb.y0 * resolution / fig.dpi
@@ -488,9 +466,6 @@ def ecg_plot(
                 x2 = bb.x1 * resolution / fig.dpi
 
             lead_bbox.append([x1, y1, x2, y2, 1])
-
-        start_ind = round((dc_full_lead_offset + x_gap) * x_grid_dots / x_grid_size)
-        end_ind = round((dc_full_lead_offset + x_gap + len(ecg["full" + full_mode]) * step) * x_grid_dots / x_grid_size)
 
     head, tail = os.path.split(rec_file_name)
     rec_file_name = os.path.join(output_dir, tail)
@@ -539,10 +514,8 @@ def ecg_plot(
     plt.cla()
 
     # margins
-    right = pad_inches * resolution
     left = pad_inches * resolution
     top = pad_inches * resolution
-    bottom = pad_inches * resolution
 
     if store_text_bbox:
         if os.path.exists(os.path.join(output_dir, "text_bounding_box")) is False:
