@@ -226,4 +226,15 @@ class TestCINC2018:
         pass  # NOTE: not implemented yet
 
     def test_plot_ann(self, reader):
-        reader.plot_ann(0)
+        ann = reader.load_ann(0)
+        fig, ax = reader.plot_ann(0)
+        # one band per arousal, from its start to its end, in epochs of 30 s
+        bands = sorted(ax.patches, key=lambda band: band.get_x())
+        intervals = sorted([start, end] for segments in ann["arousals"].values() for start, end in segments)
+        np.testing.assert_allclose([band.get_x() for band in bands], [start / reader.fs / 30 for start, _ in intervals])
+        np.testing.assert_allclose(
+            [band.get_width() for band in bands], [(end - start) / reader.fs / 30 for start, end in intervals]
+        )
+        # one colour per type of arousal, named in the legend
+        labels = [text.get_text() for text in ax.get_legend().get_texts()]
+        assert sorted(labels) == sorted(ann["arousals"].keys())

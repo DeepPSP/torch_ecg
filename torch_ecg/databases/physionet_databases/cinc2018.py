@@ -636,13 +636,19 @@ class CINC2018(PhysioNetDataBase, PSGDataBaseMixin):
         """NOT implemented yet."""
         raise NotImplementedError
 
-    def plot_ann(self, rec: Union[str, int]) -> tuple:
+    def plot_ann(self, rec: Union[str, int], granularity: int = 30) -> tuple:
         """Plot the sleep stage and arousal annotations of the record.
+
+        The sleep stages form the hypnogram. Each arousal is a band across
+        the hypnogram, from its start to its end, coloured by its type;
+        the legend above the plot names the colours.
 
         Parameters
         ----------
         rec : str or int
             Record name or index of the record in :attr:`all_records`.
+        granularity : int, default 30
+            Length of the epochs of the hypnogram, with units in seconds.
 
         Returns
         -------
@@ -651,17 +657,37 @@ class CINC2018(PhysioNetDataBase, PSGDataBaseMixin):
         ax : matplotlib.axes.Axes
             The axes object.
 
-        TODO
-        ----
-        Plot arousals events.
-
         """
+        import matplotlib.pyplot as plt
+        from matplotlib.colors import to_rgba
+        from matplotlib.patches import Patch
+
         ann = self.load_ann(rec)
-        sleep_stages = ann["sleep_stages"]
-        arousals = ann["arousals"]
-        stage_mask = self.sleep_stage_intervals_to_mask(sleep_stages)
-        fig, ax = self.plot_hypnogram(stage_mask)
-        # TODO: plot arousals events
+        stage_mask = self.sleep_stage_intervals_to_mask(ann["sleep_stages"], granularity=granularity)
+        fig, ax = self.plot_hypnogram(stage_mask, granularity=granularity)
+        # the annotations index the signals, while the hypnogram counts epochs of `granularity` seconds
+        sample_to_epoch = 1 / self.fs / granularity
+        cmap = plt.get_cmap("tab20")
+        handles = []
+        for arousal_type, intervals in ann["arousals"].items():
+            position = self.arousal_types.index(arousal_type) if arousal_type in self.arousal_types else len(self.arousal_types)
+            color = cmap(position / len(self.arousal_types))
+            handles.append(Patch(facecolor=to_rgba(color, 0.2), edgecolor=color, label=arousal_type))
+            for start, end in intervals:
+                ax.axvspan(
+                    start * sample_to_epoch, end * sample_to_epoch, facecolor=to_rgba(color, 0.2), edgecolor=color, linewidth=1
+                )
+        if handles:
+            rows = -(-len(handles) // 4)
+            fig.subplots_adjust(top=0.88 - 0.06 * (rows - 1))
+            ax.legend(
+                handles=handles,
+                loc="lower left",
+                bbox_to_anchor=(0, 1.02),
+                ncol=min(len(handles), 4),
+                frameon=False,
+                fontsize=12,
+            )
         return fig, ax
 
     @property
