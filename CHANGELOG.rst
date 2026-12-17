@@ -33,10 +33,18 @@ Added
   layout (``<page>.html`` at the root of the site) as redirects to
   ``latest/``, and the addresses that resolve to nothing get a page of
   their own.
+- ``CINC2018.plot_ann`` plots the arousals: a band across the hypnogram
+  for each of them, coloured by its type, with a legend.
 
 Changed
 ~~~~~~~
 
+- ``MITDB.load_ann`` and ``load_rhythm_ann`` number the rhythm types of
+  a mask by the ``rhythm_types`` they are given, instead of by
+  ``rhythm_types`` of the reader; with the default ``rhythm_types``
+  the mask is unchanged. The RR sequences of the ``rr_lstm`` task of
+  ``MITDBDataset`` follow suit: those computed before have to be
+  computed again (``force_recompute=True``).
 - Rewrite all eight contest examples under ``benchmarks/`` on the
   modern ``torch_ecg`` APIs, runnable as
   ``python -m benchmarks.train_*.train`` with a ``--smoke`` debug
@@ -83,6 +91,13 @@ Removed
 Fixed
 ~~~~~
 
+- ``CPSC2018.get_subject_info`` ignored its ``items`` argument and
+  always returned age and sex; it now returns the requested items, and
+  leaves out the ones it does not have.
+- The ``af_event`` task of ``MITDBDataset`` took AFL for AFIB: the
+  stored rhythm mask numbers the rhythm classes of its config, while
+  the dataset binarized the mask with the numbers of the database
+  reader.
 - ``len`` of a database reader lists the records when they were not
   listed yet, instead of returning 0.
 - Follow the CPSC challenge websites to their new addresses
