@@ -1913,3 +1913,18 @@ def test_conv_block_keeps_the_length():
             in_channels=IN_CHANNELS, out_channels=IN_CHANNELS, kernel_size=2, stride=1, padding=padding, dilation=dilation
         )
         assert block(torch.randn(2, IN_CHANNELS, seq_len)).shape[-1] == expected, (padding, dilation)
+
+
+def test_se_block_initializer():
+    """`kernel_initializer` reaches the linear layers of the squeeze-and-excitation block."""
+    in_channels = 64  # more than the reduction ratio of 16, so that the hidden layer is not empty
+    torch.manual_seed(0)
+    layers = list(SEBlock(in_channels).fc[0])
+    torch.manual_seed(0)
+    initialized_layers = list(SEBlock(in_channels, kernel_initializer="he_normal").fc[0])
+    n_linear = 0
+    for layer, initialized_layer in zip(layers, initialized_layers):
+        if isinstance(layer, torch.nn.Linear):
+            assert not torch.allclose(layer.weight, initialized_layer.weight)
+            n_linear += 1
+    assert n_linear == 2

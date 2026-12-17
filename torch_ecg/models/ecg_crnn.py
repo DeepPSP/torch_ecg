@@ -222,6 +222,7 @@ class ECG_CRNN(nn.Module, CkptMixin, SizeMixin, CitationMixin):
             activation=self.config.clf.activation,  # type: ignore
             bias=self.config.clf.bias,  # type: ignore
             dropouts=self.config.clf.dropouts,  # type: ignore
+            kernel_initializer=self.config.clf.get("kernel_initializer", None),  # type: ignore
             skip_last_activation=True,
         )
 
@@ -593,6 +594,7 @@ class ECG_CRNN_v1(nn.Module, CkptMixin, SizeMixin, CitationMixin):
             activation=self.config.clf.activation,  # type: ignore
             bias=self.config.clf.bias,  # type: ignore
             dropouts=self.config.clf.dropouts,  # type: ignore
+            kernel_initializer=self.config.clf.get("kernel_initializer", None),  # type: ignore
             skip_last_activation=True,
         )
 

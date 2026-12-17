@@ -3204,6 +3204,7 @@ class SEBlock(nn.Module, SizeMixin):
                 kw_activation=self.config.kw_activation,  # type: ignore
                 bias=self.config.bias,  # type: ignore
                 dropouts=self.config.dropouts,  # type: ignore
+                kernel_initializer=self.config.get("kernel_initializer", None),  # type: ignore
                 skip_last_activation=True,
             ),
             nn.Sigmoid(),
