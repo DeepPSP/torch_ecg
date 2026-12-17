@@ -7,6 +7,7 @@ TODO: add more test for error raising
 import functools
 import inspect
 import itertools
+import math
 import operator
 import warnings
 from typing import Tuple
@@ -571,11 +572,11 @@ def test_down_sample():
         [True, False],  # norm
         [None, 5, 11],  # kernel_size
         [None, IN_CHANNELS * 2],  # out_channels
-        # [0, 1, 2],  # padding
-        [0],  # padding, TODO: test padding other than 0
+        [0, 1],  # padding
     )
     for down_scale, mode, norm, kernel_size, out_channels, padding in grid:
-        # print(down_scale, mode, norm, kernel_size, out_channels)
+        if padding > (kernel_size or down_scale) // 2:
+            continue  # a pooling can not pad more than half of its window
         ds = DownSample(
             in_channels=IN_CHANNELS,
             down_scale=down_scale,
@@ -882,6 +883,13 @@ def test_self_attention():
         match="`embed_dim`\\(.+\\) is not divisible by `num_heads`\\(.+\\)",
     ):
         SelfAttention(embed_dim=IN_CHANNELS, num_heads=5)
+
+    # `kdim` and `vdim` other than `embed_dim` are dropped with a warning, not with an error
+    for keyword in ["kdim", "vdim"]:
+        with pytest.warns(RuntimeWarning, match=f"`{keyword}`\\(.+\\) is not equal to `embed_dim`\\(.+\\)"):
+            sa = SelfAttention(embed_dim=IN_CHANNELS, num_heads=4, **{keyword: 8}).to(DEVICE)
+        assert getattr(sa.mha, keyword) == IN_CHANNELS
+        assert sa(sample_input).shape == sa.compute_output_shape(seq_len=SEQ_LEN // 10, batch_size=BATCH_SIZE)
 
 
 @torch.no_grad()
@@ -1558,3 +1566,322 @@ def test_attention_values():
     reference.load_state_dict(layer.mha.state_dict())
     projected = layer.project(sample_input.permute(2, 0, 1))
     torch.testing.assert_close(layer(sample_input.permute(2, 0, 1)), reference(projected, projected, projected)[0])
+
+
+# ------------------------------------------------
+# options that no test had run
+
+
+def _constant(value):
+    """An initializer that sets every weight to a constant."""
+
+    def initialize(tensor):
+        torch.nn.init.constant_(tensor, value)
+
+    return initialize
+
+
+@torch.no_grad()
+def test_normalization_options():
+    """The normalization named by `norm` is the one built, at the place the ordering puts it; a layer is taken as it is."""
+    sample_input = torch.randn(3, IN_CHANNELS, 64).to(DEVICE)
+    with pytest.raises(AssertionError, match="`normalized_shape` must be specified for `LayerNorm`"):
+        Bn_Activation(num_features=IN_CHANNELS, norm="layer_norm")
+    with pytest.raises(ValueError, match="normalization `local_response_norm` not supported yet"):
+        Bn_Activation(num_features=IN_CHANNELS, norm="local_response_norm", kw_norm={"size": IN_CHANNELS // 4})
+    with pytest.raises(ValueError, match="normalization `local_response_norm` not supported yet"):
+        Conv_Bn_Activation(IN_CHANNELS, 16, 5, 1, norm="local_response_norm", kw_bn={"size": IN_CHANNELS // 4})
+
+    for norm, kw_norm, cls in [
+        ("layer_norm", {"normalized_shape": 64}, torch.nn.LayerNorm),
+        ("instance_norm", {}, torch.nn.InstanceNorm1d),
+    ]:
+        ba = Bn_Activation(num_features=IN_CHANNELS, norm=norm, kw_norm=kw_norm, activation="leaky").to(DEVICE)
+        assert isinstance(ba.norm, cls)
+        torch.testing.assert_close(ba(sample_input), F.leaky_relu(ba.norm(sample_input)))
+        for ordering in ["cba", "bca"]:
+            layer = Conv_Bn_Activation(IN_CHANNELS, 16, 5, 1, norm=norm, kw_bn=dict(kw_norm), ordering=ordering).to(DEVICE)
+            assert isinstance(layer.batch_norm, cls)
+            expected = sample_input
+            for step in layer.ordering.lower():
+                if step == "c":
+                    conv = layer.conv1d
+                    expected = F.conv1d(
+                        expected, conv.weight, conv.bias, padding=conv.padding, dilation=conv.dilation, groups=conv.groups
+                    )
+                elif step == "b":
+                    expected = layer.batch_norm(expected)
+                else:
+                    expected = F.leaky_relu(expected)
+            torch.testing.assert_close(layer(sample_input), expected)
+
+    for module in [torch.nn.GroupNorm(2, IN_CHANNELS), torch.nn.LayerNorm(64)]:
+        ba = Bn_Activation(num_features=IN_CHANNELS, norm=module).to(DEVICE)
+        assert ba.norm is module
+    layer = Conv_Bn_Activation(IN_CHANNELS, IN_CHANNELS, 5, 1, norm=torch.nn.GroupNorm(2, IN_CHANNELS)).to(DEVICE)
+    assert layer.batch_norm is not None and isinstance(layer.batch_norm, torch.nn.GroupNorm)
+    layer = Conv_Bn_Activation(IN_CHANNELS, 16, 5, 1, norm=torch.nn.BatchNorm1d(16), activation="relu").to(DEVICE)
+    assert isinstance(layer.batch_norm, torch.nn.BatchNorm1d)
+    expected = F.relu(layer.batch_norm(F.conv1d(sample_input, layer.conv1d.weight, layer.conv1d.bias, padding=2)))
+    torch.testing.assert_close(layer(sample_input), expected)
+
+
+@torch.no_grad()
+def test_callable_initializer():
+    """A callable initializes the weights of the convolution it is given."""
+    for conv_type in [None, "separable"]:
+        layer = Conv_Bn_Activation(IN_CHANNELS, 16, 5, 1, kernel_initializer=_constant(0.5), conv_type=conv_type).to(DEVICE)
+        convolutions = [module for module in layer.modules() if isinstance(module, torch.nn.Conv1d)]
+        assert convolutions and all((conv.weight == 0.5).all() for conv in convolutions)
+    sc = SeparableConv(IN_CHANNELS, 16, 5, 1, kernel_initializer=_constant(0.25)).to(DEVICE)
+    assert (sc.depthwise_conv.weight == 0.25).all() and (sc.pointwise_conv.weight == 0.25).all()
+    with pytest.raises(ValueError, match="initializer `.+` not supported"):
+        SeparableConv(IN_CHANNELS, 16, 5, 1, kernel_initializer="no_such_initializer")
+
+
+@torch.no_grad()
+def test_assign_weights_lead_wise_refuses_different_blocks():
+    """Blocks of a different shape are refused before any weight is copied."""
+    indices = [0, 1, 2, 3, 4, 10]
+    for other in [
+        Conv_Bn_Activation(6, 24, 5, 1, groups=6, norm="group_norm"),  # another kernel size
+        Conv_Bn_Activation(6, 24, 3, 2, groups=6, norm="group_norm"),  # another stride
+        Conv_Bn_Activation(6, 24, 3, 1, groups=6, norm="group_norm", bias=False),  # no bias
+        Conv_Bn_Activation(6, 24, 3, 1, groups=6, norm="group_norm", activation="relu"),  # another ordering
+    ]:
+        cba12 = Conv_Bn_Activation(12, 48, 3, 1, groups=12, norm="group_norm").to(DEVICE)
+        weights_before = cba12.conv1d.weight.clone()
+        with pytest.raises(
+            ValueError,
+            match="`kernel_size` of self and other should be the same|`stride` of self and other|`bias` of self and other|`ordering` of self and other",
+        ):
+            cba12._assign_weights_lead_wise(other.to(DEVICE), indices)
+        assert torch.equal(cba12.conv1d.weight, weights_before)
+
+
+@torch.no_grad()
+def test_multi_conv_without_out_activation():
+    """Without the output activation, the activation is left out where the ordering has it last."""
+    settings = dict(in_channels=8, out_channels=[16, 16], filter_lengths=5, subsample_lengths=[1, 2], activation="relu")
+
+    def has_activation(stack):
+        return [any(isinstance(module, torch.nn.ReLU) for module in block) for block in stack]
+
+    assert has_activation(MultiConv(**settings)) == [True, True]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # the stack keeps its ordering in step with the activation
+        assert has_activation(MultiConv(**settings, out_activation=False)) == [True, False]
+        assert has_activation(MultiConv(**settings, ordering="bac", out_activation=False)) == [False, True]
+    assert has_activation(MultiConv(**settings, ordering="bac")) == [True, True]
+
+
+@torch.no_grad()
+def test_branched_conv_scalar_arguments():
+    """A single number stands for every branch, a sequence gives each branch its own."""
+    sample_input = torch.randn(3, 8, 64).to(DEVICE)
+    settings = dict(in_channels=8, out_channels=[[16, 16], [32]], groups=2)
+    bc = BranchedConv(**settings, filter_lengths=5, subsample_lengths=[1, 2], dilations=3).to(DEVICE)
+    bc.eval()
+    convolutions = [[module.conv1d for module in branch if hasattr(module, "conv1d")] for branch in bc.branches.values()]
+    assert [[(conv.kernel_size[0], conv.stride[0], conv.dilation[0]) for conv in branch] for branch in convolutions] == [
+        [(5, 1, 3), (5, 1, 3)],
+        [(5, 2, 3)],
+    ]
+    out = bc(sample_input)
+    assert [tensor.shape for tensor in out] == bc.compute_output_shape(seq_len=64, batch_size=3)
+    explicit = BranchedConv(**settings, filter_lengths=[5, 5], subsample_lengths=[[1, 1], 2], dilations=[3, 3]).to(DEVICE)
+    explicit.load_state_dict(bc.state_dict())
+    explicit.eval()
+    for tensor, expected in zip(explicit(sample_input), out):
+        torch.testing.assert_close(tensor, expected)
+
+
+@torch.no_grad()
+def test_separable_conv_receptive_field():
+    sc = SeparableConv(IN_CHANNELS, IN_CHANNELS * 4, kernel_size=7, stride=2, dilation=2)
+    assert sc.compute_receptive_field() == compute_receptive_field(kernel_sizes=[7, 1], strides=[2, 1], dilations=[2, 1])
+
+
+@torch.no_grad()
+def test_down_sample_padding():
+    """`padding` pads the input of the downsampling, and the output has the length `compute_output_shape` says."""
+    sample_input = torch.randn(3, IN_CHANNELS, 64).to(DEVICE)
+    for mode, padding, out_channels in itertools.product(["max", "avg", "lp", "conv", "blur"], [0, 1], [None, IN_CHANNELS * 2]):
+        layer = DownSample(
+            down_scale=2, in_channels=IN_CHANNELS, out_channels=out_channels, kernel_size=3, mode=mode, padding=padding
+        ).to(DEVICE)
+        layer.eval()
+        out = layer(sample_input)
+        assert out.shape == layer.compute_output_shape(seq_len=64, batch_size=3), (mode, padding, out_channels)
+        if mode == "max":
+            expected = F.max_pool1d(sample_input, 3, 2, padding)
+        elif mode == "avg":
+            expected = F.avg_pool1d(sample_input, 3, 2, padding)
+        elif mode == "lp":
+            expected = F.lp_pool1d(F.pad(sample_input, (padding, padding)), 2, 3, 2)
+        elif mode == "conv":
+            conv = layer.down_sample
+            expected = F.conv1d(sample_input, conv.weight, conv.bias, stride=conv.stride, groups=conv.groups)
+        else:
+            blur = layer.down_sample[0] if out_channels is not None else layer.down_sample
+            expected = F.conv1d(F.pad(sample_input, (1, 1), mode="reflect"), blur.filt, stride=2, groups=IN_CHANNELS)
+        if out_channels is not None and mode != "conv":
+            conv = layer.down_sample[-1]  # the 1x1 convolution that follows the pooling
+            expected = F.conv1d(expected, conv.weight, conv.bias, groups=conv.groups)
+        torch.testing.assert_close(
+            out, expected, msg=lambda message: f"{mode}, padding={padding}, out_channels={out_channels}: {message}"
+        )
+
+
+@torch.no_grad()
+def test_down_sample_norm():
+    """`norm` is a switch, a class or a layer; the normalization follows the downsampling."""
+    sample_input = torch.randn(3, IN_CHANNELS, 64).to(DEVICE)
+    for out_channels in [None, IN_CHANNELS * 2]:
+        built = out_channels or IN_CHANNELS
+        for norm, cls in [
+            (True, torch.nn.BatchNorm1d),
+            (torch.nn.BatchNorm1d, torch.nn.BatchNorm1d),
+            (torch.nn.InstanceNorm1d, torch.nn.InstanceNorm1d),
+            (torch.nn.BatchNorm1d(built), torch.nn.BatchNorm1d),
+            (torch.nn.GroupNorm(2, built), torch.nn.GroupNorm),
+        ]:
+            layer = DownSample(down_scale=2, in_channels=IN_CHANNELS, out_channels=out_channels, mode="max", norm=norm).to(
+                DEVICE
+            )
+            assert isinstance(layer.batch_normalization, cls)
+            if isinstance(norm, torch.nn.Module):
+                assert layer.batch_normalization is norm
+            else:
+                assert layer.batch_normalization.num_features == built
+            layer.eval()
+            pooled = F.max_pool1d(sample_input, 2, 2)
+            if out_channels is not None:
+                conv = layer.down_sample[-1]  # the 1x1 convolution that follows the pooling
+                pooled = F.conv1d(pooled, conv.weight, conv.bias, groups=conv.groups)
+            torch.testing.assert_close(layer(sample_input), layer.batch_normalization(pooled))
+
+
+@torch.no_grad()
+def test_output_shape_without_length():
+    """`compute_output_shape` answers with `None` for a length it is not given."""
+    sample_input = torch.randn(2, 3, 64).to(DEVICE)
+    for padding in [2, [1, 0], [0, 3]]:
+        zp = ZeroPad1d(padding=padding).to(DEVICE)
+        assert zp.compute_output_shape(batch_size=2, in_channels=3) == (2, 3, None)
+        torch.testing.assert_close(zp(sample_input), F.pad(sample_input, tuple(zp.padding)))
+    for filt_size in [1, 3]:
+        bp = BlurPool(down_scale=2, in_channels=3, filt_size=filt_size).to(DEVICE)
+        assert bp.compute_output_shape(batch_size=2) == (2, 3, None)
+    with pytest.raises(AssertionError, match="at least one of `seq_len`, `batch_size` and `in_channels` must be provided"):
+        ZeroPad1d(padding=2).compute_output_shape()
+
+
+@torch.no_grad()
+def test_scaled_dot_product_attention_values():
+    """Where the mask is 0, a position gets no attention."""
+    torch.manual_seed(0)
+    query, key, value = (torch.randn(2, 5, 8).to(DEVICE) for _ in range(3))
+    attention = _ScaledDotProductAttention()
+    scores = query.matmul(key.transpose(-2, -1)) / math.sqrt(8)
+    torch.testing.assert_close(attention(query, key, value), torch.softmax(scores, dim=-1).matmul(value))
+    for mask in [
+        torch.arange(5).to(DEVICE)[None, None, :] >= 2,  # the last three positions, for every query
+        torch.arange(5).to(DEVICE)[None, :, None] >= 3,  # broadcast over the positions attended to
+        torch.rand(2, 5, 5).to(DEVICE) > 0.5,  # position by position
+    ]:
+        mask = mask.long()
+        torch.testing.assert_close(
+            attention(query, key, value, mask), torch.softmax(scores.masked_fill(mask == 0, -1e9), dim=-1).matmul(value)
+        )
+
+
+@torch.no_grad()
+def test_multi_head_attention_unbatched():
+    """A single sample goes without the batch dimension, in and out."""
+    for batch_first in [False, True]:
+        mha = MultiHeadAttention(embed_dim=IN_CHANNELS, num_heads=4, batch_first=batch_first).to(DEVICE)
+        mha.eval()
+        query = torch.randn(7, IN_CHANNELS).to(DEVICE)
+        key, value = (torch.randn(9, IN_CHANNELS).to(DEVICE) for _ in range(2))
+        attn_output, attn_output_weights = mha(query, key, value)
+        assert (attn_output.shape, attn_output_weights.shape) == mha.compute_output_shape(
+            seq_len=7, batch_size=False, source_seq_len=9
+        )
+
+
+@torch.no_grad()
+def test_seq_lin():
+    """Linear layers with their activation and dropout as `dropouts` says, the last activation skipped on request."""
+    sample_input = torch.randn(4, 37).to(DEVICE)
+    seq_lin = SeqLin(
+        in_channels=37,
+        out_channels=[24, 16, 5],
+        activation="relu",
+        kernel_initializer="he_normal",
+        bias=False,
+        dropouts=[0.1, 0.2, 0.0],
+        skip_last_activation=True,
+    ).to(DEVICE)
+    seq_lin.eval()
+    assert [name for name, _ in seq_lin.named_children()] == [
+        "lin_0",
+        "act_0",
+        "dropout_0",
+        "lin_1",
+        "act_1",
+        "dropout_1",
+        "lin_2",
+    ]
+    expected = sample_input
+    for module in seq_lin:
+        expected = module(expected)  # eval mode: the dropout layers do nothing
+    torch.testing.assert_close(seq_lin(sample_input), expected)
+
+    seq_lin = SeqLin(in_channels=37, out_channels=[5], dropouts=0.5).to(DEVICE)
+    assert [name for name, _ in seq_lin.named_children()] == ["lin_0", "act_0", "dropout_0"]
+
+    with pytest.raises(TypeError, match="`activation` must be a class or str, not an instance"):
+        SeqLin(in_channels=37, out_channels=[5], activation=torch.nn.ReLU())
+    with pytest.raises(ValueError, match="initializer `.+` not supported"):
+        SeqLin(in_channels=37, out_channels=[5], kernel_initializer="no_such_initializer")
+
+
+@torch.no_grad()
+def test_crf_refuses_malformed_inputs():
+    """Inputs that do not fit together are refused before anything is computed."""
+    num_tags, seq_len, batch_size = 5, 6, 2
+    emissions = torch.randn(seq_len, batch_size, num_tags).to(DEVICE)
+    tags = torch.randint(0, num_tags, (seq_len, batch_size)).to(DEVICE)
+    mask = torch.ones(seq_len, batch_size, dtype=torch.long).to(DEVICE)
+    crf = CRF(num_tags=num_tags).to(DEVICE)
+    with pytest.raises(ValueError, match="`emissions` must have dimension of 3"):
+        crf(emissions[0])
+    with pytest.raises(ValueError, match="expected last dimension of `emissions` is `5`"):
+        crf(emissions[..., :4])
+    with pytest.raises(ValueError, match="the first two dimensions of `emissions` and `tags` must match"):
+        crf.neg_log_likelihood(emissions, tags[:4])
+    with pytest.raises(ValueError, match="the first two dimensions of `emissions` and `mask` must match"):
+        crf.neg_log_likelihood(emissions, tags, mask[:4])
+    with pytest.raises(ValueError, match="mask of the first timestep must all be on"):
+        crf.neg_log_likelihood(emissions, tags, torch.cat([torch.zeros_like(mask[:1]), mask[1:]]))
+    crf = CRF(num_tags=num_tags, batch_first=True).to(DEVICE)
+    with pytest.raises(ValueError, match="mask of the first timestep must all be on"):
+        crf.neg_log_likelihood(
+            emissions.permute(1, 0, 2),
+            tags.permute(1, 0),
+            torch.cat([torch.zeros_like(mask[:1]), mask[1:]]).permute(1, 0),
+        )
+
+
+@torch.no_grad()
+def test_space_to_depth_values():
+    """Without a convolution to follow, the output is the input rearranged."""
+    sample_input = torch.randn(2, 3, 100).to(DEVICE)
+    s2d = SpaceToDepth(in_channels=3, out_channels=12, block_size=4).to(DEVICE)
+    assert s2d.out_conv is None
+    out = s2d(sample_input)
+    assert out.shape == s2d.compute_output_shape(seq_len=100, batch_size=2)
+    kept = sample_input[..., : 100 // 4 * 4]
+    for offset in range(4):
+        torch.testing.assert_close(out[:, offset * 3 : (offset + 1) * 3], kept[..., offset::4])

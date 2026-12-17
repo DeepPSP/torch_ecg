@@ -1435,9 +1435,10 @@ class DownSample(nn.Sequential, SizeMixin):
         Number of blocked connections from input channels to output channels.
     padding : int, default 0
         Zero-padding added to both sides of the input.
+        Not used by the ``"conv"`` and ``"blur"`` modes.
     norm : bool or torch.nn.Module, default False
         Whether to use normalization layer (:class:`torch.nn.BatchNorm1d`),
-        or the normalization layer itself.
+        the class of the normalization layer, or the normalization layer itself.
     mode : str, default "max"
         Down sampling mode, one of :attr:`DownSample.__MODES__`.
     **kwargs : dict, optional
@@ -1451,6 +1452,12 @@ class DownSample(nn.Sequential, SizeMixin):
 
     The ``"conv"`` mode is not simply down ``"sampling"``
     if ``group`` != ``in_channels``.
+
+    .. versionchanged:: 0.0.34
+        ``padding`` pads the input of the ``"lp"`` mode, as it does for the
+        other modes (it used to be added after the pooling), ``norm`` also
+        accepts a normalization layer, and ``compute_output_shape`` no longer
+        counts ``padding`` for the ``"conv"`` mode, which does not use it.
 
     """
 
@@ -1567,29 +1574,22 @@ class DownSample(nn.Sequential, SizeMixin):
                     ),
                 )
         elif self.__mode == "lp":
-            if self.__in_channels == self.__out_channels:
-                down_layer = nn.Sequential(
-                    nn.LPPool1d(
-                        norm_type=kwargs.get("norm_type", 2),
-                        kernel_size=self.__kernel_size,
-                        stride=self.__down_scale,
-                    ),
-                    ZeroPad1d(padding=[self.__padding, self.__padding]),
-                )
-            else:
-                down_layer = nn.Sequential(
-                    nn.LPPool1d(
-                        norm_type=kwargs.get("norm_type", 2),
-                        kernel_size=self.__kernel_size,
-                        stride=self.__down_scale,
-                    ),
+            down_layer = nn.Sequential(
+                ZeroPad1d(padding=[self.__padding, self.__padding]),
+                nn.LPPool1d(
+                    norm_type=kwargs.get("norm_type", 2),
+                    kernel_size=self.__kernel_size,
+                    stride=self.__down_scale,
+                ),
+            )
+            if self.__in_channels != self.__out_channels:
+                down_layer.append(
                     nn.Conv1d(
                         self.__in_channels,
                         self.__out_channels,
                         kernel_size=1,
                         groups=self.__groups,
                         bias=False,
-                        padding=self.__padding,
                     ),
                 )
         elif self.__mode == "lse":
@@ -1603,7 +1603,12 @@ class DownSample(nn.Sequential, SizeMixin):
             )
 
         if batch_norm:
-            bn_layer = nn.BatchNorm1d(self.__out_channels) if isinstance(batch_norm, bool) else batch_norm(self.__out_channels)
+            if isinstance(batch_norm, bool):
+                bn_layer = nn.BatchNorm1d(self.__out_channels)
+            elif isinstance(batch_norm, nn.Module):
+                bn_layer = batch_norm
+            else:  # a class, built with the number of output channels
+                bn_layer = batch_norm(self.__out_channels)
             self.add_module(
                 "batch_normalization",
                 bn_layer,
@@ -1645,7 +1650,6 @@ class DownSample(nn.Sequential, SizeMixin):
             out_seq_len = compute_conv_output_shape(
                 input_shape=(batch_size, self.__in_channels, seq_len),
                 stride=self.__down_scale,
-                padding=self.__padding,
             )[-1]
         elif self.__mode == "max":
             out_seq_len = compute_maxpool_output_shape(
@@ -2583,16 +2587,17 @@ class SelfAttention(nn.Module, SizeMixin):
         self.num_heads = head_num
         self.dropout = dropout
         self.bias = bias
-        if kwargs.pop("kdim", self.embed_dim) != self.embed_dim:
+        # `kdim` and `vdim` other than `embed_dim` are dropped: self attention has them equal to `embed_dim`
+        kdim = kwargs.pop("kdim", self.embed_dim)
+        if kdim != self.embed_dim:
             warnings.warn(
-                f"`kdim`({kwargs['kdim']}) is not equal to `embed_dim`({self.embed_dim}), "
-                f"so `kdim` is changed to {self.embed_dim}.",
+                f"`kdim`({kdim}) is not equal to `embed_dim`({self.embed_dim}), " f"so `kdim` is changed to {self.embed_dim}.",
                 RuntimeWarning,
             )
-        if kwargs.pop("vdim", self.embed_dim) != self.embed_dim:
+        vdim = kwargs.pop("vdim", self.embed_dim)
+        if vdim != self.embed_dim:
             warnings.warn(
-                f"`vdim`({kwargs['vdim']}) is not equal to `embed_dim`({self.embed_dim}), "
-                f"so `vdim` is changed to {self.embed_dim}.",
+                f"`vdim`({vdim}) is not equal to `embed_dim`({self.embed_dim}), " f"so `vdim` is changed to {self.embed_dim}.",
                 RuntimeWarning,
             )
         self.mha = nn.MultiheadAttention(
