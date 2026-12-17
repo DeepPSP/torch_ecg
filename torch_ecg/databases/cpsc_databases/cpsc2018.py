@@ -372,6 +372,8 @@ class CPSC2018(CPSCDataBase):
             Record name or index of the record in :attr:`all_records`.
         items : List[str], optional
             Items of the subject information (e.g. sex, age, etc.).
+            If is not None and not empty, only the specified items are returned;
+            items that are not in the subject information are ignored.
 
         Returns
         -------
@@ -380,9 +382,7 @@ class CPSC2018(CPSCDataBase):
 
         """
         if items is None or len(items) == 0:
-            info_items = ["age", "sex"]
-        else:
-            info_items = items
+            items = ["age", "sex"]
 
         if isinstance(rec, int):
             rec = self[rec]
@@ -392,8 +392,7 @@ class CPSC2018(CPSCDataBase):
             "age": data["age"][0, 0][0, 0],
             "sex": data["sex"][0, 0][0],
         }
-
-        return subject_info
+        return {item: value for item, value in subject_info.items() if item in items}
 
     def plot(
         self,
