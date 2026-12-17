@@ -1312,8 +1312,8 @@ def test_conv_bn_activation_values():
                     dilation=conv.dilation,
                     groups=conv.groups,
                 )
-                if stride == 1 and kernel_size % 2 == 0 and layer.ordering.lower() != "c":
-                    expected = F.pad(expected, (1, 0))  # the layer pads an even kernel back, except for the ordering "c"
+                if stride == 1 and (dilation * (kernel_size - 1) + 2 * conv.padding[0]) % 2 == 1:
+                    expected = F.pad(expected, (1, 0))  # one zero in front when the convolution falls one sample short
             elif step == "b":
                 expected = _batch_norm_eval(layer.batch_norm, expected)
             else:
@@ -1885,3 +1885,31 @@ def test_space_to_depth_values():
     kept = sample_input[..., : 100 // 4 * 4]
     for offset in range(4):
         torch.testing.assert_close(out[:, offset * 3 : (offset + 1) * 3], kept[..., offset::4])
+
+
+def test_conv_block_keeps_the_length():
+    """With "same" padding and stride 1, the block has the length of its input, whatever the kernel size, the dilation and the ordering."""
+    for ordering in ["cba", "cb", "ca", "cab", "bac", "bc", "acb", "ac", "bca", "c"]:
+        for kernel_size in [2, 3, 4]:
+            for dilation in [1, 2, 3, 4]:
+                for seq_len in [100, 101]:
+                    block = Conv_Bn_Activation(
+                        in_channels=IN_CHANNELS,
+                        out_channels=IN_CHANNELS * 2,
+                        kernel_size=kernel_size,
+                        stride=1,
+                        dilation=dilation,
+                        norm=True,
+                        activation=None if ordering == "c" else "relu",
+                        ordering=ordering,
+                    )
+                    output = block(torch.randn(2, IN_CHANNELS, seq_len))
+                    assert output.shape[-1] == seq_len, (ordering, kernel_size, dilation, seq_len)
+                    assert list(block.compute_output_shape(seq_len=seq_len, batch_size=2)) == list(output.shape)
+    # a padding given in place of the "same" padding keeps its offset from the length of the input even
+    seq_len = 100
+    for padding, dilation, expected in [(0, 1, seq_len), (2, 2, seq_len + 2), (2, 1, seq_len + 4)]:
+        block = Conv_Bn_Activation(
+            in_channels=IN_CHANNELS, out_channels=IN_CHANNELS, kernel_size=2, stride=1, padding=padding, dilation=dilation
+        )
+        assert block(torch.randn(2, IN_CHANNELS, seq_len)).shape[-1] == expected, (padding, dilation)

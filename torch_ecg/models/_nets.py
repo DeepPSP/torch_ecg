@@ -422,7 +422,17 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
     ----
     If `padding` is not specified (default None),
     then the actual padding used for the convolutional layer is automatically computed
-    to fit the "same" padding (not actually "same" for even kernel sizes).
+    to fit the "same" padding.
+    With ``stride`` 1, the block adds one zero in front of the output of the convolution
+    when its length differs from the length of the input by an odd number,
+    so that the output has the length of the input with the "same" padding:
+    for even kernel sizes, that padding is one zero short when the dilation is odd.
+
+    .. versionchanged:: 0.0.34
+        The zero is added only when the convolution falls one sample short,
+        and also with the ordering ``"c"``. A block with an even kernel and an
+        even dilation used to be one sample longer than its input, and the
+        ordering ``"c"`` one sample shorter.
 
     """
 
@@ -593,10 +603,13 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
             self.__ordering = self.__ordering.replace("a", "")
 
         self.__asymmetric_padding = None
+        # with "same" padding, the convolution falls one sample short of the length of the input
+        # (an even kernel with an odd dilation); one zero in front of its output makes up for it
+        self.__pad_one_zero = self.__stride == 1 and (self.__dilation * (self.__kernel_size - 1) + 2 * self.__padding) % 2 == 1
 
         if self.__ordering in ["cba", "cb", "ca"]:
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
             if bn_layer:
@@ -605,7 +618,7 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
                 self.add_module(act_name, act_layer)  # type: ignore
         elif self.__ordering in ["cab"]:
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
             if act_layer:
@@ -618,14 +631,14 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
             if act_layer:
                 self.add_module(act_name, act_layer)  # type: ignore
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
         elif self.__ordering in ["acb", "ac"]:
             if act_layer:
                 self.add_module(act_name, act_layer)  # type: ignore
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
             if bn_layer:
@@ -634,7 +647,7 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
             if bn_layer:
                 self.add_module("batch_norm", bn_layer)
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
             if act_layer:
@@ -642,6 +655,9 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
         elif self.__ordering in ["c"]:
             # only convolution
             self.add_module("conv1d", conv_layer)
+            if self.__pad_one_zero:
+                self.__asymmetric_padding = (1, 0)
+                self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
         else:
             raise ValueError(f"`ordering` ({self.__ordering}) not supported!")
 
