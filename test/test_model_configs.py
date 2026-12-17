@@ -117,8 +117,6 @@ MODEL_CONFIGS: Dict[str, Tuple[Any, Any, Sequence[Any]]] = {
 # component by component, with `*` standing for any text inside a component.
 # A pattern stands for the key and for everything below it.
 _FREQUENCY = "the frequency the config is set for, kept for `adjust_cnn_filter_lengths`; no model reads it"
-_NOT_PASSED_ON = "the module builds its layers with the default initializer; the key is not passed on"
-_FROM_BLOCKS = "the module takes these settings from its blocks (`block`, `stem`), not from its own level"
 UNREAD_KEYS: Dict[Tuple[str, str], str] = {}
 for _config in [
     "ATI_CNN_CONFIG",
@@ -128,65 +126,6 @@ for _config in [
     "ECG_UNET_VANILLA_CONFIG",
 ]:
     UNREAD_KEYS[(_config, "fs")] = _FREQUENCY
-for _config in ["ECG_CRNN_CONFIG", "ECG_SEQ_LAB_NET_CONFIG", "RR_AF_CRF_CONFIG", "RR_AF_VANILLA_CONFIG", "RR_LSTM_CONFIG"]:
-    UNREAD_KEYS[(_config, "attn.se.kernel_initializer")] = _NOT_PASSED_ON
-for _pattern in [
-    "clf.kernel_initializer",
-    "cnn.resnet*.bias",
-    "cnn.resnet*.increase_channels_method",
-    "cnn.resnet*.kernel_initializer",
-    "cnn.resnet*.kw_activation.inplace",
-    "cnn.resnet_nature_comm*_se.block.attn.kernel_initializer",
-    "cnn.regnet_*.block.attn.kernel_initializer",
-    "cnn.resnext_50_32x4d.bias",
-    "cnn.resnext_50_32x4d.increase_channels_method",
-    "cnn.resnext_50_32x4d.kernel_initializer",
-    "cnn.resnext_50_32x4d.kw_activation.inplace",
-    "cnn.tresnet*.bias",
-    "cnn.tresnet*.increase_channels_method",
-    "cnn.tresnet*.kernel_initializer",
-    "cnn.tresnet*.kw_activation.inplace",
-    "cnn.vgg16*.activation",
-    "cnn.vgg16*.kernel_initializer",
-    "cnn.vgg16*.block.dilation",
-    "cnn.xception*.groups",
-    "cnn.mobilenet_v*.ordering",
-    "cnn.mobilenet_v2.depth_multiplier",
-    "cnn.mobilenet_v3.depth_multiplier",
-    "cnn.multi_scopic*.activation",
-    "cnn.multi_scopic*.bias",
-    "cnn.multi_scopic*.kernel_initializer",
-    "cnn.multi_scopic*.kw_activation.inplace",
-]:
-    UNREAD_KEYS[("ECG_CRNN_CONFIG", _pattern)] = _FROM_BLOCKS if _pattern.startswith("cnn.") else _NOT_PASSED_ON
-for _pattern in [
-    "cnn.resnet.bias",
-    "cnn.resnet.increase_channels_method",
-    "cnn.resnet.kernel_initializer",
-    "cnn.resnet.kw_activation.inplace",
-]:
-    UNREAD_KEYS[("ATI_CNN_CONFIG", _pattern)] = _FROM_BLOCKS
-UNREAD_KEYS[("ATI_CNN_CONFIG", "cnn.resnet.block.attn.kernel_initializer")] = _NOT_PASSED_ON
-for _pattern in ["cnn.vgg16*.activation", "cnn.vgg16*.kernel_initializer"]:
-    UNREAD_KEYS[("ATI_CNN_CONFIG", _pattern)] = _FROM_BLOCKS
-UNREAD_KEYS[("ECG_CRNN_CONFIG", "cnn.resnet_leadwise.expansion")] = _FROM_BLOCKS
-UNREAD_KEYS[("ECG_CRNN_CONFIG", "cnn.resnet_stanford.block.increase_channels_at")] = (
-    "the Stanford block reads neither this key nor the next one"
-)
-UNREAD_KEYS[("ECG_CRNN_CONFIG", "cnn.resnet_stanford.block.num_skip")] = (
-    "the Stanford block reads neither this key nor the previous one"
-)
-UNREAD_KEYS[("ECG_CRNN_CONFIG", "clf.kernel_initializer")] = _NOT_PASSED_ON
-UNREAD_KEYS[("ECG_CRNN_CONFIG", "cnn.vgg16*.block.dilation")] = "the VGG block has no dilation"
-UNREAD_KEYS[("ECG_SEQ_LAB_NET_CONFIG", "clf.kernel_initializer")] = _NOT_PASSED_ON
-for _pattern in [
-    "cnn.multi_scopic*.activation",
-    "cnn.multi_scopic*.bias",
-    "cnn.multi_scopic*.kernel_initializer",
-    "cnn.multi_scopic*.kw_activation.inplace",
-]:
-    UNREAD_KEYS[("ECG_SEQ_LAB_NET_CONFIG", _pattern)] = _FROM_BLOCKS
-UNREAD_KEYS[("RR_AF_CRF_CONFIG", "global_pool_size")] = "a CRF head predicts a sequence, so the global pooling is always off"
 
 
 def _items(node: Any) -> Sequence[Tuple[str, Any]]:
