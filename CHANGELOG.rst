@@ -88,6 +88,8 @@ Removed
   followed the private parsers of wfdb by hand and broke with wfdb 6.2;
   call ``wfdb.rdheader`` instead, which takes a ``pathlib.Path`` as
   well, with the name of the record without the ``.hea`` suffix.
+- Remove ``ECG_YOLO_CONFIG``: the package has no detection model, so
+  nothing could build it.
 
 Fixed
 ~~~~~
