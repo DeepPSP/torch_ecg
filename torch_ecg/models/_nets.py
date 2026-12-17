@@ -2019,10 +2019,20 @@ class BidirectionalLSTM(nn.Module, SizeMixin):
         layer EXCEPT the last layer,
         with dropout probability equal to this value.
     return_sequences : bool, default True
-        If True, returns the the full output sequence,
-        otherwise the last output in the output sequence
+        If True, returns the full output sequence,
+        otherwise the final hidden state of each direction
+        of the last layer, of shape ``(batch_size, 2 * hidden_size)``:
+        the state of the forward direction after the whole sequence,
+        followed by the state of the backward direction
+        after the whole sequence.
     kwargs : dict, optional
         Extra hyper-parameters.
+
+    .. versionchanged:: 0.0.34
+        With `return_sequences` False, the backward half of the output
+        was the state of the backward direction after the last time step
+        only. A model trained with it before gives other outputs now,
+        and has to be trained again.
 
     """
 
@@ -2052,27 +2062,32 @@ class BidirectionalLSTM(nn.Module, SizeMixin):
             bidirectional=True,
         )
 
-    def forward(self, input: Tensor) -> Tensor:
+    def forward(self, input: Union[Tensor, PackedSequence]) -> Union[Tensor, PackedSequence]:
         """Forward pass of the layer.
 
         Parameters
         ----------
-        input : torch.Tensor
+        input : torch.Tensor or torch.nn.utils.rnn.PackedSequence
             Input tensor,
-            of shape ``(seq_len, batch_size, n_channels)``.
+            of shape ``(seq_len, batch_size, n_channels)``,
+            or a packed sequence of the same values.
 
         Returns
         -------
-        torch.Tensor
+        torch.Tensor or torch.nn.utils.rnn.PackedSequence
             Output tensor,
             of shape ``(seq_len, batch_size, 2 * hidden_size)``
             if `return_sequences` is True,
             otherwise of shape ``(batch_size, 2 * hidden_size)``.
+            A packed input is returned packed
+            if `return_sequences` is True.
 
         """
-        output, _ = self.lstm(input)  # seq_len, batch_size, 2 * hidden_size
+        output, (h_n, _) = self.lstm(input)  # seq_len, batch_size, 2 * hidden_size
         if not self.return_sequence:
-            output = output[-1, ...]
+            # batch_size, 2 * hidden_size: the final hidden state
+            # of the forward direction, followed by that of the backward direction
+            output = torch.cat([h_n[-2], h_n[-1]], dim=-1)
         return output
 
     @add_docstring(_COMPUTE_OUTPUT_SHAPE_DOC)
@@ -2105,8 +2120,13 @@ class StackedLSTM(nn.Sequential, SizeMixin):
         If True, each LSTM layer becomes bidirectional,
         otherwise unidirectional.
     return_sequences : bool, default True
-        If True, returns the the full output sequence,
-        otherwise the last output in the output sequence.
+        If True, returns the full output sequence,
+        otherwise the final hidden state of each direction
+        of the last LSTM layer, of shape
+        ``(batch_size, n_directions * hidden_sizes[-1])``:
+        for a bidirectional LSTM, the state of the forward direction
+        after the whole sequence, followed by the state of the backward
+        direction after the whole sequence.
     **kwargs : dict, optional
         Optional keyword arguments.
         Not used currently but kept for future compatibility.
@@ -2117,6 +2137,18 @@ class StackedLSTM(nn.Sequential, SizeMixin):
     2. currently, how to correctly pass the argument `hx`
        between LSTM layers is not known, hence should be careful
        (and not recommended, use `nn.LSTM` and set `num_layers` instead) to use
+    3. With `return_sequences` ``False``, a :class:`~torch.nn.utils.rnn.PackedSequence`
+       input gives the final hidden state of each sequence at its own length,
+       while a padded tensor gives the state after the padding too;
+       pass a packed sequence for sequences of different lengths.
+
+    .. versionchanged:: 0.0.34
+        With `return_sequences` False, the backward half of the output of
+        a bidirectional LSTM was the state of the backward direction after
+        the last time step only, and a :class:`~torch.nn.utils.rnn.PackedSequence`
+        input raised `TypeError`. A model trained with a bidirectional LSTM
+        and `return_sequences` False before gives other outputs now,
+        and has to be trained again.
 
     """
 
@@ -2133,6 +2165,8 @@ class StackedLSTM(nn.Sequential, SizeMixin):
         **kwargs: Any,
     ) -> None:
         super().__init__()
+        if len(hidden_sizes) == 0:
+            raise ValueError("`hidden_sizes` must contain at least one LSTM layer")
         self.__hidden_sizes = hidden_sizes
         self.num_lstm_layers = len(hidden_sizes)
         l_bias = bias if isinstance(bias, Sequence) else list(repeat(bias, self.num_lstm_layers))
@@ -2173,31 +2207,46 @@ class StackedLSTM(nn.Sequential, SizeMixin):
         self,
         input: Union[Tensor, PackedSequence],
         hx: Optional[Tuple[Tensor, Tensor]] = None,
-    ) -> Tensor:
+    ) -> Union[Tensor, PackedSequence]:
         """Forward pass of the layer.
 
         Parameters
         ----------
         input : torch.Tensor or torch.nn.utils.rnn.PackedSequence,
             Input tensor,
-            of shape ``(seq_len, batch_size, n_channels)``.
+            of shape ``(seq_len, batch_size, n_channels)``,
+            or a packed sequence of the same values.
         hx: Tuple[torch.Tensor, torch.Tensor], optional
             Tuple of tensors containing the initial hidden state
-            and the initial cell state.
+            and the initial cell state,
+            passed to the first LSTM layer only.
 
         Returns
         -------
-        torch.Tensor
+        torch.Tensor or torch.nn.utils.rnn.PackedSequence
             Output tensor,
             of shape ``(seq_len, batch_size, n_channels)``
             if `return_sequences` is ``True``,
-            otherwise of shape ``(batch_size, n_channels)``.
+            otherwise of shape ``(batch_size, n_channels)``:
+            the final hidden state of each direction of the last LSTM layer.
+            A packed input is returned packed
+            if `return_sequences` is ``True``.
 
         """
         output, _hx = input, hx
         for idx, (name, module) in enumerate(zip(self.__module_names, self)):
             if name == "dp":
-                output = module(output)
+                if isinstance(output, PackedSequence):
+                    # the dropout is applied to the data of the packed sequence,
+                    # which leaves the padding out
+                    output = PackedSequence(
+                        module(output.data),
+                        output.batch_sizes,
+                        output.sorted_indices,
+                        output.unsorted_indices,
+                    )
+                else:
+                    output = module(output)
             elif name == "lstm":
                 if idx > 0:
                     _hx = None
@@ -2206,8 +2255,14 @@ class StackedLSTM(nn.Sequential, SizeMixin):
         if self.return_sequences:
             final_output = output  # seq_len, batch_size, n_direction * hidden_size
         else:
-            # batch_size, n_direction * hidden_size
-            final_output = output[-1, ...]  # type: ignore
+            h_n = _hx[0]  # type: ignore  # n_directions, batch_size, hidden_size, of the last LSTM layer
+            if self.bidirectional:
+                # batch_size, 2 * hidden_size: the final hidden state
+                # of the forward direction, followed by that of the backward direction
+                final_output = torch.cat([h_n[-2], h_n[-1]], dim=-1)
+            else:
+                # batch_size, hidden_size: the final hidden state of the forward direction
+                final_output = h_n[-1]
         return final_output  # type: ignore
 
     @add_docstring(_COMPUTE_OUTPUT_SHAPE_DOC)

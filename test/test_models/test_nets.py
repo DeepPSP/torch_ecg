@@ -8,9 +8,11 @@ import functools
 import inspect
 import itertools
 import operator
+from typing import Tuple
 
 import pytest
 import torch
+from torch.nn.utils.rnn import PackedSequence, pack_padded_sequence, pad_packed_sequence
 from tqdm.auto import tqdm
 
 from torch_ecg.models._nets import (  # Normalizations,; DeformConv,; "BAMBlock",; "CoordAttention",; "GEBlock",; "SKBlock",; internal
@@ -590,6 +592,22 @@ def test_down_sample():
             ds = DownSample(in_channels=IN_CHANNELS, down_scale=2, mode=mode)
 
 
+def _run_lstm_layers(slstm: StackedLSTM, input: torch.Tensor) -> Tuple[torch.Tensor, Tuple[torch.Tensor, torch.Tensor]]:
+    """Run the LSTM layers and the dropout layers of a `StackedLSTM` one by one.
+
+    Returns what the last LSTM layer returns: its output sequence,
+    with its final hidden state and its final cell state.
+
+    """
+    output, hx = input, None
+    for module in slstm:
+        if isinstance(module, torch.nn.LSTM):
+            output, hx = module(output)
+        else:
+            output = module(output)
+    return output, hx
+
+
 @torch.no_grad()
 def test_bidirectional_lstm():
     grid = itertools.product(
@@ -611,7 +629,15 @@ def test_bidirectional_lstm():
             return_sequences=return_sequences,
         ).to(DEVICE)
         bi_lstm.eval()
-        assert bi_lstm(sample_input).shape == bi_lstm.compute_output_shape(seq_len=SEQ_LEN // 50, batch_size=BATCH_SIZE)
+        output = bi_lstm(sample_input)
+        assert output.shape == bi_lstm.compute_output_shape(seq_len=SEQ_LEN // 50, batch_size=BATCH_SIZE)
+        # the full output sequence,
+        # or the final hidden state of each direction of the last layer
+        sequence, (h_n, _) = bi_lstm.lstm(sample_input)
+        if return_sequences:
+            assert torch.equal(output, sequence)
+        else:
+            assert torch.equal(output, torch.cat([h_n[-2], h_n[-1]], dim=-1))
 
 
 @torch.no_grad()
@@ -633,21 +659,127 @@ def test_stacked_lstm():
             input_size=IN_CHANNELS,
             hidden_sizes=hidden_sizes,
             bias=bias,
-            dropout=dropouts,
+            dropouts=dropouts,
             bidirectional=bidirectional,
             return_sequences=return_sequences,
         ).to(DEVICE)
         slstm.eval()
-        assert slstm(sample_input).shape == slstm.compute_output_shape(seq_len=SEQ_LEN // 50, batch_size=BATCH_SIZE)
+        output = slstm(sample_input)
+        assert output.shape == slstm.compute_output_shape(seq_len=SEQ_LEN // 50, batch_size=BATCH_SIZE)
+        # the full output sequence,
+        # or the final hidden state of each direction of the last LSTM layer,
+        # which, with one direction, is the last time step of the output sequence
+        sequence, (h_n, _) = _run_lstm_layers(slstm, sample_input)
+        if return_sequences:
+            assert torch.equal(output, sequence)
+        elif bidirectional:
+            assert torch.equal(output, torch.cat([h_n[-2], h_n[-1]], dim=-1))
+        else:
+            assert torch.equal(output, sequence[-1])
+            assert torch.equal(output, h_n[-1])
 
     slstm = StackedLSTM(
         input_size=IN_CHANNELS,
         hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4, IN_CHANNELS * 8],
         bias=[True, False, True],
-        dropout=[0.0, 0.2, 0.1],
+        dropouts=[0.0, 0.2, 0.1],
     ).to(DEVICE)
     slstm.eval()
     assert slstm(sample_input).shape == slstm.compute_output_shape(seq_len=SEQ_LEN // 50, batch_size=BATCH_SIZE)
+
+    # no LSTM layer to take the final hidden state from
+    with pytest.raises(ValueError, match="hidden_sizes"):
+        StackedLSTM(input_size=IN_CHANNELS, hidden_sizes=[], return_sequences=False)
+
+
+@torch.no_grad()
+def test_lstm_wrappers_packed_input():
+    """A packed sequence is accepted for both values of `return_sequences`."""
+    seq_len = SEQ_LEN // 50
+    # not sorted, so that the sequences are reordered inside the packed sequence
+    lengths = [seq_len // 2, seq_len, seq_len // 4]
+    sample_input = torch.randn(seq_len, len(lengths), IN_CHANNELS).to(DEVICE)
+    packed_input = pack_padded_sequence(sample_input, lengths, enforce_sorted=False)
+    cases = [
+        (BidirectionalLSTM, dict(hidden_size=IN_CHANNELS * 2), True),
+        (BidirectionalLSTM, dict(hidden_size=IN_CHANNELS * 2), False),
+        (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4]), True),
+        (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4], bidirectional=True), False),
+        (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4], bidirectional=False), False),
+        (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4], dropouts=0.5, bidirectional=True), True),
+        (StackedLSTM, dict(hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4], dropouts=0.5, bidirectional=True), False),
+    ]  # class, keyword arguments, return_sequences
+    for cls, kwargs, return_sequences in cases:
+        lstm = cls(input_size=IN_CHANNELS, return_sequences=return_sequences, **kwargs).to(DEVICE)
+        lstm.eval()
+        output = lstm(packed_input)
+        if return_sequences:
+            assert isinstance(output, PackedSequence)
+            sequence, out_lengths = pad_packed_sequence(output, total_length=seq_len)
+            assert sequence.shape == lstm.compute_output_shape(seq_len=seq_len, batch_size=len(lengths))
+            assert out_lengths.tolist() == lengths
+        else:
+            assert isinstance(output, torch.Tensor)
+            assert output.shape == lstm.compute_output_shape(batch_size=len(lengths))
+            # each sequence has the final hidden state at its own length
+            for idx, length in enumerate(lengths):
+                alone = lstm(sample_input[:length, idx : idx + 1])
+                torch.testing.assert_close(output[idx], alone[0])
+
+    # a padded tensor gives the state after the padding too,
+    # which differs from the state at the end of a shorter sequence
+    padded_input = torch.zeros_like(sample_input)
+    for idx, length in enumerate(lengths):
+        padded_input[:length, idx] = sample_input[:length, idx]
+    for cls, kwargs, _ in cases:
+        lstm = cls(input_size=IN_CHANNELS, return_sequences=False, **kwargs).to(DEVICE)
+        lstm.eval()
+        output = lstm(padded_input)
+        for idx, length in enumerate(lengths):
+            alone = lstm(sample_input[:length, idx : idx + 1])
+            if length == seq_len:
+                torch.testing.assert_close(output[idx], alone[0])
+            else:
+                assert not torch.allclose(output[idx], alone[0])
+
+    # in training mode, the dropout between the LSTM layers is applied
+    # to the data of the packed sequence, where the padding is not
+    lstm = StackedLSTM(
+        input_size=IN_CHANNELS,
+        hidden_sizes=[IN_CHANNELS * 2, IN_CHANNELS * 4],
+        dropouts=0.5,
+        bidirectional=True,
+        return_sequences=False,
+    ).to(DEVICE)
+    lstm.train()
+    dropout_inputs = []
+    handle = lstm.dropout_1.register_forward_pre_hook(  # type: ignore
+        lambda module, args: dropout_inputs.append(tuple(args[0].shape))
+    )
+    output = lstm(packed_input)
+    handle.remove()
+    assert output.shape == lstm.compute_output_shape(batch_size=len(lengths))
+    assert dropout_inputs == [(sum(lengths), 2 * IN_CHANNELS * 2)]
+
+
+@torch.no_grad()
+def test_lstm_final_state_sees_whole_sequence():
+    """With `return_sequences` False, each direction summarizes the whole sequence."""
+    seq_len = SEQ_LEN // 50
+    hidden_size = IN_CHANNELS * 2
+    sample_input = torch.randn(seq_len, BATCH_SIZE, IN_CHANNELS).to(DEVICE)
+    # all time steps but the last change
+    other_input = torch.cat([torch.randn(seq_len - 1, BATCH_SIZE, IN_CHANNELS).to(DEVICE), sample_input[-1:]], dim=0)
+    for lstm in [
+        BidirectionalLSTM(input_size=IN_CHANNELS, hidden_size=hidden_size, return_sequences=False),
+        StackedLSTM(input_size=IN_CHANNELS, hidden_sizes=[hidden_size], bidirectional=True, return_sequences=False),
+    ]:
+        lstm = lstm.eval().to(DEVICE)
+        output = lstm(sample_input)
+        other_output = lstm(other_input)
+        # the backward half is not the state after the last time step,
+        # which is the same for the two inputs
+        assert not torch.allclose(output[..., hidden_size:], other_output[..., hidden_size:])
 
 
 @torch.no_grad()
@@ -840,7 +972,7 @@ def test_mlp():
             activation=activation,
             kernel_initializer=kernel_initializer,
             bias=bias,
-            dropout=dropout,
+            dropouts=dropout,
         ).to(DEVICE)
         mlp.eval()
         assert mlp(SAMPLE_INPUT.permute(0, 2, 1)).shape == mlp.compute_output_shape(seq_len=SEQ_LEN, batch_size=BATCH_SIZE)

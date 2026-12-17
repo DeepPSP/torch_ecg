@@ -83,6 +83,17 @@ Removed
 Fixed
 ~~~~~
 
+- ``BidirectionalLSTM`` and ``StackedLSTM`` return the final hidden
+  state of each direction of the last layer when
+  ``return_sequences`` is False. For a bidirectional LSTM, the
+  backward half of the output was the state after the last time step
+  only; the output of a unidirectional LSTM is unchanged. A model with
+  a bidirectional LSTM and ``retseq=False`` trained before
+  (``ATI_CNN_CONFIG`` is one) gives other outputs now, and has to be
+  trained again. A ``PackedSequence`` input is accepted now, instead
+  of raising ``TypeError`` with ``return_sequences`` False, or with
+  dropout between the layers of ``StackedLSTM``, and ``StackedLSTM``
+  raises ``ValueError`` for an empty ``hidden_sizes``.
 - ``len`` of a database reader lists the records when they were not
   listed yet, instead of returning 0.
 - Follow the CPSC challenge websites to their new addresses
