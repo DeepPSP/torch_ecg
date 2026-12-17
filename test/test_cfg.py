@@ -133,3 +133,82 @@ def test_cfg_deepcopy():
     c3 = pickle.loads(blob)
     assert c3 == c
     assert c3.a.b[1].d == 3
+
+
+def test_cfg_del_removes_both_views():
+    """Deleting a key deletes its attribute with it, and the other way round."""
+    config = CFG()
+    config.a = 1
+    del config.a
+    assert "a" not in config and not hasattr(config, "a")
+    config.b = 2
+    del config["b"]
+    assert "b" not in config and not hasattr(config, "b")
+    # a key without an attribute, set through the dict API alone
+    dict.__setitem__(config, "c", 3)
+    del config.c
+    assert "c" not in config
+    with pytest.raises(AttributeError):
+        del config.d
+    with pytest.raises(KeyError):
+        del config["d"]
+    # `pop` still returns the value, and removes both views
+    config.e = 5
+    assert config.pop("e") == 5
+    assert "e" not in config and not hasattr(config, "e")
+    assert config.pop("e", 0) == 0
+
+
+def test_block_configs_without_activation_keywords():
+    """The `del` statements of the block configs take effect."""
+    from torch_ecg.model_configs.cnn.cpsc import cpsc_block_mish, cpsc_block_swish
+    from torch_ecg.model_configs.cnn.vgg import vgg_block_mish, vgg_block_swish
+
+    for block in [cpsc_block_mish, cpsc_block_swish, vgg_block_mish, vgg_block_swish]:
+        assert "kw_activation" not in block
+
+
+def test_cfg_dict_methods_keep_both_views_together():
+    """`clear`, `popitem`, `setdefault` and `|=` treat a key and its attribute as one."""
+    config = CFG()
+    config.a, config.b = 1, 2
+    config.setdefault("c", 3)
+    assert config.c == 3 and config["c"] == 3
+    assert config.setdefault("c", 4) == 3
+    config |= {"d": 4}
+    assert config.d == 4 and config["d"] == 4
+    assert config.popitem() == ("d", 4)
+    assert "d" not in config and not hasattr(config, "d")
+    config.clear()
+    assert len(config) == 0 and not hasattr(config, "a") and not hasattr(config, "c")
+    with pytest.raises(KeyError):
+        config.popitem()
+
+
+def test_cfg_copy_keeps_both_views():
+    """`copy()` returns a `CFG`, with the keys and the attributes of the original."""
+    from torch_ecg.components.inputs import InputConfig
+    from torch_ecg.components.outputs import ClassificationOutput
+
+    config = CFG(a=CFG(b=[1, 2]), n=1)
+    dict.__setitem__(config, "not an identifier", 2)
+    copied = config.copy()
+    assert type(copied) is CFG
+    assert copied == config
+    assert copied.a.b == [1, 2]
+    # shallow, like `dict.copy`: the values are shared
+    assert copied.a is config.a
+    # a key that has no attribute keeps having none
+    assert "not an identifier" not in vars(copied)
+    copied.c = 3
+    assert "c" not in config
+
+    # subclasses keep their class, also when their `__init__` demands arguments
+    for config in [
+        InputConfig(input_type="waveform", n_channels=12, n_samples=5000),
+        ClassificationOutput(classes=["AF"], pred=np.ones((1, 1)), prob=np.ones((1, 1))),
+    ]:
+        copied = config.copy()
+        assert type(copied) is type(config)
+        assert copied.keys() == config.keys()
+        assert vars(copied).keys() == vars(config).keys()

@@ -56,9 +56,11 @@ with an error rather than silently breaking the container.
 ``copy()`` versus ``deepcopy()``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``CFG`` inherits ``dict.copy``, which returns a **plain ``dict``**:
-the attribute view is gone, and so is recursive isolation. Always use
-:func:`copy.deepcopy` to duplicate a config:
+:meth:`~torch_ecg.cfg.CFG.copy` is shallow, as :meth:`dict.copy` is:
+the copy is a ``CFG`` with both views, but the nested configs are
+those of the original, so changing them changes the original as well.
+:func:`copy.deepcopy` makes a config that shares nothing with the
+original:
 
 .. code-block:: python
 
@@ -66,8 +68,8 @@ the attribute view is gone, and so is recursive isolation. Always use
    from torch_ecg.cfg import CFG
 
    tc = CFG(classes=["AF", "I-AVB"], n_leads=12)
-   tc.copy()           # plain dict — `tc_copy.classes` raises AttributeError
-   deepcopy(tc)        # still a CFG, fully isolated from `tc`
+   tc.copy()           # a CFG, whose `classes` is the list of `tc`
+   deepcopy(tc)        # a CFG, fully isolated from `tc`
 
 ``DEFAULTS``: package-wide settings
 -----------------------------------

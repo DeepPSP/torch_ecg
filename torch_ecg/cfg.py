@@ -9,7 +9,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-from typing import Any, Dict, MutableMapping, Optional, Union
+from typing import Any, Dict, MutableMapping, Optional, Tuple, Union
 
 import numpy as np
 import torch
@@ -173,7 +173,7 @@ class CFG(dict):
             else:
                 dict.__setitem__(self, k, v)
         # Class attributes
-        exclude_fields = ["update", "pop"]
+        exclude_fields = ["update", "pop", "clear", "popitem", "setdefault", "copy"]
         for k in self.__class__.__dict__:
             if not (k.startswith("__") and k.endswith("__")) and k not in exclude_fields:
                 setattr(self, k, getattr(self, k))
@@ -219,6 +219,58 @@ class CFG(dict):
             return value
         raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
 
+    def __delattr__(self, name: str) -> None:
+        """Delete a key together with its attribute, as :meth:`__setattr__` sets them together.
+
+        Without it, ``del config.key`` removed the attribute only, so that
+        ``config.key`` raised :class:`AttributeError` while the key stayed,
+        and ``**config`` went on passing it on.
+        """
+        present = dict.__contains__(self, name)
+        if present:
+            dict.__delitem__(self, name)
+        try:
+            object.__delattr__(self, name)
+        except AttributeError:
+            if not present:
+                raise
+
+    def __delitem__(self, key: Any) -> None:
+        """Delete a key together with its attribute, as :meth:`__delattr__` does."""
+        if not dict.__contains__(self, key):
+            raise KeyError(key)
+        dict.__delitem__(self, key)
+        if isinstance(key, str):
+            try:
+                object.__delattr__(self, key)
+            except AttributeError:
+                pass
+
+    def clear(self) -> None:
+        """Remove all items, their attributes with them."""
+        for key in list(dict.keys(self)):
+            del self[key]
+
+    def popitem(self) -> Tuple[Any, Any]:
+        """Remove the last item, its attribute with it."""
+        if dict.__len__(self) == 0:
+            raise KeyError("dictionary is empty")
+        key = list(dict.keys(self))[-1]
+        value = self[key]
+        del self[key]
+        return key, value
+
+    def setdefault(self, key: Any, default: Optional[Any] = None) -> Any:
+        """Return the value of `key`, setting it to `default` first when `key` is missing."""
+        if key not in self:
+            self[key] = default
+        return self[key]
+
+    def __ior__(self, other: MutableMapping) -> "CFG":
+        """``config |= other``, like :meth:`update`."""
+        self.update(other)
+        return self
+
     def update(self, new_cfg: Optional[MutableMapping] = None, **kwargs: Any) -> None:  # type: ignore
         """The new hierarchical update method.
 
@@ -261,8 +313,10 @@ class CFG(dict):
 
         """
         if key in self:
-            delattr(self, key)
-        return super().pop(key, default)
+            value = self[key]
+            del self[key]  # the key and its attribute together
+            return value
+        return default
 
     def __repr__(self) -> str:
         return repr(
@@ -273,6 +327,24 @@ class CFG(dict):
         return str(
             {k: (v if not callable(v) else f"<callable: {getattr(v, '__name__', type(v).__name__)}>") for k, v in self.items()}
         )
+
+    def copy(self) -> "CFG":
+        """A shallow copy that is a :class:`CFG` again, with both views of the original.
+
+        The values, the nested configs included, are shared with the
+        original, as with :meth:`dict.copy`; :func:`copy.deepcopy` makes
+        an independent config.
+
+        .. versionchanged:: 0.0.34
+            Returns a :class:`CFG` instead of a plain :class:`dict`, whose
+            keys had lost their attributes.
+        """
+        # bypass `__init__` (subclasses may have stricter constructors),
+        # and carry over both views as they are
+        new = self.__class__.__new__(self.__class__)
+        dict.update(new, self)
+        new.__dict__.update(self.__dict__)
+        return new
 
     def __deepcopy__(self, memo: Dict[int, Any]) -> "CFG":
         # bypass `__init__` (subclasses may have stricter constructors,
