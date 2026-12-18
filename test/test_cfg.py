@@ -54,7 +54,7 @@ def test_defaults():
 
 def test_cfg_reserved_keys():
     """Keys that would shadow the dict API must be rejected loudly."""
-    for key in ["keys", "values", "items", "get", "pop", "update", "clear", "copy", "setdefault"]:
+    for key in ["keys", "values", "items", "get", "pop", "update", "clear", "copy", "setdefault", "todict"]:
         with pytest.raises(ValueError, match="reserved"):
             CFG({key: 1})
         c = CFG()
@@ -259,3 +259,23 @@ def test_cfg_or_keeps_both_views():
     merged = input_config | {"n_samples": 10}
     assert type(merged) is InputConfig and merged.n_samples == 10
     assert type({"n_channels": 1} | input_config) is InputConfig
+
+
+def test_cfg_todict():
+    """`todict()` gives plain data, for the libraries that refuse a `CFG`."""
+    array = np.ones((2, 2))
+    config = CFG(a=CFG(b=[1, CFG(c=2)]), n=array, name="x")
+    dict.__setitem__(config, "t", (3, CFG(c=4)))
+    plain = config.todict()
+    assert plain == {"a": {"b": [1, {"c": 2}]}, "n": array, "name": "x", "t": (3, {"c": 4})}
+    assert type(plain) is dict and type(plain["a"]) is dict and type(plain["a"]["b"][1]) is dict
+    assert type(plain["t"]) is tuple
+    # the other values are passed on as they are, and the config is as it was
+    assert plain["n"] is array
+    assert isinstance(config.a.b[1], CFG) and isinstance(config["t"][1], CFG)
+
+    yaml = pytest.importorskip("yaml")
+    config = CFG(a=CFG(b=[1, 2]), name="x")
+    with pytest.raises(yaml.representer.RepresenterError):
+        yaml.safe_dump(config)
+    assert yaml.safe_load(yaml.safe_dump(config.todict())) == config.todict()

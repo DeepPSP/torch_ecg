@@ -78,6 +78,11 @@ entry. One limit: with another subclass of ``dict`` on the left (an
 either side (a ``collections.UserDict`` for one), that class handles
 ``|``, and the result is not a ``CFG``.
 
+To hand a config to code that takes plain data (``yaml.safe_dump`` for
+one, which refuses a ``CFG``), call
+:meth:`~torch_ecg.cfg.CFG.todict`: the nested configs become ``dict``
+as well, the other values are passed on as they are.
+
 ``DEFAULTS``: package-wide settings
 -----------------------------------
 

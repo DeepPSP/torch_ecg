@@ -112,8 +112,9 @@ if not _CACHE_DISABLED:
         pass
 
 
-# keys that would shadow `dict`/`dict`-like API when written onto a `CFG`
-# via either the attribute or the item interface
+# keys that would shadow the `dict` API, or a method of `CFG` that
+# extends it, when written onto a `CFG` via either the attribute or the
+# item interface
 _RESERVED_KEYS = frozenset(
     {
         "clear",
@@ -125,6 +126,7 @@ _RESERVED_KEYS = frozenset(
         "pop",
         "popitem",
         "setdefault",
+        "todict",
         "update",
         "values",
     }
@@ -186,7 +188,7 @@ class CFG(dict):
             else:
                 dict.__setitem__(self, k, v)
         # Class attributes
-        exclude_fields = ["update", "pop", "clear", "popitem", "setdefault", "copy"]
+        exclude_fields = ["update", "pop", "clear", "popitem", "setdefault", "copy", "todict"]
         for k in self.__class__.__dict__:
             if not (k.startswith("__") and k.endswith("__")) and k not in exclude_fields:
                 setattr(self, k, getattr(self, k))
@@ -396,6 +398,29 @@ class CFG(dict):
         dict.update(new, self)
         new.__dict__.update(self.__dict__)
         return new
+
+    def todict(self) -> dict:
+        """The config as a plain :class:`dict`, the nested configs included.
+
+        A nested :class:`dict` becomes a plain :class:`dict` in the same
+        way, a list or a tuple of them a list or a tuple of such dicts;
+        the other values are passed on as they are, arrays and functions
+        for example. A library that takes plain data, ``yaml.safe_dump``
+        for one, accepts the result, where it refuses a :class:`CFG`.
+
+        .. versionadded:: 0.0.34
+        """
+
+        def plain(value: Any) -> Any:
+            if isinstance(value, dict):
+                return {key: plain(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [plain(item) for item in value]
+            if isinstance(value, tuple):
+                return tuple(plain(item) for item in value)
+            return value
+
+        return plain(self)
 
     def __deepcopy__(self, memo: Dict[int, Any]) -> "CFG":
         # bypass `__init__` (subclasses may have stricter constructors,
