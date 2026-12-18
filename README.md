@@ -1,6 +1,6 @@
 # [torch_ecg](https://github.com/DeepPSP/torch_ecg/)
 
-[![pytest](https://github.com/DeepPSP/torch_ecg/actions/workflows/run-pytest.yml/badge.svg?branch=dev)](https://github.com/DeepPSP/torch_ecg/actions/workflows/run-pytest.yml)
+[![pytest](https://github.com/DeepPSP/torch_ecg/actions/workflows/run-pytest.yml/badge.svg?branch=master)](https://github.com/DeepPSP/torch_ecg/actions/workflows/run-pytest.yml)
 [![codeql](https://github.com/DeepPSP/torch_ecg/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/DeepPSP/torch_ecg/actions/workflows/codeql-analysis.yml)
 [![formatting](https://github.com/DeepPSP/torch_ecg/actions/workflows/check-formatting.yml/badge.svg)](https://github.com/DeepPSP/torch_ecg/actions/workflows/check-formatting.yml)
 [![codecov](https://codecov.io/gh/DeepPSP/torch_ecg/branch/master/graph/badge.svg?token=9YOPZ8GREA)](https://codecov.io/gh/DeepPSP/torch_ecg)
@@ -14,7 +14,7 @@ ECG Deep Learning Framework Implemented using PyTorch.
 
 Documentation (under development):
 
-- [GitHub Pages](https://deeppsp.github.io/torch_ecg/)  [![gh-page status](https://github.com/DeepPSP/torch_ecg/actions/workflows/docs-publish.yml/badge.svg?branch=doc)](https://github.com/DeepPSP/torch_ecg/actions/workflows/docs-publish.yml)
+- [GitHub Pages](https://deeppsp.github.io/torch_ecg/)  [![gh-page status](https://github.com/DeepPSP/torch_ecg/actions/workflows/docs-publish.yml/badge.svg?branch=master)](https://github.com/DeepPSP/torch_ecg/actions/workflows/docs-publish.yml)
 - [latest version](https://deep-psp.tech/torch-ecg-docs-dev/)
 
 The system design is depicted as follows
@@ -56,7 +56,7 @@ The system design is depicted as follows
 
 ## Installation
 
-`torch_ecg` requires Python 3.6+ and is available through pip:
+`torch_ecg` requires Python 3.11+ and is available through pip:
 
 ```bash
 python -m pip install torch-ecg
@@ -83,7 +83,7 @@ python -m pip install git+https://github.com/DeepPSP/torch_ecg.git
 <details>
 <summary>Click to expand!</summary>
 
-Augmenters are classes (subclasses of `torch` `Module`) that perform data augmentation in a uniform way and are managed by the [`AugmenterManager`](torch_ecg/augmenters/augmenter_manager.py) (also a subclass of `torch` `Module`). Augmenters and the manager share a common signature of the `formward` method:
+Augmenters are classes (subclasses of `torch` `Module`) that perform data augmentation in a uniform way and are managed by the [`AugmenterManager`](torch_ecg/augmenters/augmenter_manager.py) (also a subclass of `torch` `Module`). Augmenters and the manager share a common signature of the `forward` method:
 
 ```python
 forward(self, sig:Tensor, label:Optional[Tensor]=None, *extra_tensors:Sequence[Tensor], **kwargs:Any) -> Tuple[Tensor, ...]:
@@ -98,7 +98,7 @@ The following augmenters are implemented:
 5. random masking
 6. random renormalize
 7. stretch-or-compress (scaling)
-8. label smooth (not actually for data augmentation, but has simimlar behavior)
+8. label smooth (not actually for data augmentation, but has similar behavior)
 
 Usage example (this example uses all augmenters except cutmix, each with default config):
 
@@ -134,7 +134,23 @@ Augmenters can be stochastic along the batch dimension and (or) the channel dime
 <details>
 <summary>Click to expand!</summary>
 
-Also [preprecessors](torch_ecg/_preprocessors) acting on `numpy` `array`s. Similarly, preprocessors are monitored by a manager
+Preprocessors of `torch` `Tensor`s are monitored by a manager:
+
+```python
+import torch
+from torch_ecg.cfg import CFG
+from torch_ecg.preprocessors import PreprocManager
+
+config = CFG(
+    random=False,
+    bandpass={"fs": 500},
+    normalize={},
+)
+ppm = PreprocManager.from_config(config)
+sig = ppm(torch.rand(2, 12, 8000))
+```
+
+Another set of preprocessors acts on `numpy` `array`s ([`torch_ecg/_preprocessors`](torch_ecg/_preprocessors)), with a manager of the same name; the sampling frequency is passed along with the signal:
 
 ```python
 import torch
@@ -148,8 +164,7 @@ config = CFG(
     normalize={},
 )
 ppm = PreprocManager.from_config(config)
-sig = torch.rand(12,80000).numpy()
-sig, fs = ppm(sig, 200)
+sig, fs = ppm(torch.rand(12, 80000).numpy(), 200)
 ```
 
 The following preprocessors are implemented
@@ -159,7 +174,7 @@ The following preprocessors are implemented
 3. bandpass
 4. resample
 
-For more examples, see the [README file](torch_ecg/preprocessors/README.md)) of the `preprecessors` module.
+For more examples, see the [README file](torch_ecg/preprocessors/README.md) of the `preprocessors` module.
 
 :point_right: [Back to TOC](#torch_ecg)
 
@@ -170,33 +185,38 @@ For more examples, see the [README file](torch_ecg/preprocessors/README.md)) of 
 <details>
 <summary>Click to expand!</summary>
 
-This module include classes that manipulate the io of the ECG signals and labels in an ECG database, and maintains metadata (statistics, paths, plots, list of records, etc.) of it. This module is migrated and improved from [DeepPSP/database_reader](https://github.com/DeepPSP/database_reader)
+This module includes classes that manipulate the io of the ECG signals and labels in an ECG database, and maintains metadata (statistics, paths, plots, list of records, etc.) of it. This module is migrated and improved from [DeepPSP/database_reader](https://github.com/DeepPSP/database_reader)
 
-After migration, all should be tested again, the progression:
+Every reader has a test module under [`test/test_databases`](test/test_databases); the tests download the real database, and are skipped when it is not accessible:
 
 | Database      | Source                                                           | Tested             |
 | ------------- | ---------------------------------------------------------------- | ------------------ |
 | AFDB          | [PhysioNet](https://physionet.org/content/afdb/1.0.0/)           | :heavy_check_mark: |
-| ApneaECG      | [PhysioNet](https://physionet.org/content/apnea-ecg/1.0.0/)      | :x:                |
-| CinC2017      | [PhysioNet](https://physionet.org/content/challenge-2017/1.0.0/) | :x:                |
-| CinC2018      | [PhysioNet](https://physionet.org/content/challenge-2018/1.0.0/) | :x:                |
+| ApneaECG      | [PhysioNet](https://physionet.org/content/apnea-ecg/1.0.0/)      | :heavy_check_mark: |
+| CinC2017      | [PhysioNet](https://physionet.org/content/challenge-2017/1.0.0/) | :heavy_check_mark: |
+| CinC2018      | [PhysioNet](https://physionet.org/content/challenge-2018/1.0.0/) | :heavy_check_mark: |
 | CinC2020      | [PhysioNet](https://physionet.org/content/challenge-2020/1.0.1/) | :heavy_check_mark: |
 | CinC2021      | [PhysioNet](https://physionet.org/content/challenge-2021/1.0.2/) | :heavy_check_mark: |
-| LTAFDB        | [PhysioNet](https://physionet.org/content/ltafdb/1.0.0/)         | :x:                |
+| LTAFDB        | [PhysioNet](https://physionet.org/content/ltafdb/1.0.0/)         | :heavy_check_mark: |
 | LUDB          | [PhysioNet](https://physionet.org/content/ludb/1.0.1/)           | :heavy_check_mark: |
 | MITDB         | [PhysioNet](https://physionet.org/content/mitdb/1.0.0/)          | :heavy_check_mark: |
-| SHHS          | [NSRR](https://sleepdata.org/datasets/shhs)                      | :x:                |
+| PTBXL         | [PhysioNet](https://physionet.org/content/ptb-xl/1.0.3/)        | :heavy_check_mark: |
+| QTDB          | [PhysioNet](https://physionet.org/content/qtdb/1.0.0/)           | :heavy_check_mark: |
+| SHHS          | [NSRR](https://sleepdata.org/datasets/shhs)                      | :heavy_check_mark: |
 | CPSC2018      | [CPSC](https://www.pastconf.com/icbeb/2018/Challenge.html)       | :heavy_check_mark: |
 | CPSC2019      | [CPSC](https://www.pastconf.com/icbeb/2019/Challenge.html)       | :heavy_check_mark: |
 | CPSC2020      | [CPSC](https://www.pastconf.com/icbeb/2020/CSPC2020.html)        | :heavy_check_mark: |
 | CPSC2021      | [CPSC](https://www.pastconf.com/icbeb/2021/CPSC2021.html)        | :heavy_check_mark: |
 | SPH           | [Figshare](https://doi.org/10.6084/m9.figshare.c.5779802.v1)     | :heavy_check_mark: |
+| CACHET-CADB   | [DTU](https://data.dtu.dk/articles/dataset/CACHET-CADB/14547264) | :heavy_check_mark: |
 
-NOTE that these classes should not be confused with a `torch` `Dataset`, which is strongly related to the task (or the model). However, one can build `Dataset`s based on these classes, for example the `CPSC2021Dataset` in [`torch_ecg.databases.datasets`](torch_ecg/databases/datasets) for the The 4th China Physiological Signal Challenge 2021 (CPSC2021).
+NOTE that these classes should not be confused with a `torch` `Dataset`, which is strongly related to the task (or the model). However, one can build `Dataset`s based on these classes, for example the `CPSC2021Dataset` in [`torch_ecg.databases.datasets`](torch_ecg/databases/datasets) for the 4th China Physiological Signal Challenge 2021 (CPSC2021).
 
 One can use the built-in `Dataset`s in [`torch_ecg.databases.datasets`](torch_ecg/databases/datasets) as follows
 
 ```python
+from copy import deepcopy
+
 from torch_ecg.databases.datasets.cinc2021 import CINC2021Dataset, CINC2021TrainCfg
 config = deepcopy(CINC2021TrainCfg)
 config.db_dir = "some/path/to/db"
@@ -213,8 +233,9 @@ dataset = CINC2021Dataset(config, training=True, lazy=False)
 <summary>Click to expand!</summary>
 
 1. CRNN, both for classification and sequence tagging (segmentation)
-2. U-Net
-3. RR-LSTM
+2. sequence labeling network (`ECG_SEQ_LAB_NET`)
+3. U-Net, vanilla (`ECG_UNET`) and subtraction (`ECG_SUBTRACT_UNET`)
+4. RR-LSTM
 
 A typical signature of the instantiation (`__init__`) function of a model is as follows
 
@@ -260,7 +281,7 @@ model.module_size_
 
 #### Custom Model
 
-One can adjust the configs to create a custom model. For example, the building blocks of the 4 stages of a `TResNet` backbone are `basic`, `basic`, `bottleneck`, `bottleneck`. If one wants to change the second block to be a `bottleneck` block with sequeeze and excitation (`SE`) attention, then
+One can adjust the configs to create a custom model. For example, the building blocks of the 4 stages of a `TResNet` backbone are `basic`, `basic`, `bottleneck`, `bottleneck`. If one wants to change the second block to be a `bottleneck` block with squeeze and excitation (`SE`) attention, then
 
 ```python
 from copy import deepcopy
@@ -268,7 +289,7 @@ from copy import deepcopy
 from torch_ecg.models.ecg_crnn import ECG_CRNN
 from torch_ecg.model_configs import (
     ECG_CRNN_CONFIG,
-    tresnetF, resnet_bottle_neck_se,
+    tresnetP, resnet_bottle_neck_se,
 )
 
 my_resnet = deepcopy(tresnetP)
@@ -316,14 +337,15 @@ model = ECG_CRNN(["NSR", "AF", "PVC", "SPB"], 12, my_model_config)
 3. MultiScopicNet (CPSC2019 SOTA)
 4. DenseNet (CPSC2020 SOTA)
 5. Xception
+6. RegNet
+7. MobileNet
 
 In general, variants of ResNet are the most commonly used architectures, as can be inferred from [CinC2020](https://cinc.org/archives/2020/) and [CinC2021](https://cinc.org/archives/2021/).
 
 #### Ongoing
 
-1. MobileNet
-2. DarkNet
-3. EfficientNet
+1. DarkNet
+2. EfficientNet
 
 #### TODO
 
@@ -379,7 +401,7 @@ These metrics are computed according to either [Wikipedia](https://en.wikipedia.
 
 #### [Trainer](torch_ecg/components/trainer.py)
 
-An abstract base class `BaseTrainer` is implemented, in which some common steps in building a training pipeline (workflow) are impemented. A few task specific methods are assigned as `abstractmethod`s, for example the method
+An abstract base class `BaseTrainer` is implemented, in which some common steps in building a training pipeline (workflow) are implemented. A few task specific methods are assigned as `abstractmethod`s, for example the method
 
 ```python
 evaluate(self, data_loader:DataLoader) -> Dict[str, float]
@@ -455,13 +477,13 @@ Taking [CPSC2021](benchmarks/train_hybrid_cpsc2021) for example, the steps are
 
 ## CAUTION
 
-For the most of the time, but not always, after updates, I will run the notebooks in the [benchmarks](benchmarks/) manually. If someone finds some bug, please raise an issue. The test workflow is to be enhanced and automated, see [this project](https://github.com/DeepPSP/torch_ecg/projects/8).
+The tests run on GitHub Actions for every pull request. If someone finds some bug, please raise an issue.
 
 :point_right: [Back to TOC](#torch_ecg)
 
 ## Work in progress
 
-See the [projects page](https://github.com/DeepPSP/torch_ecg/projects).
+See [ROADMAP.md](ROADMAP.md).
 
 :point_right: [Back to TOC](#torch_ecg)
 
