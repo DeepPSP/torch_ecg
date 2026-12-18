@@ -259,6 +259,7 @@ class CFG(dict):
             try:
                 object.__delattr__(self, key)
             except AttributeError:
+                # the key has no attribute: it is not an identifier, or it was set through the dict view alone
                 pass
 
     def clear(self) -> None:

@@ -157,9 +157,11 @@ def test_cfg_del_removes_both_views():
         del config["d"]
     # `pop` still returns the value, and removes both views
     config.e = 5
-    assert config.pop("e") == 5
+    popped = config.pop("e")
+    assert popped == 5
     assert "e" not in config and not hasattr(config, "e")
-    assert config.pop("e", 0) == 0
+    popped = config.pop("e", 0)
+    assert popped == 0
 
 
 def test_block_configs_without_activation_keywords():
@@ -177,7 +179,8 @@ def test_cfg_dict_methods_keep_both_views_together():
     config.a, config.b = 1, 2
     config.setdefault("c", 3)
     assert config.c == 3 and config["c"] == 3
-    assert config.setdefault("c", 4) == 3
+    kept = config.setdefault("c", 4)
+    assert kept == 3
     config |= {"d": 4}
     assert config.d == 4 and config["d"] == 4
     assert config.popitem() == ("d", 4)
@@ -221,6 +224,7 @@ def test_cfg_or_keeps_both_views():
     """`config | other` and `other | config` return a `CFG`, with the nested configs as copies."""
     from collections import OrderedDict, UserDict
     from copy import deepcopy
+    from operator import or_
 
     from torch_ecg.components.inputs import InputConfig
 
@@ -250,9 +254,9 @@ def test_cfg_or_keeps_both_views():
     assert merged.a == {"x": 1, "y": 1}
 
     with pytest.raises(TypeError):
-        config | 5
+        or_(config, 5)
     with pytest.raises(TypeError):
-        5 | config
+        or_(5, config)
     # another subclass of `dict` on the left, or a mapping that is not a `dict`, handles `|` itself
     assert not isinstance(OrderedDict(a=2) | config, CFG)
     assert not isinstance(config | UserDict(a=2), CFG)
