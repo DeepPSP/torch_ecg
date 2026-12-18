@@ -212,3 +212,50 @@ def test_cfg_copy_keeps_both_views():
         assert type(copied) is type(config)
         assert copied.keys() == config.keys()
         assert vars(copied).keys() == vars(config).keys()
+
+
+def test_cfg_or_keeps_both_views():
+    """`config | other` and `other | config` return a `CFG`, with the nested configs as copies."""
+    from collections import OrderedDict, UserDict
+    from copy import deepcopy
+
+    from torch_ecg.components.inputs import InputConfig
+
+    config = CFG(a=CFG(x=1, y=1), n=1)
+    other = CFG(a=CFG(y=2), b=CFG(z=[3]))
+    merged = config | other
+    assert type(merged) is CFG
+    assert merged.a.y == 2 and merged.b.z == [3]
+    assert merged == CFG(a=CFG(x=1, y=2), n=1, b=CFG(z=[3]))
+    # the same as `|=`, done on a copy
+    updated = deepcopy(config)
+    updated |= other
+    assert updated == merged
+    # the operands are as they were, and keep being so when the result is changed
+    merged.a.w = 9
+    merged.c = 0
+    assert config == CFG(a=CFG(x=1, y=1), n=1)
+    assert other == CFG(a=CFG(y=2), b=CFG(z=[3]))
+
+    # the other way round, the config wins where both have a key
+    plain = {"a": {"y": 2}, "b": {"z": [3]}}
+    merged = plain | config
+    assert type(merged) is CFG
+    assert merged == CFG(a=CFG(x=1, y=1), n=1, b=CFG(z=[3]))
+    assert plain == {"a": {"y": 2}, "b": {"z": [3]}}
+    merged = CFG(a=CFG(y=2)) | config
+    assert merged.a == {"x": 1, "y": 1}
+
+    with pytest.raises(TypeError):
+        config | 5
+    with pytest.raises(TypeError):
+        5 | config
+    # another subclass of `dict` on the left, or a mapping that is not a `dict`, handles `|` itself
+    assert not isinstance(OrderedDict(a=2) | config, CFG)
+    assert not isinstance(config | UserDict(a=2), CFG)
+
+    # subclasses keep their class
+    input_config = InputConfig(input_type="waveform", n_channels=12, n_samples=5000)
+    merged = input_config | {"n_samples": 10}
+    assert type(merged) is InputConfig and merged.n_samples == 10
+    assert type({"n_channels": 1} | input_config) is InputConfig

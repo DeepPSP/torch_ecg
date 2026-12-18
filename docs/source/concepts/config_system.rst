@@ -71,6 +71,13 @@ original:
    tc.copy()           # a CFG, whose `classes` is the list of `tc`
    deepcopy(tc)        # a CFG, fully isolated from `tc`
 
+``|`` returns a ``CFG`` too, and merges the way ``update`` does, key
+by key in the nested configs, where ``dict | dict`` replaces a whole
+entry. One limit: with another subclass of ``dict`` on the left (an
+``OrderedDict`` for one), or with a mapping that is not a ``dict`` on
+either side (a ``collections.UserDict`` for one), that class handles
+``|``, and the result is not a ``CFG``.
+
 ``DEFAULTS``: package-wide settings
 -----------------------------------
 

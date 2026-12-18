@@ -131,6 +131,19 @@ _RESERVED_KEYS = frozenset(
 )
 
 
+def _unshare(config: "CFG") -> None:
+    """Replace each nested config of `config` by a copy of it, recursively; the values inside are shared.
+
+    :meth:`CFG.update` merges into the nested configs, so a config that is
+    merged into must not share them with another one.
+    """
+    for key, value in config.items():
+        if isinstance(value, CFG):
+            copied = value.copy()
+            _unshare(copied)
+            config[key] = copied
+
+
 class CFG(dict):
     """This class is created in order to renew the :meth:`update` method,
     to fit the hierarchical structure of configurations.
@@ -270,6 +283,44 @@ class CFG(dict):
         """``config |= other``, like :meth:`update`."""
         self.update(other)
         return self
+
+    def __or__(self, other: dict) -> "CFG":
+        """``config | other``: a new config that holds the config, updated with `other` as ``|=`` updates it.
+
+        Nested configs are merged key by key. The new config holds copies
+        of the nested configs; the other values are shared with the
+        operands, as ``dict | dict`` shares them.
+
+        With a mapping that is not a :class:`dict`, a
+        :class:`collections.UserDict` for one, that mapping handles ``|``
+        itself, and the result is not a :class:`CFG`.
+
+        .. versionchanged:: 0.0.34
+            Returns a :class:`CFG` instead of a plain :class:`dict`.
+        """
+        if not isinstance(other, dict):
+            return NotImplemented
+        new = self.copy()
+        _unshare(new)
+        new.update(other)
+        _unshare(new)
+        return new
+
+    def __ror__(self, other: dict) -> "CFG":
+        """``other | config``: a new config that holds `other`, updated with the config as :meth:`__or__` updates it.
+
+        With another subclass of :class:`dict` on the left, an
+        :class:`collections.OrderedDict` for one, that class handles ``|``
+        itself, and the result is not a :class:`CFG`.
+
+        .. versionchanged:: 0.0.34
+            Returns a :class:`CFG` instead of a plain :class:`dict`.
+        """
+        if not isinstance(other, dict):
+            return NotImplemented
+        new = self.__class__.__new__(self.__class__)
+        new.update(other)
+        return new | self
 
     def update(self, new_cfg: Optional[MutableMapping] = None, **kwargs: Any) -> None:  # type: ignore
         """The new hierarchical update method.
