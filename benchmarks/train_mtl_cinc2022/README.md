@@ -58,7 +58,7 @@ heart murmur collected from various sources.
 
 ## The Conference
 
-[Conference Website](https://events.tuni.fi/cinc2022/) | [Conference Program](https://cinc.org/prelim_program_2022/)
+[Conference Website](https://events.tuni.fi/cinc2022/)
 
 [Preprint](https://cinc.org/2022/Program/accepted/130_Preprint.pdf)
 

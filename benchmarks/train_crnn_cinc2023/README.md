@@ -78,5 +78,4 @@ the unofficial phase (and the
   are dropped in this rewrite; the example focuses on the CRNN
   pipeline.
 - The I-CARE database is credentialed; no local sample data is bundled
-  with this benchmark, so CI exercises the model / outputs / metrics
-  chain rather than a full training run.
+  with this benchmark, so it has no automated test.

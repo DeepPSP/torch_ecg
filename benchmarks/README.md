@@ -1,6 +1,6 @@
 # benchmarks of CinC and CPSC challenges, and using other databases
 
-a large part are migrated from other DeepPSP repositories, some are implemented in the old fasion, being inconsistent with the new system architecture of `torch_ecg`, hence need updating and testing
+a large part are migrated from other DeepPSP repositories; all of them are rewritten on the current APIs of `torch_ecg`, as `python -m benchmarks.train_*.train` command line programs
 
 | Benchmark                            | Architecture              | Source                                                  | Finished           | Updated            | Tested             |
 | -------------------------------------| ------------------------- | ------------------------------------------------------- | ------------------ | ------------------ | ------------------ |
@@ -19,4 +19,4 @@ a large part are migrated from other DeepPSP repositories, some are implemented 
 
 1. Slicing data for CPSC2021 is too slow. An offline generated (sliced) dataset is hosted at [Kaggle](https://www.kaggle.com/wenh06/cpsc2021-sliced).
 2. Dataset for LUDB is too slow
-3. cli for training models are completely not tested
+3. the command line programs of CinC2020, CinC2023, CPSC2020 and CPSC2021 have no automated test (the other four are exercised by the tests in [`test/test_pipelines`](../test/test_pipelines))
