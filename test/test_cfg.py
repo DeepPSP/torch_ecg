@@ -144,9 +144,12 @@ def test_cfg_del_removes_both_views():
     config.b = 2
     del config["b"]
     assert "b" not in config and not hasattr(config, "b")
-    # a key without an attribute, set through the dict API alone
+    # a key without an attribute, set through the dict API alone, goes both ways
     dict.__setitem__(config, "c", 3)
     del config.c
+    assert "c" not in config
+    dict.__setitem__(config, "c", 3)
+    del config["c"]
     assert "c" not in config
     with pytest.raises(AttributeError):
         del config.d
