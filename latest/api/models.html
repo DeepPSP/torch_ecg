@@ -843,15 +843,19 @@
 <span id="module-torch_ecg.model_configs"></span><h1>torch_ecg.model_configs<a class="headerlink" href="#torch-ecg-model-configs" title="Link to this heading">#</a></h1>
 <p>Ready-made configurations for the model architectures and their building
 blocks.  A config is a plain <a class="reference internal" href="cfg.html#torch_ecg.cfg.CFG" title="torch_ecg.cfg.CFG"><code class="xref py py-class docutils literal notranslate"><span class="pre">CFG</span></code></a>; pick one, adapt
-it, and pass it to the model constructor together with <code class="docutils literal notranslate"><span class="pre">n_leads</span></code> /
-<code class="docutils literal notranslate"><span class="pre">n_classes</span></code> (see the <a class="reference internal" href="../tutorial.html#tutorial"><span class="std std-ref">tutorial</span></a>):</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.model_configs</span><span class="w"> </span><span class="kn">import</span> <span class="n">ECG_CRNN_CONFIG</span>
+it, and pass it to the model constructor as <code class="docutils literal notranslate"><span class="pre">config</span></code>, together with
+<code class="docutils literal notranslate"><span class="pre">classes</span></code> and <code class="docutils literal notranslate"><span class="pre">n_leads</span></code> (see the <a class="reference internal" href="../tutorial.html#tutorial"><span class="std std-ref">tutorial</span></a>):</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.model_configs</span><span class="w"> </span><span class="kn">import</span> <span class="n">ECG_CRNN_CONFIG</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">ECG_CRNN</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="n">ECG_CRNN_CONFIG</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span><span class="o">.</span><span class="n">cnn</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"resnet_block_leadwise"</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">ECG_CRNN</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">n_leads</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">n_classes</span><span class="o">=</span><span class="mi">26</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">ECG_CRNN_CONFIG</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span><span class="o">.</span><span class="n">cnn</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"resnet_leadwise"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">ECG_CRNN</span><span class="p">([</span><span class="s2">"NSR"</span><span class="p">,</span> <span class="s2">"AF"</span><span class="p">,</span> <span class="s2">"PVC"</span><span class="p">,</span> <span class="s2">"SPB"</span><span class="p">],</span> <span class="mi">12</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
 </pre></div>
 </div>
+<p><a class="reference internal" href="cfg.html#torch_ecg.cfg.CFG.copy" title="torch_ecg.cfg.CFG.copy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy()</span></code></a> is shallow: the nested configs of the copy
+are those of the shipped config, so changing them changes the shipped
+config.</p>
 <nav class="contents local" id="id1">
 <ul class="simple">
 <li><p><a class="reference internal" href="#full-model-configs" id="id7">Full model configs</a></p></li>
@@ -897,9 +901,6 @@ blocks catalogued below.</p>
 </tr>
 <tr class="row-odd"><td><p>ATI_CNN_CONFIG</p></td>
 <td><p>Atari-CNN style small classifier</p></td>
-</tr>
-<tr class="row-even"><td><p>ECG_YOLO_CONFIG</p></td>
-<td><p>YOLO-style detection</p></td>
 </tr>
 </tbody>
 </table>

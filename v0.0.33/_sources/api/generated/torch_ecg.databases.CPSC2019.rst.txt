@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.databases
-
-
-CPSC2019
-========
-
-.. autoclass:: CPSC2019
-    :members:

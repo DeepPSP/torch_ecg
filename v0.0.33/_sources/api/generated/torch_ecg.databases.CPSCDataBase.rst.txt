@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.databases
-
-
-CPSCDataBase
-============
-
-.. autoclass:: CPSCDataBase
-    :members:

@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.components
-
-
-SequenceLabellingOutput
-=======================
-
-.. autoclass:: SequenceLabellingOutput
-    :members:

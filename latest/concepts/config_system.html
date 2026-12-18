@@ -582,17 +582,29 @@ the <code class="docutils literal notranslate"><span class="pre">dict</span></co
 with an error rather than silently breaking the container.</p>
 <section id="copy-versus-deepcopy">
 <h3><code class="docutils literal notranslate"><span class="pre">copy()</span></code> versus <code class="docutils literal notranslate"><span class="pre">deepcopy()</span></code><a class="headerlink" href="#copy-versus-deepcopy" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">CFG</span></code> inherits <code class="docutils literal notranslate"><span class="pre">dict.copy</span></code>, which returns a <strong>plain ``dict``</strong>:
-the attribute view is gone, and so is recursive isolation. Always use
-<a class="reference external" href="https://docs.python.org/3/library/copy.html#copy.deepcopy" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">copy.deepcopy()</span></code></a> to duplicate a config:</p>
+<p><a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.CFG.copy" title="torch_ecg.cfg.CFG.copy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy()</span></code></a> is shallow, as <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict.copy" title="(in Python v3.15)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">dict.copy()</span></code></a> is:
+the copy is a <code class="docutils literal notranslate"><span class="pre">CFG</span></code> with both views, but the nested configs are
+those of the original, so changing them changes the original as well.
+<a class="reference external" href="https://docs.python.org/3/library/copy.html#copy.deepcopy" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">copy.deepcopy()</span></code></a> makes a config that shares nothing with the
+original:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.cfg</span><span class="w"> </span><span class="kn">import</span> <span class="n">CFG</span>
 
 <span class="n">tc</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="n">classes</span><span class="o">=</span><span class="p">[</span><span class="s2">"AF"</span><span class="p">,</span> <span class="s2">"I-AVB"</span><span class="p">],</span> <span class="n">n_leads</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
-<span class="n">tc</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>           <span class="c1"># plain dict — `tc_copy.classes` raises AttributeError</span>
-<span class="n">deepcopy</span><span class="p">(</span><span class="n">tc</span><span class="p">)</span>        <span class="c1"># still a CFG, fully isolated from `tc`</span>
+<span class="n">tc</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>           <span class="c1"># a CFG, whose `classes` is the list of `tc`</span>
+<span class="n">deepcopy</span><span class="p">(</span><span class="n">tc</span><span class="p">)</span>        <span class="c1"># a CFG, fully isolated from `tc`</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">|</span></code> returns a <code class="docutils literal notranslate"><span class="pre">CFG</span></code> too, and merges the way <code class="docutils literal notranslate"><span class="pre">update</span></code> does, key
+by key in the nested configs, where <code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">|</span> <span class="pre">dict</span></code> replaces a whole
+entry. One limit: with another subclass of <code class="docutils literal notranslate"><span class="pre">dict</span></code> on the left (an
+<code class="docutils literal notranslate"><span class="pre">OrderedDict</span></code> for one), or with a mapping that is not a <code class="docutils literal notranslate"><span class="pre">dict</span></code> on
+either side (a <code class="docutils literal notranslate"><span class="pre">collections.UserDict</span></code> for one), that class handles
+<code class="docutils literal notranslate"><span class="pre">|</span></code>, and the result is not a <code class="docutils literal notranslate"><span class="pre">CFG</span></code>.</p>
+<p>To hand a config to code that takes plain data (<code class="docutils literal notranslate"><span class="pre">yaml.safe_dump</span></code> for
+one, which refuses a <code class="docutils literal notranslate"><span class="pre">CFG</span></code>), call
+<a class="reference internal" href="../api/cfg.html#torch_ecg.cfg.CFG.todict" title="torch_ecg.cfg.CFG.todict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">todict()</span></code></a>: the nested configs become <code class="docutils literal notranslate"><span class="pre">dict</span></code>
+as well, the other values are passed on as they are.</p>
 </section>
 </section>
 <section id="defaults-package-wide-settings">

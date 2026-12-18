@@ -1066,6 +1066,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; from copy import deepcopy</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
 <span class="sd">        &gt;&gt;&gt; import torch</span>
 <span class="sd">        &gt;&gt;&gt; from torch_ecg.models import ECG_CRNN</span>
 <span class="sd">        &gt;&gt;&gt; from torch_ecg.model_configs import ECG_CRNN_CONFIG</span>
@@ -1080,14 +1081,13 @@
 <span class="sd">        &gt;&gt;&gt; # adjust groups and numbers of filters</span>
 <span class="sd">        &gt;&gt;&gt; lead_6_config.cnn.multi_scopic_leadwise.groups = 6</span>
 <span class="sd">        &gt;&gt;&gt; # numbers of filters should be proportional to numbers of groups</span>
-<span class="sd">        &gt;&gt;&gt; lead_6_config.cnn.multi_scopic_leadwise.num_filters = (</span>
-<span class="sd">                np.array([[192, 384, 768], [192, 384, 768], [192, 384, 768]]) / 2</span>
-<span class="sd">            ).astype(int).tolist()</span>
+<span class="sd">        &gt;&gt;&gt; num_filters = np.array(lead_12_config.cnn.multi_scopic_leadwise.num_filters)</span>
+<span class="sd">        &gt;&gt;&gt; lead_6_config.cnn.multi_scopic_leadwise.num_filters = (num_filters / 2).astype(int).tolist()</span>
 <span class="sd">        &gt;&gt;&gt; # we assume that model12 is a trained model on 12-lead ECGs</span>
 <span class="sd">        &gt;&gt;&gt; model12 = ECG_CRNN(["AF", "PVC", "NSR"], 12, lead_12_config)</span>
 <span class="sd">        &gt;&gt;&gt; model6 = ECG_CRNN(["AF", "PVC", "NSR"], 6, lead_6_config)</span>
-<span class="sd">        &gt;&gt;&gt; model12.eval()</span>
-<span class="sd">        &gt;&gt;&gt; model6.eval()</span>
+<span class="sd">        &gt;&gt;&gt; model12 = model12.eval()</span>
+<span class="sd">        &gt;&gt;&gt; model6 = model6.eval()</span>
 <span class="sd">        &gt;&gt;&gt; # we create tensor12, tensor6 to check the correctness of the assignment of the weights</span>
 <span class="sd">        &gt;&gt;&gt; tensor12 = torch.zeros(1, 12, 200)  # batch, leads, seq_len</span>
 <span class="sd">        &gt;&gt;&gt; tensor6 = torch.randn(1, 6, 200)</span>
@@ -1095,15 +1095,15 @@
 <span class="sd">        &gt;&gt;&gt; tensor12[:, indices, :] = tensor6</span>
 <span class="sd">        &gt;&gt;&gt; b = "branch_0"  # similarly for other branches</span>
 <span class="sd">        &gt;&gt;&gt; _, output_shape_12, _ = model12.cnn.branches[b].compute_output_shape()</span>
-<span class="sd">        &gt;&gt;&gt; _, output_shape_6, _ = model6.cnn.branches[b].compute_output_shape()</span>
 <span class="sd">        &gt;&gt;&gt; units = output_shape_12 // 12</span>
 <span class="sd">        &gt;&gt;&gt; out_indices = list_sum([[i * units + j for j in range(units)] for i in indices])</span>
-<span class="sd">        &gt;&gt;&gt; (model6.cnn.branches[b](tensor6) == model12.cnn.branches[b](tensor12)[:, out_indices, :]).all()</span>
-<span class="sd">        tensor(False)  # different feature maps</span>
+<span class="sd">        &gt;&gt;&gt; out12 = model12.cnn.branches[b](tensor12)[:, out_indices, :]</span>
+<span class="sd">        &gt;&gt;&gt; torch.equal(model6.cnn.branches[b](tensor6), out12)  # different weights, hence different feature maps</span>
+<span class="sd">        False</span>
 <span class="sd">        &gt;&gt;&gt; # here, we assign weights from model12 that correspond to the given leads to model6</span>
 <span class="sd">        &gt;&gt;&gt; model12.cnn.assign_weights_lead_wise(model6.cnn, indices)</span>
-<span class="sd">        &gt;&gt;&gt; (model6.cnn.branches[b](tensor6) == model12.cnn.branches[b](tensor12)[:, out_indices, :]).all()</span>
-<span class="sd">        tensor(True)  # identical feature maps</span>
+<span class="sd">        &gt;&gt;&gt; torch.equal(model6.cnn.branches[b](tensor6), out12)  # identical feature maps</span>
+<span class="sd">        True</span>
 
 <span class="sd">        """</span>
         <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">in_channels</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">groups</span><span class="p">,</span> <span class="s2">"the current model is not lead-wise"</span>

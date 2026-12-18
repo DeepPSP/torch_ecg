@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.preprocessors
-
-
-PreprocManager
-==============
-
-.. autoclass:: PreprocManager
-    :members:

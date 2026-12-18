@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.augmenters
-
-
-LabelSmooth
-===========
-
-.. autoclass:: LabelSmooth
-    :members:

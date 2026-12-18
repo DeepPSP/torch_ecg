@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.models
-
-
-ECG_UNET
-========
-
-.. autoclass:: ECG_UNET
-    :members:

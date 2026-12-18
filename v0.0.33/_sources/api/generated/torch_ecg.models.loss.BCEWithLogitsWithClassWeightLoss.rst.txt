@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.models.loss
-
-
-BCEWithLogitsWithClassWeightLoss
-================================
-
-.. autoclass:: BCEWithLogitsWithClassWeightLoss
-    :members:

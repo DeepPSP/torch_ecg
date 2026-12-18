@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.components
-
-
-RPeaksDetectionMetrics
-======================
-
-.. autoclass:: RPeaksDetectionMetrics
-    :members:

@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.models
-
-
-GradCam
-=======
-
-.. autoclass:: GradCam
-    :members:

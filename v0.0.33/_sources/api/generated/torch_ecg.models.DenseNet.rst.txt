@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.models
-
-
-DenseNet
-========
-
-.. autoclass:: DenseNet
-    :members:

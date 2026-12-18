@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg._preprocessors
-
-
-Normalize
-=========
-
-.. autoclass:: Normalize
-    :members:

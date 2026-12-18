@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg.components
-
-
-FFTInput
-========
-
-.. autoclass:: FFTInput
-    :members:

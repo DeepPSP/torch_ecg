@@ -1,8 +1,0 @@
-﻿.. currentmodule:: torch_ecg._preprocessors
-
-
-ZScoreNormalize
-===============
-
-.. autoclass:: ZScoreNormalize
-    :members:
