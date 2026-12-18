@@ -704,3 +704,18 @@ def test_every_config_key_is_read():
                     "is read, so it does not belong in the list",
                 )
     assert unread == {}, "\n".join(f"{path}: {reason}" for path, reason in sorted(unread.items()))
+
+
+@torch.no_grad()
+def test_documented_usage():
+    """The usage shown in the docstring of `torch_ecg.model_configs` works, and leaves the shipped config as it is."""
+    import doctest
+
+    (test,) = [test for test in doctest.DocTestFinder().find(model_configs) if test.name == "torch_ecg.model_configs"]
+    test.globs = {}  # the example imports all it needs
+    runner = doctest.DocTestRunner()
+    name = model_configs.ECG_CRNN_CONFIG.cnn.name
+    runner.run(test, clear_globs=False)
+    assert runner.failures == 0, "the usage example of `torch_ecg.model_configs` fails"
+    assert test.globs["model"].config.cnn.name == "resnet_leadwise"
+    assert model_configs.ECG_CRNN_CONFIG.cnn.name == name
