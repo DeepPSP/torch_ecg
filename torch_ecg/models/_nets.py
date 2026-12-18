@@ -422,7 +422,17 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
     ----
     If `padding` is not specified (default None),
     then the actual padding used for the convolutional layer is automatically computed
-    to fit the "same" padding (not actually "same" for even kernel sizes).
+    to fit the "same" padding.
+    With ``stride`` 1, the block adds one zero in front of the output of the convolution
+    when its length differs from the length of the input by an odd number,
+    so that the output has the length of the input with the "same" padding:
+    for even kernel sizes, that padding is one zero short when the dilation is odd.
+
+    .. versionchanged:: 0.0.34
+        The zero is added only when the convolution falls one sample short,
+        and also with the ordering ``"c"``. A block with an even kernel and an
+        even dilation used to be one sample longer than its input, and the
+        ordering ``"c"`` one sample shorter.
 
     """
 
@@ -593,10 +603,13 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
             self.__ordering = self.__ordering.replace("a", "")
 
         self.__asymmetric_padding = None
+        # with "same" padding, the convolution falls one sample short of the length of the input
+        # (an even kernel with an odd dilation); one zero in front of its output makes up for it
+        self.__pad_one_zero = self.__stride == 1 and (self.__dilation * (self.__kernel_size - 1) + 2 * self.__padding) % 2 == 1
 
         if self.__ordering in ["cba", "cb", "ca"]:
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
             if bn_layer:
@@ -605,7 +618,7 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
                 self.add_module(act_name, act_layer)  # type: ignore
         elif self.__ordering in ["cab"]:
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
             if act_layer:
@@ -618,14 +631,14 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
             if act_layer:
                 self.add_module(act_name, act_layer)  # type: ignore
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
         elif self.__ordering in ["acb", "ac"]:
             if act_layer:
                 self.add_module(act_name, act_layer)  # type: ignore
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
             if bn_layer:
@@ -634,7 +647,7 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
             if bn_layer:
                 self.add_module("batch_norm", bn_layer)
             self.add_module("conv1d", conv_layer)
-            if self.__stride == 1 and self.__kernel_size % 2 == 0:
+            if self.__pad_one_zero:
                 self.__asymmetric_padding = (1, 0)
                 self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
             if act_layer:
@@ -642,6 +655,9 @@ class Conv_Bn_Activation(nn.Sequential, SizeMixin):
         elif self.__ordering in ["c"]:
             # only convolution
             self.add_module("conv1d", conv_layer)
+            if self.__pad_one_zero:
+                self.__asymmetric_padding = (1, 0)
+                self.add_module("zero_pad", ZeroPad1d(self.__asymmetric_padding))
         else:
             raise ValueError(f"`ordering` ({self.__ordering}) not supported!")
 
@@ -1435,9 +1451,10 @@ class DownSample(nn.Sequential, SizeMixin):
         Number of blocked connections from input channels to output channels.
     padding : int, default 0
         Zero-padding added to both sides of the input.
+        Not used by the ``"conv"`` and ``"blur"`` modes.
     norm : bool or torch.nn.Module, default False
         Whether to use normalization layer (:class:`torch.nn.BatchNorm1d`),
-        or the normalization layer itself.
+        the class of the normalization layer, or the normalization layer itself.
     mode : str, default "max"
         Down sampling mode, one of :attr:`DownSample.__MODES__`.
     **kwargs : dict, optional
@@ -1451,6 +1468,12 @@ class DownSample(nn.Sequential, SizeMixin):
 
     The ``"conv"`` mode is not simply down ``"sampling"``
     if ``group`` != ``in_channels``.
+
+    .. versionchanged:: 0.0.34
+        ``padding`` pads the input of the ``"lp"`` mode, as it does for the
+        other modes (it used to be added after the pooling), ``norm`` also
+        accepts a normalization layer, and ``compute_output_shape`` no longer
+        counts ``padding`` for the ``"conv"`` mode, which does not use it.
 
     """
 
@@ -1567,29 +1590,22 @@ class DownSample(nn.Sequential, SizeMixin):
                     ),
                 )
         elif self.__mode == "lp":
-            if self.__in_channels == self.__out_channels:
-                down_layer = nn.Sequential(
-                    nn.LPPool1d(
-                        norm_type=kwargs.get("norm_type", 2),
-                        kernel_size=self.__kernel_size,
-                        stride=self.__down_scale,
-                    ),
-                    ZeroPad1d(padding=[self.__padding, self.__padding]),
-                )
-            else:
-                down_layer = nn.Sequential(
-                    nn.LPPool1d(
-                        norm_type=kwargs.get("norm_type", 2),
-                        kernel_size=self.__kernel_size,
-                        stride=self.__down_scale,
-                    ),
+            down_layer = nn.Sequential(
+                ZeroPad1d(padding=[self.__padding, self.__padding]),
+                nn.LPPool1d(
+                    norm_type=kwargs.get("norm_type", 2),
+                    kernel_size=self.__kernel_size,
+                    stride=self.__down_scale,
+                ),
+            )
+            if self.__in_channels != self.__out_channels:
+                down_layer.append(
                     nn.Conv1d(
                         self.__in_channels,
                         self.__out_channels,
                         kernel_size=1,
                         groups=self.__groups,
                         bias=False,
-                        padding=self.__padding,
                     ),
                 )
         elif self.__mode == "lse":
@@ -1603,7 +1619,12 @@ class DownSample(nn.Sequential, SizeMixin):
             )
 
         if batch_norm:
-            bn_layer = nn.BatchNorm1d(self.__out_channels) if isinstance(batch_norm, bool) else batch_norm(self.__out_channels)
+            if isinstance(batch_norm, bool):
+                bn_layer = nn.BatchNorm1d(self.__out_channels)
+            elif isinstance(batch_norm, nn.Module):
+                bn_layer = batch_norm
+            else:  # a class, built with the number of output channels
+                bn_layer = batch_norm(self.__out_channels)
             self.add_module(
                 "batch_normalization",
                 bn_layer,
@@ -1645,7 +1666,6 @@ class DownSample(nn.Sequential, SizeMixin):
             out_seq_len = compute_conv_output_shape(
                 input_shape=(batch_size, self.__in_channels, seq_len),
                 stride=self.__down_scale,
-                padding=self.__padding,
             )[-1]
         elif self.__mode == "max":
             out_seq_len = compute_maxpool_output_shape(
@@ -2285,6 +2305,14 @@ class AttentionWithContext(nn.Module, SizeMixin):
     """Attention layer with context,
     adapted from entry 0236 of CPSC2018 challenge.
 
+    .. deprecated:: 0.0.34
+        The layer does not attend over the time steps: it sums over the
+        channels instead, ignores `mask`, and leaves its normalized
+        weights unused. Use :class:`AttentivePooling` instead, which
+        sums the time steps with their softmax weights. The class raises
+        a :class:`DeprecationWarning`, and will be removed in a future
+        release.
+
     Parameters
     ----------
     in_channels : int
@@ -2300,6 +2328,11 @@ class AttentionWithContext(nn.Module, SizeMixin):
 
     def __init__(self, in_channels: int, bias: bool = True, initializer: str = "glorot_uniform") -> None:
         super().__init__()
+        warnings.warn(
+            "`AttentionWithContext` is deprecated, and will be removed in a future release: "
+            "it does not attend over the time steps. Use `AttentivePooling` instead.",
+            DeprecationWarning,
+        )
         self.supports_masking = True
         self.init = Initializers[initializer.lower()]
         self.bias = bias
@@ -2570,16 +2603,17 @@ class SelfAttention(nn.Module, SizeMixin):
         self.num_heads = head_num
         self.dropout = dropout
         self.bias = bias
-        if kwargs.pop("kdim", self.embed_dim) != self.embed_dim:
+        # `kdim` and `vdim` other than `embed_dim` are dropped: self attention has them equal to `embed_dim`
+        kdim = kwargs.pop("kdim", self.embed_dim)
+        if kdim != self.embed_dim:
             warnings.warn(
-                f"`kdim`({kwargs['kdim']}) is not equal to `embed_dim`({self.embed_dim}), "
-                f"so `kdim` is changed to {self.embed_dim}.",
+                f"`kdim`({kdim}) is not equal to `embed_dim`({self.embed_dim}), " f"so `kdim` is changed to {self.embed_dim}.",
                 RuntimeWarning,
             )
-        if kwargs.pop("vdim", self.embed_dim) != self.embed_dim:
+        vdim = kwargs.pop("vdim", self.embed_dim)
+        if vdim != self.embed_dim:
             warnings.warn(
-                f"`vdim`({kwargs['vdim']}) is not equal to `embed_dim`({self.embed_dim}), "
-                f"so `vdim` is changed to {self.embed_dim}.",
+                f"`vdim`({vdim}) is not equal to `embed_dim`({self.embed_dim}), " f"so `vdim` is changed to {self.embed_dim}.",
                 RuntimeWarning,
             )
         self.mha = nn.MultiheadAttention(
@@ -3170,6 +3204,7 @@ class SEBlock(nn.Module, SizeMixin):
                 kw_activation=self.config.kw_activation,  # type: ignore
                 bias=self.config.bias,  # type: ignore
                 dropouts=self.config.dropouts,  # type: ignore
+                kernel_initializer=self.config.get("kernel_initializer", None),  # type: ignore
                 skip_last_activation=True,
             ),
             nn.Sigmoid(),
@@ -3822,6 +3857,11 @@ class CRF(nn.Module, SizeMixin):
             one hot encoding Tensor of the most likely tag sequence,
             of shape (seq_len, batch_size, num_tags) if batch_first is False,
             of shape (batch_size, seq_len, num_tags) if batch_first is True.
+            The time steps after the end of a sequence, where `mask` is 0,
+            are all zero.
+
+        .. versionchanged:: 0.0.34
+            A batch of sequences of different lengths raised `ValueError`.
 
         """
         self._validate(emissions, mask=mask)
@@ -3831,9 +3871,13 @@ class CRF(nn.Module, SizeMixin):
         if self.batch_first:
             emissions = emissions.transpose(0, 1)
             mask = mask.transpose(0, 1)
-        best_tags = Tensor(self._viterbi_decode(emissions, mask)).to(torch.int64)
-        output = F.one_hot(best_tags.to(_device), num_classes=self.num_tags).permute(*self.__permute_tuple)
-        return output
+        seq_len, batch_size = mask.shape
+        output = torch.zeros(batch_size, seq_len, self.num_tags, dtype=torch.int64, device=_device)
+        for idx, best_tags in enumerate(self._viterbi_decode(emissions, mask)):
+            # the sequences of a batch end at different time steps
+            best_tags = torch.as_tensor(best_tags, dtype=torch.int64, device=_device)
+            output[idx, torch.arange(len(best_tags), device=_device), best_tags] = 1
+        return output.permute(*self.__permute_tuple)
 
     def _validate(
         self,

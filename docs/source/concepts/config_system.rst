@@ -56,9 +56,11 @@ with an error rather than silently breaking the container.
 ``copy()`` versus ``deepcopy()``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``CFG`` inherits ``dict.copy``, which returns a **plain ``dict``**:
-the attribute view is gone, and so is recursive isolation. Always use
-:func:`copy.deepcopy` to duplicate a config:
+:meth:`~torch_ecg.cfg.CFG.copy` is shallow, as :meth:`dict.copy` is:
+the copy is a ``CFG`` with both views, but the nested configs are
+those of the original, so changing them changes the original as well.
+:func:`copy.deepcopy` makes a config that shares nothing with the
+original:
 
 .. code-block:: python
 
@@ -66,8 +68,20 @@ the attribute view is gone, and so is recursive isolation. Always use
    from torch_ecg.cfg import CFG
 
    tc = CFG(classes=["AF", "I-AVB"], n_leads=12)
-   tc.copy()           # plain dict — `tc_copy.classes` raises AttributeError
-   deepcopy(tc)        # still a CFG, fully isolated from `tc`
+   tc.copy()           # a CFG, whose `classes` is the list of `tc`
+   deepcopy(tc)        # a CFG, fully isolated from `tc`
+
+``|`` returns a ``CFG`` too, and merges the way ``update`` does, key
+by key in the nested configs, where ``dict | dict`` replaces a whole
+entry. One limit: with another subclass of ``dict`` on the left (an
+``OrderedDict`` for one), or with a mapping that is not a ``dict`` on
+either side (a ``collections.UserDict`` for one), that class handles
+``|``, and the result is not a ``CFG``.
+
+To hand a config to code that takes plain data (``yaml.safe_dump`` for
+one, which refuses a ``CFG``), call
+:meth:`~torch_ecg.cfg.CFG.todict`: the nested configs become ``dict``
+as well, the other values are passed on as they are.
 
 ``DEFAULTS``: package-wide settings
 -----------------------------------

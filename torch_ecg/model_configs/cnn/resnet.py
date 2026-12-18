@@ -367,9 +367,7 @@ resnet_stanford.bias = False
 
 
 resnet_block_stanford = CFG()
-resnet_block_stanford.increase_channels_at = 4
 resnet_block_stanford.increase_channels_method = "conv"  # or "zero_padding"
-resnet_block_stanford.num_skip = 2
 resnet_block_stanford.subsample_mode = "conv"  # "max", "avg"
 resnet_block_stanford.kernel_initializer = resnet_stanford.kernel_initializer
 resnet_block_stanford.kw_initializer = deepcopy(resnet_stanford.kw_initializer)
@@ -580,3 +578,10 @@ tresnetM_V2.block = [
 tresnetM_V2.block[0].pos = 2
 tresnetM_V2.block[1].pos = 2
 tresnetM_V2.block[2].pos = 2
+
+
+# `ResNet` takes these settings from its blocks (`block`) and its stem (`stem`), not from its own level;
+# the top level held them to fill the blocks with
+for _config in [value for value in list(globals().values()) if isinstance(value, CFG) and "num_blocks" in value]:
+    for _key in ("bias", "increase_channels_method", "kernel_initializer", "kw_activation", "expansion"):
+        _config.pop(_key, None)

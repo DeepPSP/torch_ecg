@@ -33,6 +33,9 @@ Added
   layout (``<page>.html`` at the root of the site) as redirects to
   ``latest/``, and the addresses that resolve to nothing get a page of
   their own.
+- Add ``CFG.todict()``, the config as a plain ``dict``, the nested
+  configs included; a library that takes plain data, ``yaml.safe_dump``
+  for one, accepts it and refuses a ``CFG``.
 
 Changed
 ~~~~~~~
@@ -72,6 +75,15 @@ Changed
   gdrive quota errors made the test flaky (``gdown`` failures escape
   as-is instead of the expected ``RuntimeError``).
 
+Deprecated
+~~~~~~~~~~
+
+- ``AttentionWithContext``: it does not attend over the time steps (the
+  sum runs over the channels, ``mask`` is ignored, and the normalized
+  weights are not used). Use ``AttentivePooling`` instead. The class
+  raises a ``DeprecationWarning``, and will be removed in a future
+  release.
+
 Removed
 ~~~~~~~
 
@@ -79,6 +91,17 @@ Removed
   followed the private parsers of wfdb by hand and broke with wfdb 6.2;
   call ``wfdb.rdheader`` instead, which takes a ``pathlib.Path`` as
   well, with the name of the record without the ``.hea`` suffix.
+- Remove ``ECG_YOLO_CONFIG``: the package has no detection model, so
+  nothing could build it.
+- Remove the settings of the shipped model configs that no model read:
+  the copies, at the top level of the backbones, of settings the
+  backbones take from their blocks (``kernel_initializer``, ``bias``,
+  ``activation``, ``kw_activation``, ``increase_channels_method``,
+  ``ordering``, ``depth_multiplier``, ``groups``, ``expansion``), the
+  ``dilation`` of the VGG blocks, which have none, the ``num_skip`` and
+  ``increase_channels_at`` of the Stanford blocks, which no model read
+  either, and the ``global_pool_size`` of the CRF head, which has no
+  global pooling. The models are unchanged.
 
 Fixed
 ~~~~~
@@ -94,6 +117,13 @@ Fixed
   of raising ``TypeError`` with ``return_sequences`` False, or with
   dropout between the layers of ``StackedLSTM``, and ``StackedLSTM``
   raises ``ValueError`` for an empty ``hidden_sizes``.
+- ``CRF`` decodes a batch of sequences of different lengths: with a
+  ``mask`` that ends them at different time steps, the decoder raised
+  ``ValueError``. The time steps after the end of a sequence are all
+  zero in its output.
+- ``ATI_CNN_CONFIG`` sets the dropout between its LSTM layers under
+  ``rnn.lstm.dropouts``, the key the models read; ``rnn.lstm.dropout``
+  was read by nothing. The value is the same, so the model is the same.
 - ``len`` of a database reader lists the records when they were not
   listed yet, instead of returning 0.
 - Follow the CPSC challenge websites to their new addresses
@@ -173,6 +203,32 @@ Fixed
   stayed missing instead of turning into ``False``, since an in-place
   method on a column no longer updates the table it was taken from;
   the filled column is assigned.
+- ``SelfAttention`` no longer raises ``KeyError`` when ``kdim`` or
+  ``vdim`` is given and differs from ``embed_dim``: the value is
+  replaced by ``embed_dim`` with a ``RuntimeWarning``, as the warning
+  says.
+- ``DownSample``: ``padding`` pads the input of the ``"lp"`` mode, as
+  it does for the other modes (it used to be added after the pooling,
+  so that ``compute_output_shape`` did not match the output and the
+  pooled values were shifted); ``compute_output_shape`` of the
+  ``"conv"`` mode no longer counts ``padding``, which the mode does not
+  use; and ``norm`` also accepts a normalization layer, as documented.
+- ``Conv_Bn_Activation`` keeps the length of its input with the "same"
+  padding and ``stride`` 1 for even kernel sizes: it used to be one
+  sample longer with an even dilation, and one sample shorter with the
+  ordering ``"c"``.
+- ``kernel_initializer`` of the squeeze-and-excitation block (the
+  attention ``se`` of ``ECG_CRNN``, ``ECG_SEQ_LAB_NET`` and the RR LSTM
+  models) and of ``clf`` of ``ECG_CRNN`` and ``ECG_SEQ_LAB_NET`` reaches
+  the layers now; they were built with the default initializer.
+- A ``CFG`` keeps its two views, the key and the attribute, together
+  when items come or go: ``del config.key`` deletes the key as well (it
+  left it, so that ``**config`` went on passing it on), ``del
+  config[key]`` the attribute, and ``clear``, ``popitem``, ``setdefault``
+  and ``|=`` act on both. ``copy()`` and ``|`` return a ``CFG`` with
+  both views, not a plain ``dict``. The mish and swish blocks of the
+  VGG and CPSC backbones have no ``kw_activation`` now, as their
+  configs say.
 
 `0.0.33 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.32...v0.0.33>`__ - 2026-10-11
 ----------------------------------------------------------------------------------------

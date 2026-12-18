@@ -188,3 +188,10 @@ mobilenet_v3_small.exit_flow = CFG(
     filter_lengths=19,
     subsample_lengths=2,
 )
+
+
+# `MobileNet` takes these settings from its flows, not from its own level
+for _config in [mobilenet_v1_vanilla, mobilenet_v2_vanilla, mobilenet_v3_small]:
+    _config.pop("ordering", None)
+for _config in [mobilenet_v2_vanilla, mobilenet_v3_small]:
+    _config.pop("depth_multiplier", None)

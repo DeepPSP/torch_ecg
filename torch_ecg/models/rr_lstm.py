@@ -114,6 +114,7 @@ class RR_LSTM(nn.Module, CkptMixin, SizeMixin, CitationMixin):
                 activation=self.config.attn.se.activation,
                 kw_activation=self.config.attn.se.kw_activation,
                 bias=self.config.attn.se.bias,
+                kernel_initializer=self.config.attn.se.get("kernel_initializer", None),  # type: ignore
             )
             self.attn_out_rearrange = nn.Identity()
             clf_input_size = self.attn.compute_output_shape(None, None)[1]

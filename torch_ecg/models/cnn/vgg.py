@@ -41,6 +41,7 @@ class VGGBlock(nn.Sequential, SizeMixin):
         weight initializer, batch normalization choices, etc.
         for the convolutional layers;
         and pool size for the pooling layers.
+        `kw_activation` can be left out: the activation then takes no keyword argument.
 
     """
 
@@ -70,7 +71,7 @@ class VGGBlock(nn.Sequential, SizeMixin):
                 stride=self.config.subsample_length,
                 groups=self.__groups,
                 activation=self.config.activation,
-                kw_activation=self.config.kw_activation,
+                kw_activation=self.config.get("kw_activation", {}),  # the mish and swish blocks leave it out
                 kernel_initializer=self.config.kernel_initializer,
                 kw_initializer=self.config.kw_initializer,
                 norm=self.config.get("norm", self.config.get("batch_norm")),
@@ -86,7 +87,7 @@ class VGGBlock(nn.Sequential, SizeMixin):
                     stride=self.config.subsample_length,
                     groups=self.__groups,
                     activation=self.config.activation,
-                    kw_activation=self.config.kw_activation,
+                    kw_activation=self.config.get("kw_activation", {}),  # the mish and swish blocks leave it out
                     kernel_initializer=self.config.kernel_initializer,
                     kw_initializer=self.config.kw_initializer,
                     norm=self.config.get("norm", self.config.get("batch_norm")),

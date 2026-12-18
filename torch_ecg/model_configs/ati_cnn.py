@@ -42,7 +42,7 @@ ATI_CNN_CONFIG.rnn.name = "lstm"
 
 ATI_CNN_CONFIG.rnn.lstm = CFG()
 ATI_CNN_CONFIG.rnn.lstm.bias = True
-ATI_CNN_CONFIG.rnn.lstm.dropout = 0.2
+ATI_CNN_CONFIG.rnn.lstm.dropouts = 0.2
 ATI_CNN_CONFIG.rnn.lstm.bidirectional = True
 ATI_CNN_CONFIG.rnn.lstm.retseq = False
 ATI_CNN_CONFIG.rnn.lstm.hidden_sizes = [128, 32]

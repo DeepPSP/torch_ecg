@@ -56,8 +56,7 @@ RR_AF_CRF_CONFIG.attn.nl = deepcopy(non_local)
 RR_AF_CRF_CONFIG.attn.se = deepcopy(squeeze_excitation)
 RR_AF_CRF_CONFIG.attn.gc = deepcopy(global_context)
 
-RR_AF_CRF_CONFIG.global_pool = "none"
-RR_AF_CRF_CONFIG.global_pool_size = 1
+RR_AF_CRF_CONFIG.global_pool = "none"  # a CRF head predicts a sequence, so there is no global pooling
 
 RR_AF_CRF_CONFIG.clf = CFG()
 RR_AF_CRF_CONFIG.clf.name = "crf"  # crf
