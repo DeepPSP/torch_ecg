@@ -126,7 +126,9 @@ Fixed
   added later was missing from them, and a record taken out stayed in
   them. Both are made again when their records are not the records of
   the folder. ``CPSC2021`` lists the records in one order, by subject
-  then by record, where the list had two.
+  then by record, where the list had two. A ``CINC2021`` reader built
+  with ``subsample`` no longer keeps its own stats and list, which
+  cover the subsample alone, in the folder.
 - ``CPSC2018.get_subject_info`` ignored its ``items`` argument and
   always returned age and sex; it now returns the requested items, and
   leaves out the ones it does not have.
