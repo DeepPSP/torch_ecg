@@ -6,6 +6,7 @@ subsampling: accomplished
 """
 
 import json
+import shutil
 from copy import deepcopy
 from pathlib import Path
 
@@ -15,6 +16,7 @@ import pytest
 
 from torch_ecg.cfg import DEFAULTS
 from torch_ecg.databases import CINC2021, DataBaseInfo
+from torch_ecg.databases.aux_data import cinc2021_aux_data
 from torch_ecg.databases.aux_data.cinc2021_aux_data import (
     dx_mapping_scored,
     get_class,
@@ -25,6 +27,7 @@ from torch_ecg.databases.aux_data.cinc2021_aux_data import (
 )
 from torch_ecg.databases.datasets import CINC2021Dataset, CINC2021TrainCfg
 from torch_ecg.databases.datasets.cinc2021.cinc2021_cfg import four_leads, six_leads, three_leads, twelve_leads, two_leads
+from torch_ecg.databases.physionet_databases import cinc2021
 from torch_ecg.databases.physionet_databases.cinc2021 import compute_metrics, compute_metrics_detailed
 from torch_ecg.utils import dicts_equal
 
@@ -181,17 +184,21 @@ class TestCINC2021:
             assert np.allclose(data_1, data_2.T)
         reader.load_raw_data(0)
 
-    def test_meta_data(self, reader):
+    def test_meta_data(self, reader, tmp_path):
         assert isinstance(reader.webpage, str) and len(reader.webpage) > 0
         assert isinstance(reader.url, list) and len(reader.url) - 1 == len(reader.all_records) == len(
             reader.tranche_names
         ) == len(reader.db_tranches)
         assert reader.get_citation() is None  # printed
+        # a reader built on a folder where no stats are kept has none, and says so when they are asked for;
+        # the records are copied, since an earlier run may have left stats in the folder of the sample data
+        folder = tmp_path / "cinc2021"
+        shutil.copytree(_CWD, folder, ignore=lambda d, names: [n for n in names if not n.endswith((".hea", ".mat"))])
         with pytest.warns(
             RuntimeWarning,
             match="the dataframe of stats is empty, try using _aggregate_stats",
         ):
-            assert reader.df_stats.empty
+            assert CINC2021(folder).df_stats.empty
         # `_ls_diagnoses_records` is called, inside which `_aggregate_stats` is called
         # so `df_stats` should not be empty anymore
         assert set(reader.diagnoses_records_list.keys()) >= set(dx_mapping_scored.Abbreviation)
@@ -254,7 +261,14 @@ class TestCINC2021:
         assert isinstance(metrics, tuple)
         assert all([isinstance(m, (float, np.ndarray)) for m in metrics]), [(m, type(m)) for m in metrics]
 
-    def test_aux_data(self, reader):
+    def test_aux_data(self, reader, monkeypatch, tmp_path):
+        # the cooccurrence matrix is kept in the cache of the package, and read from it when the module is imported;
+        # the cache is moved and the matrix forgotten, since an earlier run may have put it there
+        cached = tmp_path / "dx_cooccurrence_all_cinc2021.csv"
+        monkeypatch.setattr(cinc2021_aux_data, "dx_cooccurrence_all_fp", cached)
+        monkeypatch.setattr(cinc2021_aux_data, "dx_cooccurrence_all", None)
+        monkeypatch.setattr(cinc2021, "dx_cooccurrence_all_fp", cached)
+
         mat = load_weights(return_fmt="np")
         assert isinstance(mat, np.ndarray)
         mat = load_weights(return_fmt="pd")
