@@ -1048,7 +1048,9 @@ class CPSC2021(PhysioNetDataBase):
 # `RefInfo._gen_endpoint_score_range` takes a `verbose` parameter, which
 # only prints; `ue_calculate` and `score` take an endpoint at `len_sig`,
 # which the reference annotations use for an episode that lasts to the end
-# of the record (see their docstrings).
+# of the record (see their docstrings); `RefInfo._load_ref` raises
+# `ValueError` for a record whose header names none of the classes of the
+# challenge, where the official code returns -1 (see its docstring).
 ###################################################################
 
 R = np.array([[1, -1, -0.5], [-2, 1, 0], [-1, 0, 1]])  # scoring matrix for classification
@@ -1077,6 +1079,17 @@ class RefInfo:
             self.onset_score_range, self.offset_score_range = None, None
 
     def _load_ref(self):
+        """Read the record: its sampling frequency, its length, its R peaks,
+        its episodes of AF and its class.
+
+        NOTE
+        ----
+        This differs from the official scoring code: a record whose
+        header names none of the three classes of the challenge raises
+        ``ValueError``; the official code prints a message and returns
+        ``-1``, which fails one line later.
+
+        """
         sig, fields = wfdb.rdsamp(self.sample_path)
         ann_ref = wfdb.rdann(self.sample_path, "atr")
 
@@ -1097,9 +1110,7 @@ class RefInfo:
         elif "paroxysmal atrial fibrillation" in sample_descrip:
             class_true = 2
         else:
-            print("Error: the recording is out of range!")
-
-            return -1
+            raise ValueError(f"the header of `{self.sample_path}` names none of the classes of the challenge: {sample_descrip}")
 
         return fs, length, beat_loc, af_start_scripts, af_end_scripts, class_true
 

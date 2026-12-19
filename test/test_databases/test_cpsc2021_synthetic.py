@@ -77,6 +77,16 @@ def test_score_of_a_persistent_af_that_ends_at_the_end_of_the_record(tmp_path):
         assert score(str(data), str(_answer(tmp_path / "ans", rec, [[0, end]]))) == 1 + 1 + 1
 
 
+def test_reference_of_a_record_whose_header_names_no_class(tmp_path):
+    """The reference of such a record says what is wrong; the official code prints a message and returns -1, which fails one line later."""
+    data = tmp_path / "data"
+    path = _write_record(data, "data_1_1", "N")
+    header = data / "data_1_1.hea"
+    header.write_text(header.read_text().replace(COMMENT["N"], "a rhythm that is no class of the challenge"))
+    with pytest.raises(ValueError, match="names none of the classes of the challenge"):
+        RefInfo(path)
+
+
 def test_score_of_a_paroxysmal_af_that_lasts_to_the_end_of_the_record(tmp_path):
     """A prediction that ends the last episode at `len_sig`, as the reference annotation does, gets the full score."""
     data = tmp_path / "data"
