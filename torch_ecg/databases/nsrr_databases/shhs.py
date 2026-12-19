@@ -526,17 +526,17 @@ class SHHS(NSRRDataBase, PSGDataBaseMixin):
         Returns
         -------
         pid : int
-            Subject ID derived from (attached to) the record.
+            Subject ID derived from (attached to) the record, made of
+            ``30000``, the number of the visit of the record and its
+            nsrrid, read as one int: ``shhs1-200001`` has ``300001200001``,
+            and ``shhs2-200001``, the second visit of the same subject,
+            has ``300002200001``.
 
         """
         if isinstance(rec, int):
             rec = self[rec]
-        head_shhs1, head_shhs2v3, head_shhs2v4 = "30000", "30001", "30002"
-        tranche, nsrrid, visitnumber = [self.split_rec_name(rec)[k] for k in ["tranche", "nsrrid", "visitnumber"]]
-        if visitnumber == "2":
-            raise ValueError(
-                "SHHS2 has two different sampling frequencies, " "currently could not be distinguished using only `rec`"
-            )
+        head_shhs1 = "30000"
+        nsrrid, visitnumber = [self.split_rec_name(rec)[k] for k in ["nsrrid", "visitnumber"]]
         pid = int(head_shhs1 + str(visitnumber) + str(nsrrid))
         return pid
 

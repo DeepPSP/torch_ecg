@@ -1016,7 +1016,6 @@ def _compute_metrics_base(truths: Sequence[int], preds: Sequence[int], fs: int, 
 
     """
     _tolerance = round(tol * fs)
-    _truths = np.array(truths)
     _preds = np.array(preds)
     truth_positive, false_positive, false_negative = 0, 0, 0
     errors = []

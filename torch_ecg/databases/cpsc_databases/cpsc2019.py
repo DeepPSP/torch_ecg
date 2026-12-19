@@ -123,6 +123,11 @@ class CPSC2019(CPSCDataBase):
     def _ls_rec(self) -> None:
         """Find all records in the database directory
         and store them (path, metadata, etc.) in some private attributes.
+
+        The records found, which have both their data file and their
+        reference file, are listed in ``records.json`` in the folder of
+        the database; a reader built with `subsample` leaves that file
+        as it is.
         """
         records_fn = self.db_dir / "records.json"
         self._all_records = [f"data_{i:05d}" for i in range(1, 1 + self.n_records)]
@@ -153,8 +158,10 @@ class CPSC2019(CPSCDataBase):
         self._all_records = [f"data_{item}" for item in common]
         self._all_annotations = [f"R_{item}" for item in common]
         self._df_records = self._df_records.loc[self._all_records]
-        records_json = {"rec": self._all_records, "ann": self._all_annotations}
-        records_fn.write_text(json.dumps(records_json, ensure_ascii=False))
+        # a reader on a subsample keeps the list as it found it: its records are those of the subsample alone
+        if self._subsample is None:
+            records_json = {"rec": self._all_records, "ann": self._all_annotations}
+            records_fn.write_text(json.dumps(records_json, ensure_ascii=False))
 
     @property
     def all_annotations(self) -> List[str]:

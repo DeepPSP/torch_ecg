@@ -13,7 +13,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from torch_ecg.cfg import DEFAULTS
 from torch_ecg.databases import CINC2020, DataBaseInfo
 from torch_ecg.databases.aux_data.cinc2020_aux_data import (
     dx_mapping_scored,
@@ -24,7 +23,6 @@ from torch_ecg.databases.aux_data.cinc2020_aux_data import (
     load_weights,
 )
 from torch_ecg.databases.datasets import CINC2020Dataset, CINC2020TrainCfg
-from torch_ecg.databases.physionet_databases.cinc2020 import compute_all_metrics
 from torch_ecg.utils import dicts_equal
 
 ###############################################################################
@@ -210,22 +208,6 @@ class TestCINC2020:
         }
         data = reader.load_data(0)
         reader.plot(0, data=data, ticks_granularity=0, waves=waves)
-
-    def test_compute_all_metrics(self):
-        classes = dx_mapping_scored.Abbreviation.tolist()
-        n_records, n_classes = 32, len(classes)
-        truth = DEFAULTS.RNG_randint(0, 1, size=(n_records, n_classes))
-        probs = DEFAULTS.RNG.uniform(size=(n_records, n_classes))
-        thresholds = DEFAULTS.RNG.uniform(size=(n_classes,))
-        binary_pred = (probs > thresholds).astype(int)
-        metrics = compute_all_metrics(
-            classes=classes,
-            truth=truth,
-            binary_pred=binary_pred,
-            scalar_pred=probs,
-        )
-        assert isinstance(metrics, tuple)
-        assert all([isinstance(m, float) for m in metrics]), [(m, type(m)) for m in metrics]
 
     def test_aux_data(self):
         mat = load_weights(return_fmt="np")

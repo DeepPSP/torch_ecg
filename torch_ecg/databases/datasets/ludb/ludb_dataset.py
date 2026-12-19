@@ -91,7 +91,6 @@ class LUDBDataset(ReprMixin, Dataset):
             rec_idx, lead_idx = divmod(index, len(self.leads))
         else:
             rec_idx, lead_idx = index, None
-        rec = self.records[rec_idx]
         if not self.lazy:
             signals = self._signals[rec_idx]
             labels = self._labels[rec_idx]

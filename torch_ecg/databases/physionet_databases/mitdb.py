@@ -222,12 +222,24 @@ class MITDB(PhysioNetDataBase):
             End index of the annotations to be loaded.
         rhythm_format : {"intervals", "mask"}, default "intervals"
             Format of returned annotation, case insensitive.
+            If ``"mask"``, the values are the indices of the rhythm types
+            in ``rhythm_types``, and the samples that lie in no interval of
+            a selected rhythm type take the value of
+            ``self._rhythm_ignore_index``.
         rhythm_types : list of str, optional
             Defaults to `self.rhythm_types`.
             If is not None, only the rhythm annotations
-            with the specified types will be returned.
+            with the specified types will be returned, and a mask numbers
+            these types in the order given here;
+            a rhythm of an unselected type is no boundary,
+            so the selected rhythm before it goes on until the next selected one.
 
             .. versionadded:: 0.0.16
+
+            .. versionchanged:: 0.0.34
+                A mask numbers the rhythm types by ``rhythm_types``; it used
+                to number them by :attr:`rhythm_types` of the reader,
+                whatever ``rhythm_types`` was.
         beat_format : {"beat", "dict"}, default "beat"
             Format of returned annotation, case insensitive.
         beat_types : List[str], optional
@@ -296,7 +308,7 @@ class MITDB(PhysioNetDataBase):
             rhythm_mask = np.full((st - sf,), self._rhythm_ignore_index, dtype=int)
             for k, v in rhythm_intervals.items():
                 for itv in v:
-                    rhythm_mask[itv[0] - sf : itv[1] - sf] = self.rhythm_types_map[k]
+                    rhythm_mask[itv[0] - sf : itv[1] - sf] = rhythm_types_map[k]
 
         if not keep_original:
             rhythm_intervals = {k: v - sf for k, v in rhythm_intervals.items()}
@@ -342,12 +354,24 @@ class MITDB(PhysioNetDataBase):
             End index of the annotations to be loaded.
         rhythm_format : {"intervals", "mask"}, default "intervals"
             Format of returned annotation, case insensitive.
+            If ``"mask"``, the values are the indices of the rhythm types
+            in ``rhythm_types``, and the samples that lie in no interval of
+            a selected rhythm type take the value of
+            ``self._rhythm_ignore_index``.
         rhythm_types : list of str, optional
             Defaults to `self.rhythm_types`.
             If is not None, only the rhythm annotations
-            with the specified types will be returned.
+            with the specified types will be returned, and a mask numbers
+            these types in the order given here;
+            a rhythm of an unselected type is no boundary,
+            so the selected rhythm before it goes on until the next selected one.
 
             .. versionadded:: 0.0.16
+
+            .. versionchanged:: 0.0.34
+                A mask numbers the rhythm types by ``rhythm_types``; it used
+                to number them by :attr:`rhythm_types` of the reader,
+                whatever ``rhythm_types`` was.
         keep_original : bool, default False
             If True, indices will keep the same with the annotation file,
             otherwise subtract `sampfrom` if specified.

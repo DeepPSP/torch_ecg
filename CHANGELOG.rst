@@ -33,6 +33,8 @@ Added
   layout (``<page>.html`` at the root of the site) as redirects to
   ``latest/``, and the addresses that resolve to nothing get a page of
   their own.
+- ``CINC2018.plot_ann`` plots the arousals: a band across the hypnogram
+  for each of them, coloured by its type, with a legend.
 - Add ``CFG.todict()``, the config as a plain ``dict``, the nested
   configs included; a library that takes plain data, ``yaml.safe_dump``
   for one, accepts it and refuses a ``CFG``.
@@ -40,6 +42,12 @@ Added
 Changed
 ~~~~~~~
 
+- ``MITDB.load_ann`` and ``load_rhythm_ann`` number the rhythm types of
+  a mask by the ``rhythm_types`` they are given, instead of by
+  ``rhythm_types`` of the reader; with the default ``rhythm_types``
+  the mask is unchanged. The RR sequences of the ``rr_lstm`` task of
+  ``MITDBDataset`` follow suit: those computed before have to be
+  computed again (``force_recompute=True``).
 - Rewrite all eight contest examples under ``benchmarks/`` on the
   modern ``torch_ecg`` APIs, runnable as
   ``python -m benchmarks.train_*.train`` with a ``--smoke`` debug
@@ -106,6 +114,40 @@ Removed
 Fixed
 ~~~~~
 
+- ``SHHS.get_subject_id`` drops a check of the visit of the record
+  that never raised: the number of the visit is an ``int``, and was
+  compared with a string. The id of a record of the second visit is
+  made as before, from the visit and the nsrrid, as its docstring
+  says.
+- The challenge score of ``CPSC2021`` takes an episode of AF that
+  lasts to the end of the record: ``ue_calculate`` raised
+  ``IndexError`` for an endpoint at ``len_sig``, where the reference
+  annotations end such an episode, and ``score`` took the record for a
+  paroxysmal AF instead of a persistent one. This differs from the
+  official scoring code, as the docstrings of the two functions say.
+- ``CPSC2021`` and ``CINC2021`` read the stats and the list of the
+  records of each diagnosis that they keep in the folder of the
+  database as they were, whatever records the folder had: a record
+  added later was missing from them, and a record taken out stayed in
+  them. Both are made again when their records are not the records of
+  the folder. ``CPSC2021`` lists the records in one order, by subject
+  then by record, where the list had two. A ``CINC2021`` reader built
+  with ``subsample`` no longer keeps its own stats and list, which
+  cover the subsample alone, in the folder.
+- ``RefInfo`` of ``CPSC2021`` raises ``ValueError``, naming the
+  record, for a record whose header names none of the classes of the
+  challenge; the official scoring code returns ``-1`` there, and the
+  caller fails with ``TypeError``.
+- A ``CPSC2019`` reader built with ``subsample`` no longer writes the
+  records of its subsample into ``records.json``, which lists the
+  records of the folder.
+- ``CPSC2018.get_subject_info`` ignored its ``items`` argument and
+  always returned age and sex; it now returns the requested items, and
+  leaves out the ones it does not have.
+- The ``af_event`` task of ``MITDBDataset`` took AFL for AFIB: the
+  stored rhythm mask numbers the rhythm classes of its config, while
+  the dataset binarized the mask with the numbers of the database
+  reader.
 - ``BidirectionalLSTM`` and ``StackedLSTM`` return the final hidden
   state of each direction of the last layer when
   ``return_sequences`` is False. For a bidirectional LSTM, the

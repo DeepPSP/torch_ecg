@@ -216,7 +216,6 @@ class CINC2020Dataset(ReprMixin, Dataset):
 
         """
         time.sleep(1)
-        start = time.time()
         print("\nstart performing train test split...\n")
         time.sleep(1)
         _TRANCHES = list("ABEF")

@@ -326,10 +326,6 @@ class AFDB(PhysioNetDataBase):
             _leads = leads
         assert all([ld in self.all_leads for ld in _leads]) or set(_leads) <= {0, 1}
 
-        try:
-            lead_indices = [self.all_leads.index(ld) for ld in _leads]
-        except ValueError:
-            lead_indices = _leads
         if data is None:
             _data = self.load_data(
                 rec,

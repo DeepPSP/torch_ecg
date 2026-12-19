@@ -207,7 +207,6 @@ class MITDBDataset(ReprMixin, Dataset):
                 self.segments_dirs,
                 self.segments,
                 self.segment_ext,
-                self.reader.rhythm_types_map,
             )
             if self.lazy:
                 return
@@ -257,7 +256,6 @@ class MITDBDataset(ReprMixin, Dataset):
                 self.rr_seq_dirs,
                 self.rr_seq,
                 self.rr_seq_ext,
-                self.reader.rhythm_types_map,
             )
             if self.lazy:
                 return
@@ -698,7 +696,6 @@ class MITDBDataset(ReprMixin, Dataset):
 
         data, _ = self.ppm(self.reader.load_data(rec), self.config.fs)
         siglen = data.shape[1]
-        rpeaks = self.reader.load_rpeak_indices(rec)
         rhythm_mask = self.reader.load_rhythm_ann(
             rec,
             rhythm_format="mask",
@@ -1293,7 +1290,6 @@ class _FastDataReader(ReprMixin, Dataset):
         file_dirs: dict,
         files: List[str],
         file_ext: str,
-        rhythm_types_map: dict,
     ) -> None:
         self.config = config
         self.task = task
@@ -1301,7 +1297,6 @@ class _FastDataReader(ReprMixin, Dataset):
         self.file_dirs = file_dirs
         self.files = files
         self.file_ext = file_ext
-        self.rhythm_types_map = rhythm_types_map
 
         self.seglen = self.config[self.task].input_len
         self.n_classes = len(self.config[task].classes)
@@ -1333,7 +1328,7 @@ class _FastDataReader(ReprMixin, Dataset):
                 # indices); the `af_event` task is binary (AF vs non-AF),
                 # hence the mask is binarized, as is done for the `rr_lstm` task
                 seg_label = np.where(
-                    seg_label == self.rhythm_types_map["AFIB"],
+                    seg_label == self.config.rhythm_segmentation.class_map["AFIB"],
                     1,
                     0,
                 ).astype(seg_label.dtype)
@@ -1375,9 +1370,10 @@ class _FastDataReader(ReprMixin, Dataset):
             rr_seq = loadmat(str(rr_seq_path))
             rr_seq["rr"] = rr_seq["rr"].reshape((self.seglen, 1))
             rr_seq["label"] = rr_seq["label"].reshape((self.seglen, self.n_classes))
-            # map values of `rr_seq["label"]` to 0, 1 according to `self.reader.rhythm_types_map`
-            rr_seq["label"][np.where(rr_seq["label"] == self.rhythm_types_map["AFIB"])] = 1
-            rr_seq["label"][np.where(rr_seq["label"] != self.rhythm_types_map["AFIB"])] = 0
+            # the stored labels are the numbers of the rhythm classes of the config;
+            # they are mapped to 0, 1 (AFIB or not), as for the `af_event` task
+            afib = self.config.rhythm_segmentation.class_map["AFIB"]
+            rr_seq["label"] = (rr_seq["label"] == afib).astype(rr_seq["label"].dtype)
             weight_mask = generate_weight_mask(
                 target_mask=rr_seq["label"].squeeze(-1),
                 fg_weight=2,

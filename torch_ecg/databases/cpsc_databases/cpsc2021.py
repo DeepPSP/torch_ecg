@@ -243,13 +243,22 @@ class CPSC2021(PhysioNetDataBase):
         self.__all_subjects = sorted(self._df_records["subject_id"].apply(str).unique().tolist())
 
     def _aggregate_stats(self) -> None:
-        """Aggregate stats on the whole dataset."""
+        """Aggregate stats on the whole dataset.
+
+        The stats kept in the folder are used when they were made for
+        the records that the folder has now; otherwise they are made
+        again, and kept in place of the old ones.
+        """
         stats_file = "stats.csv"
         stats_file_fp = self.db_dir_base / stats_file
         if stats_file_fp.is_file() and self._subsample is None:
             self._stats = pd.read_csv(stats_file_fp)
 
-        if self._stats.empty or set(self._stats_columns) != set(self._stats.columns):
+        # stats made for other records, since records were added to or removed from the folder, are of no use
+        outdated = self._stats.empty or set(self._stats_columns) != set(self._stats.columns)
+        if not outdated:
+            outdated = set(self._stats["record"]) != set(self.all_records)
+        if outdated:
             self.logger.info("Please wait patiently to let the reader aggregate statistics on the whole dataset...")
             start = time.time()
             self._stats = pd.DataFrame(self.all_records, columns=["record"])  # use self.all_records to ensure it's computed
@@ -285,26 +294,29 @@ class CPSC2021(PhysioNetDataBase):
         return self._stats
 
     def _ls_diagnoses_records(self) -> None:
-        """List all the records for all diagnoses."""
+        """List all the records for all diagnoses,
+        in the order of :attr:`df_stats`.
+
+        The list kept in the folder is used when it was made for the
+        records that the folder has now; otherwise it is made again,
+        and kept in place of the old one.
+        """
         fn = "diagnoses_records_list.json"
         dr_fp = self.db_dir_base / fn
         if dr_fp.is_file() and self._subsample is None:
             self._diagnoses_records_list = json.loads(dr_fp.read_text())
-        else:
-            start = time.time()
-            if self.df_stats.empty:
-                self.logger.info("Please wait several minutes patiently to let the reader list records for each diagnosis...")
-                self._diagnoses_records_list = {d: [] for d in self._labels_f2a.values()}
-                for rec in self.all_records:
-                    lb = self.load_label(rec)
-                    self._diagnoses_records_list[lb].append(rec)
-                self.logger.info(f"Done in {time.time() - start:.5f} seconds!")
-            else:
-                self._diagnoses_records_list = {
-                    d: self.df_stats[self.df_stats["label"] == d]["record"].tolist() for d in self._labels_f2a.values()
-                }
-            if self._subsample is None:
-                dr_fp.write_text(json.dumps(self._diagnoses_records_list, ensure_ascii=False))
+            listed = [rec for recs in self._diagnoses_records_list.values() for rec in recs]
+            # a list made for other records, since records were added to or removed from the folder, is of no use
+            if set(listed) == set(self.all_records):
+                self._diagnoses_records_list = CFG(self._diagnoses_records_list)
+                return
+        if self.df_stats.empty:
+            self._aggregate_stats()
+        self._diagnoses_records_list = {
+            d: self.df_stats[self.df_stats["label"] == d]["record"].tolist() for d in self._labels_f2a.values()
+        }
+        if self._subsample is None:
+            dr_fp.write_text(json.dumps(self._diagnoses_records_list, ensure_ascii=False))
         self._diagnoses_records_list = CFG(self._diagnoses_records_list)
 
     @property
@@ -594,6 +606,14 @@ class CPSC2021(PhysioNetDataBase):
         af_episodes : list or numpy.ndarray
             Episodes of atrial fibrillation, in terms of intervals or mask.
 
+        NOTE
+        ----
+        A record that ends in AF has the end of its last episode at
+        ``sig_len``, one past the last sample, where the reference
+        annotation puts it; in the format of mask, the episode runs to
+        the end of the mask. :func:`ue_calculate` takes such an end in a
+        prediction; the official scoring code does not.
+
         """
         header = wfdb.rdheader(str(self.get_absolute_path(rec)))
         label = self._labels_f2a[header.comments[0]]
@@ -835,7 +855,7 @@ class CPSC2021(PhysioNetDataBase):
                 _leads
             ), f"number of leads from data of shape ({_data.shape[0]}) does not match the length ({len(_leads)}) of `leads`"
 
-        sf, st = (sampfrom or 0), (sampto or len(_data))
+        sf = sampfrom or 0
 
         if waves:
             if waves.get("p_onsets", None) and waves.get("p_offsets", None):
@@ -1023,6 +1043,14 @@ class CPSC2021(PhysioNetDataBase):
 
 ###################################################################
 # copied and modified from the official scoring code
+# (https://physionet.org/content/cpsc2021/1.0.0/python_entry/score_2021.py).
+# Modified: formatting; `np.float` replaced by `float`, which numpy keeps;
+# `RefInfo._gen_endpoint_score_range` takes a `verbose` parameter, which
+# only prints; `ue_calculate` and `score` take an endpoint at `len_sig`,
+# which the reference annotations use for an episode that lasts to the end
+# of the record (see their docstrings); `RefInfo._load_ref` raises
+# `ValueError` for a record whose header names none of the classes of the
+# challenge, where the official code returns -1 (see its docstring).
 ###################################################################
 
 R = np.array([[1, -1, -0.5], [-2, 1, 0], [-1, 0, 1]])  # scoring matrix for classification
@@ -1051,6 +1079,17 @@ class RefInfo:
             self.onset_score_range, self.offset_score_range = None, None
 
     def _load_ref(self):
+        """Read the record: its sampling frequency, its length, its R peaks,
+        its episodes of AF and its class.
+
+        NOTE
+        ----
+        This differs from the official scoring code: a record whose
+        header names none of the three classes of the challenge raises
+        ``ValueError``; the official code prints a message and returns
+        ``-1``, which fails one line later.
+
+        """
         sig, fields = wfdb.rdsamp(self.sample_path)
         ann_ref = wfdb.rdann(self.sample_path, "atr")
 
@@ -1071,9 +1110,7 @@ class RefInfo:
         elif "paroxysmal atrial fibrillation" in sample_descrip:
             class_true = 2
         else:
-            print("Error: the recording is out of range!")
-
-            return -1
+            raise ValueError(f"the header of `{self.sample_path}` names none of the classes of the challenge: {sample_descrip}")
 
         return fs, length, beat_loc, af_start_scripts, af_end_scripts, class_true
 
@@ -1188,6 +1225,37 @@ def load_ans(ans_file):
 
 
 def ue_calculate(endpoints_pred, endpoints_true, onset_score_range, offset_score_range):
+    """Score the predicted AF episodes of one record (the UE of the challenge score).
+
+    Each predicted episode takes the onset score at its start and the
+    offset score at its end, and the sum is multiplied by the number of
+    true episodes over the larger of the two numbers of episodes.
+
+    Parameters
+    ----------
+    endpoints_pred : Sequence[Sequence[int]]
+        Predicted episodes, each a pair of a start and an end, in samples.
+    endpoints_true : Sequence[Sequence[int]]
+        True episodes, in the same form.
+    onset_score_range, offset_score_range : Sequence[float]
+        The scoring ranges, one value per sample of the record, as
+        :func:`gen_endpoint_score_mask` returns them.
+
+    Returns
+    -------
+    score : float
+        The UE of the record.
+
+    NOTE
+    ----
+    This differs from the official scoring code: an endpoint outside the
+    record is read at the nearest sample. The reference annotations end
+    an episode that lasts to the end of the record at ``len_sig``, one
+    past the last index of the scoring ranges, so the official code
+    raises ``IndexError`` for a prediction that ends this way. For every
+    endpoint inside the record, the score is the one of the official code.
+
+    """
     score = 0
     ma = len(endpoints_true)
     mr = len(endpoints_pred)
@@ -1195,9 +1263,12 @@ def ue_calculate(endpoints_pred, endpoints_true, onset_score_range, offset_score
     if mr == 0:
         score = 0
     else:
+        onset_score_range, offset_score_range = np.asarray(onset_score_range), np.asarray(offset_score_range)
+        last = min(len(onset_score_range), len(offset_score_range)) - 1
         for [start, end] in endpoints_pred:
-            score += onset_score_range[int(start)]
-            score += offset_score_range[int(end)]
+            # an endpoint outside the record is read at the nearest sample, see the NOTE
+            score += onset_score_range[int(np.clip(int(start), 0, last))]
+            score += offset_score_range[int(np.clip(int(end), 0, last))]
 
     score *= ma / max(ma, mr)
 
@@ -1211,6 +1282,34 @@ def ur_calculate(class_true, class_pred):
 
 
 def score(data_path, ans_path):
+    """Score the answers for the records of a folder, the way of the challenge.
+
+    The score of a record is the sum of its UR, for the class of the
+    record, and its UE, for its AF episodes; the result is the mean over
+    the records.
+
+    Parameters
+    ----------
+    data_path : str
+        Folder of the records, with their ``.hea``, ``.dat`` and ``.atr``
+        files.
+    ans_path : str
+        Folder of the answers: one ``.json`` or ``.mat`` file per record,
+        with the predicted endpoints under the key ``predict_endpoints``.
+
+    Returns
+    -------
+    score_avg : float
+        The mean of the score of the records.
+
+    NOTE
+    ----
+    This differs from the official scoring code: one episode that covers
+    the record up to its last sample makes the record a persistent AF,
+    whether its end is given as ``len_sig - 1`` or as ``len_sig`` (see
+    :func:`ue_calculate`).
+
+    """
     # AF burden estimation
     SCORE = []
 
@@ -1228,7 +1327,8 @@ def score(data_path, ans_path):
 
         if len(endpoints_pred) == 0:
             class_pred = 0
-        elif len(endpoints_pred) == 1 and np.diff(endpoints_pred)[-1] == TrueRef.len_sig - 1:
+        # the end of the single episode may be given as `len_sig` too, see the NOTE
+        elif len(endpoints_pred) == 1 and np.diff(endpoints_pred)[-1][0] >= TrueRef.len_sig - 1:
             class_pred = 1
         else:
             class_pred = 2

@@ -24,11 +24,15 @@ pytestmark = pytest.mark.db
 @pytest.fixture(scope="session")
 def reader():
     try:
-        with pytest.warns(
-            RuntimeWarning,
-            match="Annotation file not found\\. Please call method `_download_labels`, and call method `_ls_rec` again",
-        ):
+        # the labels are downloaded below, so they are there when the tests run a second time
+        if list(_CWD.rglob("REFERENCE.csv")):
             reader = CPSC2018(_CWD)
+        else:
+            with pytest.warns(
+                RuntimeWarning,
+                match="Annotation file not found\\. Please call method `_download_labels`, and call method `_ls_rec` again",
+            ):
+                reader = CPSC2018(_CWD)
         reader._download_labels()
         reader._ls_rec()
     except Exception as err:
@@ -104,6 +108,13 @@ class TestCPSC2018:
             assert isinstance(info, dict)
             assert info.keys() == {"age", "sex"}
         info = reader.get_subject_info(0, items=["age"])
+        assert info.keys() == {"age"}
+        info = reader.get_subject_info(0, items=["sex", "age"])
+        assert info.keys() == {"age", "sex"}
+        info = reader.get_subject_info(0, items=["age", "weight"])
+        assert info.keys() == {"age"}
+        info = reader.get_subject_info(0, items=[])
+        assert info.keys() == {"age", "sex"}
 
     def test_meta_data(self, reader):
         assert isinstance(reader.webpage, str) and len(reader.webpage) > 0

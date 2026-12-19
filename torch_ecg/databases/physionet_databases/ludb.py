@@ -805,9 +805,6 @@ class LUDB(PhysioNetDataBase):
 
         nb_leads = len(_leads)
 
-        seg_len = self.fs * 25  # 25 seconds
-        nb_segs = _data.shape[1] // seg_len
-
         t = np.arange(_data.shape[1]) / self.fs
         duration = len(t) / self.fs
         fig_sz_w = int(round(4.8 * duration))
@@ -1141,7 +1138,6 @@ def _compute_metrics_base(
 
     """
     _tolerance = __TOLERANCE * fs / 1000
-    _truths = np.array(truths)
     _preds = np.array(preds)
     truth_positive, false_positive, false_negative = 0, 0, 0
     errors = []
