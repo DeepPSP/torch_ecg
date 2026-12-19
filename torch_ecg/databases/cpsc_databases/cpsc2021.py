@@ -243,13 +243,22 @@ class CPSC2021(PhysioNetDataBase):
         self.__all_subjects = sorted(self._df_records["subject_id"].apply(str).unique().tolist())
 
     def _aggregate_stats(self) -> None:
-        """Aggregate stats on the whole dataset."""
+        """Aggregate stats on the whole dataset.
+
+        The stats kept in the folder are used when they were made for
+        the records that the folder has now; otherwise they are made
+        again, and kept in place of the old ones.
+        """
         stats_file = "stats.csv"
         stats_file_fp = self.db_dir_base / stats_file
         if stats_file_fp.is_file() and self._subsample is None:
             self._stats = pd.read_csv(stats_file_fp)
 
-        if self._stats.empty or set(self._stats_columns) != set(self._stats.columns):
+        # stats made for other records, since records were added to or removed from the folder, are of no use
+        outdated = self._stats.empty or set(self._stats_columns) != set(self._stats.columns)
+        if not outdated:
+            outdated = set(self._stats["record"]) != set(self.all_records)
+        if outdated:
             self.logger.info("Please wait patiently to let the reader aggregate statistics on the whole dataset...")
             start = time.time()
             self._stats = pd.DataFrame(self.all_records, columns=["record"])  # use self.all_records to ensure it's computed
@@ -285,26 +294,29 @@ class CPSC2021(PhysioNetDataBase):
         return self._stats
 
     def _ls_diagnoses_records(self) -> None:
-        """List all the records for all diagnoses."""
+        """List all the records for all diagnoses,
+        in the order of :attr:`df_stats`.
+
+        The list kept in the folder is used when it was made for the
+        records that the folder has now; otherwise it is made again,
+        and kept in place of the old one.
+        """
         fn = "diagnoses_records_list.json"
         dr_fp = self.db_dir_base / fn
         if dr_fp.is_file() and self._subsample is None:
             self._diagnoses_records_list = json.loads(dr_fp.read_text())
-        else:
-            start = time.time()
-            if self.df_stats.empty:
-                self.logger.info("Please wait several minutes patiently to let the reader list records for each diagnosis...")
-                self._diagnoses_records_list = {d: [] for d in self._labels_f2a.values()}
-                for rec in self.all_records:
-                    lb = self.load_label(rec)
-                    self._diagnoses_records_list[lb].append(rec)
-                self.logger.info(f"Done in {time.time() - start:.5f} seconds!")
-            else:
-                self._diagnoses_records_list = {
-                    d: self.df_stats[self.df_stats["label"] == d]["record"].tolist() for d in self._labels_f2a.values()
-                }
-            if self._subsample is None:
-                dr_fp.write_text(json.dumps(self._diagnoses_records_list, ensure_ascii=False))
+            listed = [rec for recs in self._diagnoses_records_list.values() for rec in recs]
+            # a list made for other records, since records were added to or removed from the folder, is of no use
+            if set(listed) == set(self.all_records):
+                self._diagnoses_records_list = CFG(self._diagnoses_records_list)
+                return
+        if self.df_stats.empty:
+            self._aggregate_stats()
+        self._diagnoses_records_list = {
+            d: self.df_stats[self.df_stats["label"] == d]["record"].tolist() for d in self._labels_f2a.values()
+        }
+        if self._subsample is None:
+            dr_fp.write_text(json.dumps(self._diagnoses_records_list, ensure_ascii=False))
         self._diagnoses_records_list = CFG(self._diagnoses_records_list)
 
     @property

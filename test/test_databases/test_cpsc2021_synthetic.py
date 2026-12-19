@@ -1,5 +1,6 @@
 """
-The challenge score of CPSC2021, read from records written on the fly.
+CPSC2021, read from records written on the fly: the challenge score,
+and the stats and the lists of records that the reader keeps in its folder.
 
 No file is downloaded, so these tests are not marked ``db`` and run with the rest.
 """
@@ -8,6 +9,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from torch_ecg.databases import CPSC2021
@@ -97,3 +99,46 @@ def test_score_of_a_paroxysmal_af_that_lasts_to_the_end_of_the_record(tmp_path):
     for pred in [episodes, [[5 * FS, SIG_LEN - 1]]]:
         assert compute_challenge_metric(2, 2, episodes, pred, onset, offset) == 1 + 1 + 1
     assert score(str(data), str(_answer(tmp_path / "ans", rec, episodes))) == 1 + 1 + 1
+
+
+@pytest.fixture()
+def db_dir(tmp_path) -> Path:
+    """A folder of four records: two normal ones, whose numbers make the alphabetical order differ from the order of the stats."""
+    db_dir = tmp_path / "cpsc2021"
+    for rec, label in [("data_101_1", "N"), ("data_2_2", "N"), ("data_2_1", "AFp"), ("data_3_1", "AFf")]:
+        _write_record(db_dir, rec, label)
+    return db_dir
+
+
+def test_stats_and_lists_follow_the_records(db_dir):
+    """The stats and the lists that the reader keeps in its folder are made again when the records of the folder are no longer the ones they were made for."""
+    reader = CPSC2021(db_dir, verbose=0)
+    assert (db_dir / "stats.csv").is_file() and (db_dir / "diagnoses_records_list.json").is_file()
+    assert len(reader.df_stats) == len(reader.all_records) == 4
+
+    # a record taken out of the folder leaves the stats and the lists
+    for ext in EXTS:
+        (db_dir / f"data_2_2{ext}").unlink()
+    reader = CPSC2021(db_dir, verbose=0)
+    assert len(reader.df_stats) == len(reader.all_records) == 3
+    assert reader.diagnoses_records_list["N"] == ["data_101_1"]
+
+    # a record put into the folder enters them
+    _write_record(db_dir, "data_5_1", "N")
+    reader = CPSC2021(db_dir, verbose=0)
+    assert len(reader.df_stats) == len(reader.all_records) == 4
+    assert reader.df_stats.set_index("record").at["data_5_1", "sig_len"] == SIG_LEN
+    assert reader.diagnoses_records_list["N"] == ["data_5_1", "data_101_1"]
+
+
+def test_lists_have_one_order_whatever_built_them(db_dir):
+    """A list of records read from the folder, and one built with no stats behind it, are the same: in the order of the stats, by subject and by record."""
+    reader = CPSC2021(db_dir, verbose=0)
+    listed = {label: list(recs) for label, recs in reader.diagnoses_records_list.items()}
+    assert listed == {"N": ["data_2_2", "data_101_1"], "AFp": ["data_2_1"], "AFf": ["data_3_1"]}
+
+    (db_dir / "diagnoses_records_list.json").unlink()
+    reader._stats = pd.DataFrame()
+    reader._ls_diagnoses_records()
+    assert {label: list(recs) for label, recs in reader.diagnoses_records_list.items()} == listed
+    assert not reader.df_stats.empty

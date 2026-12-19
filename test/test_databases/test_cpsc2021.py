@@ -311,7 +311,10 @@ class TestCPSC2021:
         assert ref_info.fs == reader.fs
         assert ref_info.len_sig == reader.load_data(rec).shape[1]
 
-        assert np.allclose(ref_info.beat_loc, reader.load_ann(rec, field="rpeaks", valid_only=False))
+        # the reference keeps the annotation at `len_sig` that ends an episode lasting to the end of the record; the reader leaves it out of its R peaks
+        assert np.allclose(
+            ref_info.beat_loc[ref_info.beat_loc < ref_info.len_sig], reader.load_ann(rec, field="rpeaks", valid_only=False)
+        )
 
         af_episodes = np.array(reader.load_ann(rec, field="af_episodes", fmt="c_intervals"))
         assert np.allclose(af_episodes[:, 0], ref_info.af_starts)
