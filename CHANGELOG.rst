@@ -129,6 +129,13 @@ Fixed
   then by record, where the list had two. A ``CINC2021`` reader built
   with ``subsample`` no longer keeps its own stats and list, which
   cover the subsample alone, in the folder.
+- ``RefInfo`` of ``CPSC2021`` raises ``ValueError``, naming the
+  record, for a record whose header names none of the classes of the
+  challenge; the official scoring code returns ``-1`` there, and the
+  caller fails with ``TypeError``.
+- A ``CPSC2019`` reader built with ``subsample`` no longer writes the
+  records of its subsample into ``records.json``, which lists the
+  records of the folder.
 - ``CPSC2018.get_subject_info`` ignored its ``items`` argument and
   always returned age and sex; it now returns the requested items, and
   leaves out the ones it does not have.
