@@ -9,7 +9,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-from typing import Any, Dict, MutableMapping, Optional, Union
+from typing import Any, Dict, MutableMapping, Optional, Tuple, Union
 
 import numpy as np
 import torch
@@ -112,8 +112,9 @@ if not _CACHE_DISABLED:
         pass
 
 
-# keys that would shadow `dict`/`dict`-like API when written onto a `CFG`
-# via either the attribute or the item interface
+# keys that would shadow the `dict` API, or a method of `CFG` that
+# extends it, when written onto a `CFG` via either the attribute or the
+# item interface
 _RESERVED_KEYS = frozenset(
     {
         "clear",
@@ -125,10 +126,24 @@ _RESERVED_KEYS = frozenset(
         "pop",
         "popitem",
         "setdefault",
+        "todict",
         "update",
         "values",
     }
 )
+
+
+def _unshare(config: "CFG") -> None:
+    """Replace each nested config of `config` by a copy of it, recursively; the values inside are shared.
+
+    :meth:`CFG.update` merges into the nested configs, so a config that is
+    merged into must not share them with another one.
+    """
+    for key, value in config.items():
+        if isinstance(value, CFG):
+            copied = value.copy()
+            _unshare(copied)
+            config[key] = copied
 
 
 class CFG(dict):
@@ -173,7 +188,7 @@ class CFG(dict):
             else:
                 dict.__setitem__(self, k, v)
         # Class attributes
-        exclude_fields = ["update", "pop"]
+        exclude_fields = ["update", "pop", "clear", "popitem", "setdefault", "copy", "todict"]
         for k in self.__class__.__dict__:
             if not (k.startswith("__") and k.endswith("__")) and k not in exclude_fields:
                 setattr(self, k, getattr(self, k))
@@ -219,6 +234,97 @@ class CFG(dict):
             return value
         raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
 
+    def __delattr__(self, name: str) -> None:
+        """Delete a key together with its attribute, as :meth:`__setattr__` sets them together.
+
+        Without it, ``del config.key`` removed the attribute only, so that
+        ``config.key`` raised :class:`AttributeError` while the key stayed,
+        and ``**config`` went on passing it on.
+        """
+        present = dict.__contains__(self, name)
+        if present:
+            dict.__delitem__(self, name)
+        try:
+            object.__delattr__(self, name)
+        except AttributeError:
+            if not present:
+                raise
+
+    def __delitem__(self, key: Any) -> None:
+        """Delete a key together with its attribute, as :meth:`__delattr__` does."""
+        if not dict.__contains__(self, key):
+            raise KeyError(key)
+        dict.__delitem__(self, key)
+        if isinstance(key, str):
+            try:
+                object.__delattr__(self, key)
+            except AttributeError:
+                # the key has no attribute: it is not an identifier, or it was set through the dict view alone
+                pass
+
+    def clear(self) -> None:
+        """Remove all items, their attributes with them."""
+        for key in list(dict.keys(self)):
+            del self[key]
+
+    def popitem(self) -> Tuple[Any, Any]:
+        """Remove the last item, its attribute with it."""
+        if dict.__len__(self) == 0:
+            raise KeyError("dictionary is empty")
+        key = list(dict.keys(self))[-1]
+        value = self[key]
+        del self[key]
+        return key, value
+
+    def setdefault(self, key: Any, default: Optional[Any] = None) -> Any:
+        """Return the value of `key`, setting it to `default` first when `key` is missing."""
+        if key not in self:
+            self[key] = default
+        return self[key]
+
+    def __ior__(self, other: MutableMapping) -> "CFG":
+        """``config |= other``, like :meth:`update`."""
+        self.update(other)
+        return self
+
+    def __or__(self, other: dict) -> "CFG":
+        """``config | other``: a new config that holds the config, updated with `other` as ``|=`` updates it.
+
+        Nested configs are merged key by key. The new config holds copies
+        of the nested configs; the other values are shared with the
+        operands, as ``dict | dict`` shares them.
+
+        With a mapping that is not a :class:`dict`, a
+        :class:`collections.UserDict` for one, that mapping handles ``|``
+        itself, and the result is not a :class:`CFG`.
+
+        .. versionchanged:: 0.0.34
+            Returns a :class:`CFG` instead of a plain :class:`dict`.
+        """
+        if not isinstance(other, dict):
+            return NotImplemented
+        new = self.copy()
+        _unshare(new)
+        new.update(other)
+        _unshare(new)
+        return new
+
+    def __ror__(self, other: dict) -> "CFG":
+        """``other | config``: a new config that holds `other`, updated with the config as :meth:`__or__` updates it.
+
+        With another subclass of :class:`dict` on the left, an
+        :class:`collections.OrderedDict` for one, that class handles ``|``
+        itself, and the result is not a :class:`CFG`.
+
+        .. versionchanged:: 0.0.34
+            Returns a :class:`CFG` instead of a plain :class:`dict`.
+        """
+        if not isinstance(other, dict):
+            return NotImplemented
+        new = self.__class__.__new__(self.__class__)
+        new.update(other)
+        return new | self
+
     def update(self, new_cfg: Optional[MutableMapping] = None, **kwargs: Any) -> None:  # type: ignore
         """The new hierarchical update method.
 
@@ -261,8 +367,10 @@ class CFG(dict):
 
         """
         if key in self:
-            delattr(self, key)
-        return super().pop(key, default)
+            value = self[key]
+            del self[key]  # the key and its attribute together
+            return value
+        return default
 
     def __repr__(self) -> str:
         return repr(
@@ -273,6 +381,47 @@ class CFG(dict):
         return str(
             {k: (v if not callable(v) else f"<callable: {getattr(v, '__name__', type(v).__name__)}>") for k, v in self.items()}
         )
+
+    def copy(self) -> "CFG":
+        """A shallow copy that is a :class:`CFG` again, with both views of the original.
+
+        The values, the nested configs included, are shared with the
+        original, as with :meth:`dict.copy`; :func:`copy.deepcopy` makes
+        an independent config.
+
+        .. versionchanged:: 0.0.34
+            Returns a :class:`CFG` instead of a plain :class:`dict`, whose
+            keys had lost their attributes.
+        """
+        # bypass `__init__` (subclasses may have stricter constructors),
+        # and carry over both views as they are
+        new = self.__class__.__new__(self.__class__)
+        dict.update(new, self)
+        new.__dict__.update(self.__dict__)
+        return new
+
+    def todict(self) -> dict:
+        """The config as a plain :class:`dict`, the nested configs included.
+
+        A nested :class:`dict` becomes a plain :class:`dict` in the same
+        way, a list or a tuple of them a list or a tuple of such dicts;
+        the other values are passed on as they are, arrays and functions
+        for example. A library that takes plain data, ``yaml.safe_dump``
+        for one, accepts the result, where it refuses a :class:`CFG`.
+
+        .. versionadded:: 0.0.34
+        """
+
+        def plain(value: Any) -> Any:
+            if isinstance(value, dict):
+                return {key: plain(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [plain(item) for item in value]
+            if isinstance(value, tuple):
+                return tuple(plain(item) for item in value)
+            return value
+
+        return plain(self)
 
     def __deepcopy__(self, memo: Dict[int, Any]) -> "CFG":
         # bypass `__init__` (subclasses may have stricter constructors,

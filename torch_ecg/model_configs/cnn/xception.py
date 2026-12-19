@@ -71,3 +71,8 @@ xception_leadwise.exit_flow = CFG(
     subsample_lengths=2,
     subsample_kernels=3,
 )
+
+
+# `Xception` sets the groups of its convolutions in its flows, not at its own level
+for _config in [xception_vanilla, xception_leadwise]:
+    _config.pop("groups", None)

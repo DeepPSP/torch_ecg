@@ -147,3 +147,9 @@ multi_scopic_block.kw_bn = {}
 # set default building block
 multi_scopic.block = deepcopy(multi_scopic_block)
 multi_scopic_leadwise.block = deepcopy(multi_scopic_block)
+
+
+# `MultiScopicCNN` takes these settings from its blocks (`block`), not from its own level
+for _config in [multi_scopic, multi_scopic_leadwise]:
+    for _key in ("bias", "kernel_initializer", "activation", "kw_activation"):
+        _config.pop(_key, None)

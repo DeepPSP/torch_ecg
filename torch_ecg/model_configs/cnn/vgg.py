@@ -66,3 +66,12 @@ del vgg_block_swish.kw_activation
 # set default building block
 vgg16.block = deepcopy(vgg_block_basic)
 vgg16_leadwise.block = deepcopy(vgg_block_basic)
+
+
+# `VGG16` takes these settings from its blocks (`block`), not from its own level
+for _config in [vgg16, vgg16_leadwise]:
+    for _key in ("kernel_initializer", "activation"):
+        _config.pop(_key, None)
+# the building block has no dilation
+for _block in [vgg_block_basic, vgg_block_mish, vgg_block_swish]:
+    _block.pop("dilation", None)

@@ -4,14 +4,19 @@ torch_ecg.model_configs
 
 Ready-made configurations for the model architectures and their building
 blocks.  A config is a plain :class:`~torch_ecg.cfg.CFG`; pick one, adapt
-it, and pass it to the model constructor together with ``n_leads`` /
-``n_classes`` (see the :ref:`tutorial <tutorial>`):
+it, and pass it to the model constructor as ``config``, together with
+``classes`` and ``n_leads`` (see the :ref:`tutorial <tutorial>`):
 
+>>> from copy import deepcopy
 >>> from torch_ecg.model_configs import ECG_CRNN_CONFIG
 >>> from torch_ecg.models import ECG_CRNN
->>> config = ECG_CRNN_CONFIG.copy()
->>> config.cnn.name = "resnet_block_leadwise"
->>> model = ECG_CRNN(config, n_leads=12, n_classes=26)
+>>> config = deepcopy(ECG_CRNN_CONFIG)
+>>> config.cnn.name = "resnet_leadwise"
+>>> model = ECG_CRNN(["NSR", "AF", "PVC", "SPB"], 12, config)
+
+:meth:`~torch_ecg.cfg.CFG.copy` is shallow: the nested configs of the copy
+are those of the shipped config, so changing them changes the shipped
+config.
 
 .. contents::
     :depth: 2
@@ -36,7 +41,6 @@ RR_LSTM_CONFIG            :class:`~torch_ecg.models.RR_LSTM` (RR-interval LSTM)
 RR_AF_VANILLA_CONFIG      RR-LSTM head: vanilla
 RR_AF_CRF_CONFIG          RR-LSTM head: CRF
 ATI_CNN_CONFIG            Atari-CNN style small classifier
-ECG_YOLO_CONFIG           YOLO-style detection
 ========================  =========================================================
 
 CNN building blocks (``cnn`` submodule)
@@ -159,7 +163,6 @@ from .ecg_crnn import ECG_CRNN_CONFIG
 from .ecg_seq_lab_net import ECG_SEQ_LAB_NET_CONFIG
 from .ecg_subtract_unet import ECG_SUBTRACT_UNET_CONFIG
 from .ecg_unet import ECG_UNET_VANILLA_CONFIG
-from .ecg_yolo import ECG_YOLO_CONFIG
 from .mlp import linear
 from .rnn import attention, lstm
 from .rr_lstm import RR_AF_CRF_CONFIG, RR_AF_VANILLA_CONFIG, RR_LSTM_CONFIG
@@ -262,7 +265,6 @@ __all__ = [
     "ECG_SEQ_LAB_NET_CONFIG",
     "ECG_SUBTRACT_UNET_CONFIG",
     "ECG_UNET_VANILLA_CONFIG",
-    "ECG_YOLO_CONFIG",
     "RR_AF_CRF_CONFIG",
     "RR_AF_VANILLA_CONFIG",
     "RR_LSTM_CONFIG",

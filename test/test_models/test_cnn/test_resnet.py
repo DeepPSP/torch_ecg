@@ -39,7 +39,7 @@ from torch_ecg.model_configs.cnn.resnet import (  # smaller resnets; vanilla res
     tresnetS,
     tresnetXL,
 )
-from torch_ecg.models.cnn.resnet import ResNet
+from torch_ecg.models.cnn.resnet import ResNet, ResNetBasicBlock
 
 IN_CHANNELS = 12
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -106,3 +106,19 @@ def test_resnet():
         assert model.in_channels == IN_CHANNELS
         assert isinstance(model.doi, list)
         idx += 1
+
+
+@torch.no_grad()
+def test_resnet_stanford():
+    """`resnet_stanford` keeps the structure it has been built with so far."""
+    model = ResNet(in_channels=IN_CHANNELS, **deepcopy(resnet_stanford)).to(DEVICE)
+    blocks = [module for module in model.modules() if isinstance(module, ResNetBasicBlock)]
+    # 8 building blocks in 4 macro blocks of 2; the filters double at the first block of each macro block
+    assert len(blocks) == 8
+    assert [block.main_stream.cba_0.conv1d.out_channels for block in blocks] == [
+        72 * 2**idx for idx in range(4) for _ in range(2)
+    ]
+    # every macro block subsamples at its first building block
+    assert [block.main_stream.cba_0.conv1d.stride[0] for block in blocks] == [2, 1] * 4
+    output_shape = model.compute_output_shape(seq_len=4000, batch_size=2)
+    assert list(model(torch.randn(2, IN_CHANNELS, 4000).to(DEVICE)).shape) == list(output_shape)

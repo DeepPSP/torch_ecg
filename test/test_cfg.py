@@ -54,7 +54,7 @@ def test_defaults():
 
 def test_cfg_reserved_keys():
     """Keys that would shadow the dict API must be rejected loudly."""
-    for key in ["keys", "values", "items", "get", "pop", "update", "clear", "copy", "setdefault"]:
+    for key in ["keys", "values", "items", "get", "pop", "update", "clear", "copy", "setdefault", "todict"]:
         with pytest.raises(ValueError, match="reserved"):
             CFG({key: 1})
         c = CFG()
@@ -133,3 +133,156 @@ def test_cfg_deepcopy():
     c3 = pickle.loads(blob)
     assert c3 == c
     assert c3.a.b[1].d == 3
+
+
+def test_cfg_del_removes_both_views():
+    """Deleting a key deletes its attribute with it, and the other way round."""
+    config = CFG()
+    config.a = 1
+    del config.a
+    assert "a" not in config and not hasattr(config, "a")
+    config.b = 2
+    del config["b"]
+    assert "b" not in config and not hasattr(config, "b")
+    # a key without an attribute, set through the dict API alone, goes both ways
+    dict.__setitem__(config, "c", 3)
+    del config.c
+    assert "c" not in config
+    dict.__setitem__(config, "c", 3)
+    del config["c"]
+    assert "c" not in config
+    with pytest.raises(AttributeError):
+        del config.d
+    with pytest.raises(KeyError):
+        del config["d"]
+    # `pop` still returns the value, and removes both views
+    config.e = 5
+    popped = config.pop("e")
+    assert popped == 5
+    assert "e" not in config and not hasattr(config, "e")
+    popped = config.pop("e", 0)
+    assert popped == 0
+
+
+def test_block_configs_without_activation_keywords():
+    """The `del` statements of the block configs take effect."""
+    from torch_ecg.model_configs.cnn.cpsc import cpsc_block_mish, cpsc_block_swish
+    from torch_ecg.model_configs.cnn.vgg import vgg_block_mish, vgg_block_swish
+
+    for block in [cpsc_block_mish, cpsc_block_swish, vgg_block_mish, vgg_block_swish]:
+        assert "kw_activation" not in block
+
+
+def test_cfg_dict_methods_keep_both_views_together():
+    """`clear`, `popitem`, `setdefault` and `|=` treat a key and its attribute as one."""
+    config = CFG()
+    config.a, config.b = 1, 2
+    config.setdefault("c", 3)
+    assert config.c == 3 and config["c"] == 3
+    kept = config.setdefault("c", 4)
+    assert kept == 3
+    config |= {"d": 4}
+    assert config.d == 4 and config["d"] == 4
+    assert config.popitem() == ("d", 4)
+    assert "d" not in config and not hasattr(config, "d")
+    config.clear()
+    assert len(config) == 0 and not hasattr(config, "a") and not hasattr(config, "c")
+    with pytest.raises(KeyError):
+        config.popitem()
+
+
+def test_cfg_copy_keeps_both_views():
+    """`copy()` returns a `CFG`, with the keys and the attributes of the original."""
+    from torch_ecg.components.inputs import InputConfig
+    from torch_ecg.components.outputs import ClassificationOutput
+
+    config = CFG(a=CFG(b=[1, 2]), n=1)
+    dict.__setitem__(config, "not an identifier", 2)
+    copied = config.copy()
+    assert type(copied) is CFG
+    assert copied == config
+    assert copied.a.b == [1, 2]
+    # shallow, like `dict.copy`: the values are shared
+    assert copied.a is config.a
+    # a key that has no attribute keeps having none
+    assert "not an identifier" not in vars(copied)
+    copied.c = 3
+    assert "c" not in config
+
+    # subclasses keep their class, also when their `__init__` demands arguments
+    for config in [
+        InputConfig(input_type="waveform", n_channels=12, n_samples=5000),
+        ClassificationOutput(classes=["AF"], pred=np.ones((1, 1)), prob=np.ones((1, 1))),
+    ]:
+        copied = config.copy()
+        assert type(copied) is type(config)
+        assert copied.keys() == config.keys()
+        assert vars(copied).keys() == vars(config).keys()
+
+
+def test_cfg_or_keeps_both_views():
+    """`config | other` and `other | config` return a `CFG`, with the nested configs as copies."""
+    from collections import OrderedDict, UserDict
+    from copy import deepcopy
+    from operator import or_
+
+    from torch_ecg.components.inputs import InputConfig
+
+    config = CFG(a=CFG(x=1, y=1), n=1)
+    other = CFG(a=CFG(y=2), b=CFG(z=[3]))
+    merged = config | other
+    assert type(merged) is CFG
+    assert merged.a.y == 2 and merged.b.z == [3]
+    assert merged == CFG(a=CFG(x=1, y=2), n=1, b=CFG(z=[3]))
+    # the same as `|=`, done on a copy
+    updated = deepcopy(config)
+    updated |= other
+    assert updated == merged
+    # the operands are as they were, and keep being so when the result is changed
+    merged.a.w = 9
+    merged.c = 0
+    assert config == CFG(a=CFG(x=1, y=1), n=1)
+    assert other == CFG(a=CFG(y=2), b=CFG(z=[3]))
+
+    # the other way round, the config wins where both have a key
+    plain = {"a": {"y": 2}, "b": {"z": [3]}}
+    merged = plain | config
+    assert type(merged) is CFG
+    assert merged == CFG(a=CFG(x=1, y=1), n=1, b=CFG(z=[3]))
+    assert plain == {"a": {"y": 2}, "b": {"z": [3]}}
+    merged = CFG(a=CFG(y=2)) | config
+    assert merged.a == {"x": 1, "y": 1}
+
+    with pytest.raises(TypeError):
+        or_(config, 5)
+    with pytest.raises(TypeError):
+        or_(5, config)
+    # another subclass of `dict` on the left, or a mapping that is not a `dict`, handles `|` itself
+    assert not isinstance(OrderedDict(a=2) | config, CFG)
+    assert not isinstance(config | UserDict(a=2), CFG)
+
+    # subclasses keep their class
+    input_config = InputConfig(input_type="waveform", n_channels=12, n_samples=5000)
+    merged = input_config | {"n_samples": 10}
+    assert type(merged) is InputConfig and merged.n_samples == 10
+    assert type({"n_channels": 1} | input_config) is InputConfig
+
+
+def test_cfg_todict():
+    """`todict()` gives plain data, for the libraries that refuse a `CFG`."""
+    array = np.ones((2, 2))
+    config = CFG(a=CFG(b=[1, CFG(c=2)]), n=array, name="x")
+    dict.__setitem__(config, "t", (3, CFG(c=4)))
+    plain = config.todict()
+    assert plain == {"a": {"b": [1, {"c": 2}]}, "n": array, "name": "x", "t": (3, {"c": 4})}
+    assert type(plain) is dict and type(plain["a"]) is dict and type(plain["a"]["b"][1]) is dict
+    assert type(plain["t"]) is tuple
+    # the other values are passed on as they are, and the config is as it was
+    assert plain["n"] is array
+    assert isinstance(config.a.b[1], CFG) and isinstance(config["t"][1], CFG)
+
+    yaml = pytest.importorskip("yaml")
+    config = CFG(a=CFG(b=[1, 2]), name="x")
+    with pytest.raises(yaml.representer.RepresenterError):
+        yaml.safe_dump(config)
+    assert yaml.safe_load(yaml.safe_dump(config.todict())) == config.todict()
