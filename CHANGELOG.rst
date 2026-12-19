@@ -114,6 +114,19 @@ Removed
 Fixed
 ~~~~~
 
+- The challenge score of ``CPSC2021`` takes an episode of AF that
+  lasts to the end of the record: ``ue_calculate`` raised
+  ``IndexError`` for an endpoint at ``len_sig``, where the reference
+  annotations end such an episode, and ``score`` took the record for a
+  paroxysmal AF instead of a persistent one. This differs from the
+  official scoring code, as the docstrings of the two functions say.
+- ``CPSC2021`` and ``CINC2021`` read the stats and the list of the
+  records of each diagnosis that they keep in the folder of the
+  database as they were, whatever records the folder had: a record
+  added later was missing from them, and a record taken out stayed in
+  them. Both are made again when their records are not the records of
+  the folder. ``CPSC2021`` lists the records in one order, by subject
+  then by record, where the list had two.
 - ``CPSC2018.get_subject_info`` ignored its ``items`` argument and
   always returned age and sex; it now returns the requested items, and
   leaves out the ones it does not have.
