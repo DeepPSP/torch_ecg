@@ -114,6 +114,11 @@ Removed
 Fixed
 ~~~~~
 
+- ``SHHS.get_subject_id`` drops a check of the visit of the record
+  that never raised: the number of the visit is an ``int``, and was
+  compared with a string. The id of a record of the second visit is
+  made as before, from the visit and the nsrrid, as its docstring
+  says.
 - The challenge score of ``CPSC2021`` takes an episode of AF that
   lasts to the end of the record: ``ue_calculate`` raised
   ``IndexError`` for an endpoint at ``len_sig``, where the reference
