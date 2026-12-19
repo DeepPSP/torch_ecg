@@ -59,3 +59,13 @@ def test_stats_and_lists_follow_the_records(tmp_path):
     listed = _lists(reader)
     assert len(reader.df_stats) == len(reader) == len(RECORDS)
     assert taken_out in sum(listed.values(), [])
+
+
+def test_a_subsampled_reader_keeps_the_folder_as_it_found_it(tmp_path):
+    """The stats and the lists of a reader on a subsample are those of the subsample alone, and stay out of the folder."""
+    folder = _put(tmp_path / "cinc2021", RECORDS)
+    reader = CINC2021(folder, subsample=0.5, verbose=0)
+    _lists(reader)
+    assert 0 < len(reader.df_stats) == len(reader) < len(RECORDS)
+    assert not (folder / "challenge-2021-stats.csv").exists()
+    assert not (folder / "challenge-2021-diagnoses_records_list.json").exists()

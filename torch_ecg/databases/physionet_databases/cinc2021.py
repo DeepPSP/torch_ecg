@@ -472,6 +472,8 @@ class CINC2021(PhysioNetDataBase):
         the records that the reader has now. Made for other records,
         since records were added to or removed from the folder, they
         count as absent: they are made again, unless `fast` is True.
+        A reader built with `subsample` keeps its stats out of the
+        folder, since they are those of the subsample alone.
 
         Parameters
         ----------
@@ -546,13 +548,15 @@ class CINC2021(PhysioNetDataBase):
                         self._stats.at[idx, k] = ann_dict[k]["diagnosis_abbr"]
             for k in ["nb_leads", "fs", "nb_samples"]:
                 self._stats[k] = self._stats[k].astype(int)
-            _stats_to_save = self._stats.copy()
-            for k in [
-                "diagnosis",
-                "diagnosis_scored",
-            ]:
-                _stats_to_save[k] = _stats_to_save[k].apply(lambda lst: list_sep.join(lst))
-            _stats_to_save.to_csv(stats_file_fp, index=False)
+            # a reader on a subsample keeps the folder as it found it: its stats are those of the subsample alone
+            if self._subsample is None:
+                _stats_to_save = self._stats.copy()
+                for k in [
+                    "diagnosis",
+                    "diagnosis_scored",
+                ]:
+                    _stats_to_save[k] = _stats_to_save[k].apply(lambda lst: list_sep.join(lst))
+                _stats_to_save.to_csv(stats_file_fp, index=False)
             self.logger.info(f"Done in {time.time() - start:.5f} seconds!")
         elif all(k in self._stats.columns for k in ["diagnosis", "diagnosis_scored"]):
             self.logger.info("converting dtypes of columns `diagnosis` and `diagnosis_scored`...")
@@ -589,7 +593,8 @@ class CINC2021(PhysioNetDataBase):
 
         The list kept in the folder is used when it was made from the
         stats that the reader has now; otherwise it is made again, and
-        kept in place of the old one.
+        kept in place of the old one. A reader built with `subsample`
+        keeps its list out of the folder.
         """
         filename = f"{self.db_name}-diagnoses_records_list.json"
         dr_fp = self.db_dir_base / filename
@@ -612,7 +617,9 @@ class CINC2021(PhysioNetDataBase):
             self._diagnoses_records_list[d] = sorted(
                 self._stats[self._stats["diagnosis_scored"].apply(lambda lst: d in lst)]["record"].tolist()
             )
-        dr_fp.write_text(json.dumps(self._diagnoses_records_list))
+        # a reader on a subsample keeps the folder as it found it
+        if self._subsample is None:
+            dr_fp.write_text(json.dumps(self._diagnoses_records_list))
         self._diagnoses_records_list = CFG(self._diagnoses_records_list)
 
     @property
