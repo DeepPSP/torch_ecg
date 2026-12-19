@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:57.454** total execution time for 6 files **from auto_examples**:
+**01:03.949** total execution time for 6 files **from auto_examples**:
 
 .. container::
 
@@ -33,20 +33,20 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_auto_examples_plot_train_tiny.py` (``plot_train_tiny.py``)
-     - 00:28.172
+     - 00:31.878
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_dataset.py` (``plot_dataset.py``)
-     - 00:11.657
+     - 00:12.626
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_models.py` (``plot_models.py``)
-     - 00:07.876
+     - 00:08.454
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_read_ecg.py` (``plot_read_ecg.py``)
-     - 00:05.139
+     - 00:05.817
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_preprocess.py` (``plot_preprocess.py``)
-     - 00:03.861
+     - 00:04.258
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_augmenters.py` (``plot_augmenters.py``)
-     - 00:00.748
+     - 00:00.916
      - 0.0
