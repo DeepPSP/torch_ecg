@@ -1,34 +1,33 @@
-# database_reader
+# Databases
 
-![pytest](https://github.com/DeepPSP/torch_ecg/actions/workflows/test-databases.yml/badge.svg?branch=dev-databases)
-
-python modules to facilitate the reading of various databaese from [PhysioNet](https://physionet.org/), [CPSC](http://www.icbeb.org/#), [NSRR](https://sleepdata.org/), etc.
+python modules to facilitate the reading of various databases from [PhysioNet](https://physionet.org/), [CPSC](http://www.icbeb.org/#), [NSRR](https://sleepdata.org/), etc.
 
 Migrated and improved from [DeepPSP/database_reader](https://github.com/DeepPSP/database_reader)
 
-After migration, all should be tested again, the progression:
+All of the readers are implemented and have a test module[^1]:
 
-| Database      | Source                                                           | Implemented        | Fully Tested[^1]   | Has `Dataset`      |
+| Database      | Source                                                           | Implemented        | Tested[^1]         | Has `Dataset`      |
 | ------------- | ---------------------------------------------------------------- | ------------------ | ------------------ | ------------------ |
 | AFDB          | [PhysioNet](https://physionet.org/content/afdb/1.0.0/)           | :heavy_check_mark: | :heavy_check_mark: | :x:                |
-| ApneaECG      | [PhysioNet](https://physionet.org/content/apnea-ecg/1.0.0/)      | :heavy_check_mark: | :x:                | :x:                |
-| CinC2017      | [PhysioNet](https://physionet.org/content/challenge-2017/1.0.0/) | :heavy_check_mark: | :x:                | :x:                |
-| CinC2018      | [PhysioNet](https://physionet.org/content/challenge-2018/1.0.0/) | :x:                | :x:                | :x:                |
+| ApneaECG      | [PhysioNet](https://physionet.org/content/apnea-ecg/1.0.0/)      | :heavy_check_mark: | :heavy_check_mark: | :x:                |
+| CinC2017      | [PhysioNet](https://physionet.org/content/challenge-2017/1.0.0/) | :heavy_check_mark: | :heavy_check_mark: | :x:                |
+| CinC2018      | [PhysioNet](https://physionet.org/content/challenge-2018/1.0.0/) | :heavy_check_mark: | :heavy_check_mark: | :x:                |
 | CinC2020      | [PhysioNet](https://physionet.org/content/challenge-2020/1.0.1/) | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | CinC2021      | [PhysioNet](https://physionet.org/content/challenge-2021/1.0.2/) | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| LTAFDB        | [PhysioNet](https://physionet.org/content/ltafdb/1.0.0/)         | :heavy_check_mark: | :x:                | :x:                |
+| LTAFDB        | [PhysioNet](https://physionet.org/content/ltafdb/1.0.0/)         | :heavy_check_mark: | :heavy_check_mark: | :x:                |
 | LUDB          | [PhysioNet](https://physionet.org/content/ludb/1.0.1/)           | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | MITDB         | [PhysioNet](https://physionet.org/content/mitdb/1.0.0/)          | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| PTBXL         | [PhysioNet](https://physionet.org/content/ptb-xl/1.0.3/)        | :heavy_check_mark: | :heavy_check_mark: | :x:                |
 | QTDB          | [PhysioNet](https://physionet.org/content/qtdb/1.0.0/)           | :heavy_check_mark: | :heavy_check_mark: | :x:                |
-| SHHS          | [NSRR](https://sleepdata.org/datasets/shhs)                      | :heavy_check_mark: | :x:                | :x:                |
+| SHHS          | [NSRR](https://sleepdata.org/datasets/shhs)                      | :heavy_check_mark: | :heavy_check_mark: | :x:                |
 | CPSC2018      | [CPSC](https://www.pastconf.com/icbeb/2018/Challenge.html)       | :heavy_check_mark: | :heavy_check_mark: | :x:                |
 | CPSC2019      | [CPSC](https://www.pastconf.com/icbeb/2019/Challenge.html)       | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| CPSC2020      | [CPSC](https://www.pastconf.com/icbeb/2020/CSPC2020.html)        | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| CPSC2020      | [CPSC](https://www.pastconf.com/icbeb/2020/CSPC2020.html)        | :heavy_check_mark: | :heavy_check_mark: | :x:                |
 | CPSC2021[^2]  | [CPSC](https://www.pastconf.com/icbeb/2021/CPSC2021.html)        | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | SPH           | [Figshare](https://doi.org/10.6084/m9.figshare.c.5779802.v1)     | :heavy_check_mark: | :heavy_check_mark: | :x:                |
-| CACHET-CADB   | [DTU](https://data.dtu.dk/articles/dataset/CACHET-CADB/14547264) | :heavy_check_mark: | :x:                | :x:                |
+| CACHET-CADB   | [DTU](https://data.dtu.dk/articles/dataset/CACHET-CADB/14547264) | :heavy_check_mark: | :heavy_check_mark: | :x:                |
 
-[^1]: [GitHub Action](https://github.com/DeepPSP/torch_ecg/actions/workflows/test-databases.yml). Since the classes are migrated from [DeepPSP/database_reader](https://github.com/DeepPSP/database_reader), some are not tested for newly added features.
+[^1]: The test modules are in [`test/test_databases`](../../test/test_databases), along with those migrated from [DeepPSP/database_reader](https://github.com/DeepPSP/database_reader); the tests download the real database, and are skipped when it is not accessible.
 [^2]: The dataset `CPSC2021` is also hosted at [PhysioNet](https://www.physionet.org/content/cpsc2021/1.0.0/).
 
 ## Basic Usage

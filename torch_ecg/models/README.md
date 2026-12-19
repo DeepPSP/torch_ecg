@@ -1,12 +1,9 @@
 # Models for ECG tasks
 
-![pytest](https://github.com/DeepPSP/torch_ecg/actions/workflows/test-models.yml/badge.svg?branch=dev-models)
-
-[GitHub Action](https://github.com/DeepPSP/torch_ecg/actions/workflows/test-models.yml).
-
 1. CRNN, both for classification and sequence tagging (segmentation)
-2. U-Net
-3. RR-LSTM
+2. sequence labeling network (`ECG_SEQ_LAB_NET`)
+3. U-Net, vanilla (`ECG_UNET`) and subtraction (`ECG_SUBTRACT_UNET`)
+4. RR-LSTM
 
 A typical signature of the instantiation (`__init__`) function of a model is as follows
 
@@ -14,7 +11,7 @@ A typical signature of the instantiation (`__init__`) function of a model is as 
 __init__(self, classes:Sequence[str], n_leads:int, config:Optional[CFG]=None, **kwargs:Any) -> None
 ```
 
-if a `config` is not specified, then the default config will be used (stored in the [`model_configs`](torch_ecg/model_configs) module).
+if a `config` is not specified, then the default config will be used (stored in the [`model_configs`](../model_configs) module).
 
 ## Quick Example
 
@@ -52,7 +49,7 @@ model.module_size_
 
 ## Custom Model
 
-One can adjust the configs to create a custom model. For example, the building blocks of the 4 stages of a `TResNet` backbone are `basic`, `basic`, `bottleneck`, `bottleneck`. If one wants to change the second block to be a `bottleneck` block with sequeeze and excitation (`SE`) attention, then
+One can adjust the configs to create a custom model. For example, the building blocks of the 4 stages of a `TResNet` backbone are `basic`, `basic`, `bottleneck`, `bottleneck`. If one wants to change the second block to be a `bottleneck` block with squeeze and excitation (`SE`) attention, then
 
 ```python
 from copy import deepcopy
@@ -60,7 +57,7 @@ from copy import deepcopy
 from torch_ecg.models.ecg_crnn import ECG_CRNN
 from torch_ecg.model_configs import (
     ECG_CRNN_CONFIG,
-    tresnetF, resnet_bottle_neck_se,
+    tresnetP, resnet_bottle_neck_se,
 )
 
 my_resnet = deepcopy(tresnetP)
@@ -94,4 +91,4 @@ model = ECG_CRNN(["NSR", "AF", "PVC", "SPB"], 12, my_model_config)
 
 ## [CNN Backbones](cnn)
 
-Details and a list of references can be found in the [README file](torch_ecg/models/cnn/README.md) of this module.
+Details and a list of references can be found in the [README file](cnn/README.md) of this module.

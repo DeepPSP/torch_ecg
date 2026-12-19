@@ -1,7 +1,13 @@
 # various Transformers as feature extractors for ECG tasks
 
+## Implemented
+
+1. [`Transformer`](transformer.py), a transformer encoder registered in `ATTN_LAYERS` as `transformer` (and `transformer_encoder`), so that it serves as the attention layer of the models assembled with the registry, `ECG_CRNN` for one.
+
+## TODO
+
 1. Swin Transformer (ref. 1)
-2. HaloNet
+2. HaloNet (ref. 2)
 3. to add ....
 
 
