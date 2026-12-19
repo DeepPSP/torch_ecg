@@ -98,6 +98,12 @@ def test_score_of_a_paroxysmal_af_that_lasts_to_the_end_of_the_record(tmp_path):
 
     # the official ranges and the ones of the reader agree on this record as on the others
     reader = CPSC2021(data, verbose=0)
+    # the plot of the record: one axis for its one lead, with one span per R peak of the record
+    plt = pytest.importorskip("matplotlib.pyplot")
+    reader.plot(rec, leads=[0], ticks_granularity=0)
+    assert len(plt.gcf().axes) == 1
+    assert len(plt.gcf().axes[0].patches) == SIG_LEN // RR
+    plt.close("all")
     onset, offset = reader.gen_endpoint_score_mask(rec, verbose=0)
     np.testing.assert_allclose(onset, ref.onset_score_range)
     np.testing.assert_allclose(offset, ref.offset_score_range)
@@ -146,6 +152,10 @@ def test_lists_have_one_order_whatever_built_them(db_dir):
     reader = CPSC2021(db_dir, verbose=0)
     listed = {label: list(recs) for label, recs in reader.diagnoses_records_list.items()}
     assert listed == {"N": ["data_2_2", "data_101_1"], "AFp": ["data_2_1"], "AFf": ["data_3_1"]}
+
+    # a reader built again on the folder as it is reads the list kept there, to the same effect
+    again = CPSC2021(db_dir, verbose=0)
+    assert {label: list(recs) for label, recs in again.diagnoses_records_list.items()} == listed
 
     (db_dir / "diagnoses_records_list.json").unlink()
     reader._stats = pd.DataFrame()

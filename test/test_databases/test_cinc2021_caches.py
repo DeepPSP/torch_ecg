@@ -41,6 +41,11 @@ def test_stats_and_lists_follow_the_records(tmp_path):
     taken_out = "HR06000"
     assert taken_out in sum(listed.values(), [])
 
+    # a reader built again on the folder as it is reads the stats and the list kept there, to the same effect
+    again = CINC2021(folder, verbose=0)
+    assert _lists(again) == listed
+    assert len(again.df_stats) == len(RECORDS)
+
     # a record taken out of the folder: the stats kept for it count as absent, and the lists are made again
     for ext in [".hea", ".mat"]:
         (folder / f"{taken_out}{ext}").unlink()
