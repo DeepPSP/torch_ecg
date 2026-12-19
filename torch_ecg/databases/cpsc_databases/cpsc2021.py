@@ -594,6 +594,14 @@ class CPSC2021(PhysioNetDataBase):
         af_episodes : list or numpy.ndarray
             Episodes of atrial fibrillation, in terms of intervals or mask.
 
+        NOTE
+        ----
+        A record that ends in AF has the end of its last episode at
+        ``sig_len``, one past the last sample, where the reference
+        annotation puts it; in the format of mask, the episode runs to
+        the end of the mask. :func:`ue_calculate` takes such an end in a
+        prediction; the official scoring code does not.
+
         """
         header = wfdb.rdheader(str(self.get_absolute_path(rec)))
         label = self._labels_f2a[header.comments[0]]
@@ -1023,6 +1031,12 @@ class CPSC2021(PhysioNetDataBase):
 
 ###################################################################
 # copied and modified from the official scoring code
+# (https://physionet.org/content/cpsc2021/1.0.0/python_entry/score_2021.py).
+# Modified: formatting; `np.float` replaced by `float`, which numpy keeps;
+# `RefInfo._gen_endpoint_score_range` takes a `verbose` parameter, which
+# only prints; `ue_calculate` and `score` take an endpoint at `len_sig`,
+# which the reference annotations use for an episode that lasts to the end
+# of the record (see their docstrings).
 ###################################################################
 
 R = np.array([[1, -1, -0.5], [-2, 1, 0], [-1, 0, 1]])  # scoring matrix for classification
@@ -1188,6 +1202,37 @@ def load_ans(ans_file):
 
 
 def ue_calculate(endpoints_pred, endpoints_true, onset_score_range, offset_score_range):
+    """Score the predicted AF episodes of one record (the UE of the challenge score).
+
+    Each predicted episode takes the onset score at its start and the
+    offset score at its end, and the sum is multiplied by the number of
+    true episodes over the larger of the two numbers of episodes.
+
+    Parameters
+    ----------
+    endpoints_pred : Sequence[Sequence[int]]
+        Predicted episodes, each a pair of a start and an end, in samples.
+    endpoints_true : Sequence[Sequence[int]]
+        True episodes, in the same form.
+    onset_score_range, offset_score_range : Sequence[float]
+        The scoring ranges, one value per sample of the record, as
+        :func:`gen_endpoint_score_mask` returns them.
+
+    Returns
+    -------
+    score : float
+        The UE of the record.
+
+    NOTE
+    ----
+    This differs from the official scoring code: an endpoint outside the
+    record is read at the nearest sample. The reference annotations end
+    an episode that lasts to the end of the record at ``len_sig``, one
+    past the last index of the scoring ranges, so the official code
+    raises ``IndexError`` for a prediction that ends this way. For every
+    endpoint inside the record, the score is the one of the official code.
+
+    """
     score = 0
     ma = len(endpoints_true)
     mr = len(endpoints_pred)
@@ -1195,9 +1240,12 @@ def ue_calculate(endpoints_pred, endpoints_true, onset_score_range, offset_score
     if mr == 0:
         score = 0
     else:
+        onset_score_range, offset_score_range = np.asarray(onset_score_range), np.asarray(offset_score_range)
+        last = min(len(onset_score_range), len(offset_score_range)) - 1
         for [start, end] in endpoints_pred:
-            score += onset_score_range[int(start)]
-            score += offset_score_range[int(end)]
+            # an endpoint outside the record is read at the nearest sample, see the NOTE
+            score += onset_score_range[int(np.clip(int(start), 0, last))]
+            score += offset_score_range[int(np.clip(int(end), 0, last))]
 
     score *= ma / max(ma, mr)
 
@@ -1211,6 +1259,34 @@ def ur_calculate(class_true, class_pred):
 
 
 def score(data_path, ans_path):
+    """Score the answers for the records of a folder, the way of the challenge.
+
+    The score of a record is the sum of its UR, for the class of the
+    record, and its UE, for its AF episodes; the result is the mean over
+    the records.
+
+    Parameters
+    ----------
+    data_path : str
+        Folder of the records, with their ``.hea``, ``.dat`` and ``.atr``
+        files.
+    ans_path : str
+        Folder of the answers: one ``.json`` or ``.mat`` file per record,
+        with the predicted endpoints under the key ``predict_endpoints``.
+
+    Returns
+    -------
+    score_avg : float
+        The mean of the score of the records.
+
+    NOTE
+    ----
+    This differs from the official scoring code: one episode that covers
+    the record up to its last sample makes the record a persistent AF,
+    whether its end is given as ``len_sig - 1`` or as ``len_sig`` (see
+    :func:`ue_calculate`).
+
+    """
     # AF burden estimation
     SCORE = []
 
@@ -1228,7 +1304,8 @@ def score(data_path, ans_path):
 
         if len(endpoints_pred) == 0:
             class_pred = 0
-        elif len(endpoints_pred) == 1 and np.diff(endpoints_pred)[-1] == TrueRef.len_sig - 1:
+        # the end of the single episode may be given as `len_sig` too, see the NOTE
+        elif len(endpoints_pred) == 1 and np.diff(endpoints_pred)[-1][0] >= TrueRef.len_sig - 1:
             class_pred = 1
         else:
             class_pred = 2
