@@ -468,6 +468,11 @@ class CINC2021(PhysioNetDataBase):
     def _aggregate_stats(self, fast: bool = False, force_reload: bool = False) -> None:
         """Aggregate stats on the whole dataset.
 
+        The stats kept in the folder are used when they were made for
+        the records that the reader has now. Made for other records,
+        since records were added to or removed from the folder, they
+        count as absent: they are made again, unless `fast` is True.
+
         Parameters
         ----------
         fast : bool, default False
@@ -487,6 +492,14 @@ class CINC2021(PhysioNetDataBase):
         stats_file_fp = self.db_dir_base / stats_file
         if stats_file_fp.is_file():
             self._stats = pd.read_csv(stats_file_fp, keep_default_na=False)
+            # stats made for other records, since records were added to or removed from the folder, are of no use
+            outdated = (
+                self._subsample is None
+                and "record" in self._stats.columns
+                and set(self._stats["record"]) != set(self._df_records.index)
+            )
+            if outdated:
+                self._stats = pd.DataFrame()
         if force_reload or (not fast and (self._stats.empty or self._stats_columns != set(self._stats.columns))):
             self.logger.info("Please wait patiently to let the reader collect statistics on the whole dataset...")
             start = time.time()
@@ -572,21 +585,34 @@ class CINC2021(PhysioNetDataBase):
         return self._stats
 
     def _ls_diagnoses_records(self) -> None:
-        """List all the records for all diagnoses."""
+        """List all the records for all diagnoses.
+
+        The list kept in the folder is used when it was made from the
+        stats that the reader has now; otherwise it is made again, and
+        kept in place of the old one.
+        """
         filename = f"{self.db_name}-diagnoses_records_list.json"
         dr_fp = self.db_dir_base / filename
+        if self._stats.empty:
+            self._aggregate_stats()
         if dr_fp.is_file():
             self._diagnoses_records_list = json.loads(dr_fp.read_text())
-        else:
-            self.logger.info("Please wait several minutes patiently to let the reader list records for each diagnosis...")
-            self._diagnoses_records_list = {d: [] for d in df_weights_abbr.columns.values.tolist()}
-            if self._stats.empty:
-                self._aggregate_stats()
-            for d in df_weights_abbr.columns.values.tolist():
-                self._diagnoses_records_list[d] = sorted(
-                    self._stats[self._stats["diagnosis_scored"].apply(lambda lst: d in lst)]["record"].tolist()
-                )
-            dr_fp.write_text(json.dumps(self._diagnoses_records_list))
+            diagnoses = set(df_weights_abbr.columns.values.tolist())
+            listed = {rec for recs in self._diagnoses_records_list.values() for rec in recs}
+            with_diagnosis = set(
+                self._stats.loc[self._stats["diagnosis_scored"].apply(lambda lst: bool(set(lst) & diagnoses)), "record"]
+            )
+            # a list made from other stats, since the stats were made again for other records, is of no use
+            if not self._stats.empty and listed == with_diagnosis:
+                self._diagnoses_records_list = CFG(self._diagnoses_records_list)
+                return
+        self.logger.info("Please wait several minutes patiently to let the reader list records for each diagnosis...")
+        self._diagnoses_records_list = {d: [] for d in df_weights_abbr.columns.values.tolist()}
+        for d in df_weights_abbr.columns.values.tolist():
+            self._diagnoses_records_list[d] = sorted(
+                self._stats[self._stats["diagnosis_scored"].apply(lambda lst: d in lst)]["record"].tolist()
+            )
+        dr_fp.write_text(json.dumps(self._diagnoses_records_list))
         self._diagnoses_records_list = CFG(self._diagnoses_records_list)
 
     @property
