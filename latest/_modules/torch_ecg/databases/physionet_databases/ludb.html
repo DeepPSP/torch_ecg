@@ -1351,9 +1351,6 @@
 
         <span class="n">nb_leads</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">_leads</span><span class="p">)</span>
 
-        <span class="n">seg_len</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span> <span class="o">*</span> <span class="mi">25</span>  <span class="c1"># 25 seconds</span>
-        <span class="n">nb_segs</span> <span class="o">=</span> <span class="n">_data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">//</span> <span class="n">seg_len</span>
-
         <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">_data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
         <span class="n">duration</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fs</span>
         <span class="n">fig_sz_w</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mf">4.8</span> <span class="o">*</span> <span class="n">duration</span><span class="p">))</span>
@@ -1689,7 +1686,6 @@
 
 <span class="sd">    """</span>
     <span class="n">_tolerance</span> <span class="o">=</span> <span class="n">__TOLERANCE</span> <span class="o">*</span> <span class="n">fs</span> <span class="o">/</span> <span class="mi">1000</span>
-    <span class="n">_truths</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">truths</span><span class="p">)</span>
     <span class="n">_preds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">preds</span><span class="p">)</span>
     <span class="n">truth_positive</span><span class="p">,</span> <span class="n">false_positive</span><span class="p">,</span> <span class="n">false_negative</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
     <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>

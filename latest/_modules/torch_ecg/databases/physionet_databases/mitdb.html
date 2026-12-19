@@ -747,12 +747,24 @@
 <span class="sd">            End index of the annotations to be loaded.</span>
 <span class="sd">        rhythm_format : {"intervals", "mask"}, default "intervals"</span>
 <span class="sd">            Format of returned annotation, case insensitive.</span>
+<span class="sd">            If ``"mask"``, the values are the indices of the rhythm types</span>
+<span class="sd">            in ``rhythm_types``, and the samples that lie in no interval of</span>
+<span class="sd">            a selected rhythm type take the value of</span>
+<span class="sd">            ``self._rhythm_ignore_index``.</span>
 <span class="sd">        rhythm_types : list of str, optional</span>
 <span class="sd">            Defaults to `self.rhythm_types`.</span>
 <span class="sd">            If is not None, only the rhythm annotations</span>
-<span class="sd">            with the specified types will be returned.</span>
+<span class="sd">            with the specified types will be returned, and a mask numbers</span>
+<span class="sd">            these types in the order given here;</span>
+<span class="sd">            a rhythm of an unselected type is no boundary,</span>
+<span class="sd">            so the selected rhythm before it goes on until the next selected one.</span>
 
 <span class="sd">            .. versionadded:: 0.0.16</span>
+
+<span class="sd">            .. versionchanged:: 0.0.34</span>
+<span class="sd">                A mask numbers the rhythm types by ``rhythm_types``; it used</span>
+<span class="sd">                to number them by :attr:`rhythm_types` of the reader,</span>
+<span class="sd">                whatever ``rhythm_types`` was.</span>
 <span class="sd">        beat_format : {"beat", "dict"}, default "beat"</span>
 <span class="sd">            Format of returned annotation, case insensitive.</span>
 <span class="sd">        beat_types : List[str], optional</span>
@@ -821,7 +833,7 @@
             <span class="n">rhythm_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">st</span> <span class="o">-</span> <span class="n">sf</span><span class="p">,),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rhythm_ignore_index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">rhythm_intervals</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
                 <span class="k">for</span> <span class="n">itv</span> <span class="ow">in</span> <span class="n">v</span><span class="p">:</span>
-                    <span class="n">rhythm_mask</span><span class="p">[</span><span class="n">itv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">sf</span> <span class="p">:</span> <span class="n">itv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">sf</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rhythm_types_map</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+                    <span class="n">rhythm_mask</span><span class="p">[</span><span class="n">itv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">sf</span> <span class="p">:</span> <span class="n">itv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">sf</span><span class="p">]</span> <span class="o">=</span> <span class="n">rhythm_types_map</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_original</span><span class="p">:</span>
             <span class="n">rhythm_intervals</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="o">-</span> <span class="n">sf</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">rhythm_intervals</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
@@ -870,12 +882,24 @@
 <span class="sd">            End index of the annotations to be loaded.</span>
 <span class="sd">        rhythm_format : {"intervals", "mask"}, default "intervals"</span>
 <span class="sd">            Format of returned annotation, case insensitive.</span>
+<span class="sd">            If ``"mask"``, the values are the indices of the rhythm types</span>
+<span class="sd">            in ``rhythm_types``, and the samples that lie in no interval of</span>
+<span class="sd">            a selected rhythm type take the value of</span>
+<span class="sd">            ``self._rhythm_ignore_index``.</span>
 <span class="sd">        rhythm_types : list of str, optional</span>
 <span class="sd">            Defaults to `self.rhythm_types`.</span>
 <span class="sd">            If is not None, only the rhythm annotations</span>
-<span class="sd">            with the specified types will be returned.</span>
+<span class="sd">            with the specified types will be returned, and a mask numbers</span>
+<span class="sd">            these types in the order given here;</span>
+<span class="sd">            a rhythm of an unselected type is no boundary,</span>
+<span class="sd">            so the selected rhythm before it goes on until the next selected one.</span>
 
 <span class="sd">            .. versionadded:: 0.0.16</span>
+
+<span class="sd">            .. versionchanged:: 0.0.34</span>
+<span class="sd">                A mask numbers the rhythm types by ``rhythm_types``; it used</span>
+<span class="sd">                to number them by :attr:`rhythm_types` of the reader,</span>
+<span class="sd">                whatever ``rhythm_types`` was.</span>
 <span class="sd">        keep_original : bool, default False</span>
 <span class="sd">            If True, indices will keep the same with the annotation file,</span>
 <span class="sd">            otherwise subtract `sampfrom` if specified.</span>

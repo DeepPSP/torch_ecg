@@ -766,13 +766,22 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">__all_subjects</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_df_records</span><span class="p">[</span><span class="s2">"subject_id"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_aggregate_stats</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Aggregate stats on the whole dataset."""</span>
+<span class="w">        </span><span class="sd">"""Aggregate stats on the whole dataset.</span>
+
+<span class="sd">        The stats kept in the folder are used when they were made for</span>
+<span class="sd">        the records that the folder has now; otherwise they are made</span>
+<span class="sd">        again, and kept in place of the old ones.</span>
+<span class="sd">        """</span>
         <span class="n">stats_file</span> <span class="o">=</span> <span class="s2">"stats.csv"</span>
         <span class="n">stats_file_fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">db_dir_base</span> <span class="o">/</span> <span class="n">stats_file</span>
         <span class="k">if</span> <span class="n">stats_file_fp</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subsample</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">stats_file_fp</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stats_columns</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="o">.</span><span class="n">columns</span><span class="p">):</span>
+        <span class="c1"># stats made for other records, since records were added to or removed from the folder, are of no use</span>
+        <span class="n">outdated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stats_columns</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">outdated</span><span class="p">:</span>
+            <span class="n">outdated</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stats</span><span class="p">[</span><span class="s2">"record"</span><span class="p">])</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">all_records</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">outdated</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Please wait patiently to let the reader aggregate statistics on the whole dataset..."</span><span class="p">)</span>
             <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">all_records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"record"</span><span class="p">])</span>  <span class="c1"># use self.all_records to ensure it's computed</span>
@@ -808,26 +817,29 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stats</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_ls_diagnoses_records</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""List all the records for all diagnoses."""</span>
+<span class="w">        </span><span class="sd">"""List all the records for all diagnoses,</span>
+<span class="sd">        in the order of :attr:`df_stats`.</span>
+
+<span class="sd">        The list kept in the folder is used when it was made for the</span>
+<span class="sd">        records that the folder has now; otherwise it is made again,</span>
+<span class="sd">        and kept in place of the old one.</span>
+<span class="sd">        """</span>
         <span class="n">fn</span> <span class="o">=</span> <span class="s2">"diagnoses_records_list.json"</span>
         <span class="n">dr_fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">db_dir_base</span> <span class="o">/</span> <span class="n">fn</span>
         <span class="k">if</span> <span class="n">dr_fp</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subsample</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">dr_fp</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">df_stats</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Please wait several minutes patiently to let the reader list records for each diagnosis..."</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span> <span class="o">=</span> <span class="p">{</span><span class="n">d</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_labels_f2a</span><span class="o">.</span><span class="n">values</span><span class="p">()}</span>
-                <span class="k">for</span> <span class="n">rec</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_records</span><span class="p">:</span>
-                    <span class="n">lb</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_label</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span><span class="p">[</span><span class="n">lb</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Done in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2"> seconds!"</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span> <span class="o">=</span> <span class="p">{</span>
-                    <span class="n">d</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">df_stats</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">df_stats</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span> <span class="o">==</span> <span class="n">d</span><span class="p">][</span><span class="s2">"record"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_labels_f2a</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
-                <span class="p">}</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subsample</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">dr_fp</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+            <span class="n">listed</span> <span class="o">=</span> <span class="p">[</span><span class="n">rec</span> <span class="k">for</span> <span class="n">recs</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">rec</span> <span class="ow">in</span> <span class="n">recs</span><span class="p">]</span>
+            <span class="c1"># a list made for other records, since records were added to or removed from the folder, is of no use</span>
+            <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">listed</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">all_records</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span><span class="p">)</span>
+                <span class="k">return</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">df_stats</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_aggregate_stats</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">d</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">df_stats</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">df_stats</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span> <span class="o">==</span> <span class="n">d</span><span class="p">][</span><span class="s2">"record"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_labels_f2a</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+        <span class="p">}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_subsample</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">dr_fp</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_diagnoses_records_list</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -1134,6 +1146,14 @@
 <span class="sd">        af_episodes : list or numpy.ndarray</span>
 <span class="sd">            Episodes of atrial fibrillation, in terms of intervals or mask.</span>
 
+<span class="sd">        NOTE</span>
+<span class="sd">        ----</span>
+<span class="sd">        A record that ends in AF has the end of its last episode at</span>
+<span class="sd">        ``sig_len``, one past the last sample, where the reference</span>
+<span class="sd">        annotation puts it; in the format of mask, the episode runs to</span>
+<span class="sd">        the end of the mask. :func:`ue_calculate` takes such an end in a</span>
+<span class="sd">        prediction; the official scoring code does not.</span>
+
 <span class="sd">        """</span>
         <span class="n">header</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdheader</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_absolute_path</span><span class="p">(</span><span class="n">rec</span><span class="p">)))</span>
         <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_labels_f2a</span><span class="p">[</span><span class="n">header</span><span class="o">.</span><span class="n">comments</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
@@ -1384,7 +1404,7 @@
                 <span class="n">_leads</span>
             <span class="p">),</span> <span class="sa">f</span><span class="s2">"number of leads from data of shape (</span><span class="si">{</span><span class="n">_data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">) does not match the length (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">_leads</span><span class="p">)</span><span class="si">}</span><span class="s2">) of `leads`"</span>
 
-        <span class="n">sf</span><span class="p">,</span> <span class="n">st</span> <span class="o">=</span> <span class="p">(</span><span class="n">sampfrom</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">sampto</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">_data</span><span class="p">))</span>
+        <span class="n">sf</span> <span class="o">=</span> <span class="n">sampfrom</span> <span class="ow">or</span> <span class="mi">0</span>
 
         <span class="k">if</span> <span class="n">waves</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">waves</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_onsets"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">and</span> <span class="n">waves</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_offsets"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
@@ -1574,6 +1594,14 @@
 
 <span class="c1">###################################################################</span>
 <span class="c1"># copied and modified from the official scoring code</span>
+<span class="c1"># (https://physionet.org/content/cpsc2021/1.0.0/python_entry/score_2021.py).</span>
+<span class="c1"># Modified: formatting; `np.float` replaced by `float`, which numpy keeps;</span>
+<span class="c1"># `RefInfo._gen_endpoint_score_range` takes a `verbose` parameter, which</span>
+<span class="c1"># only prints; `ue_calculate` and `score` take an endpoint at `len_sig`,</span>
+<span class="c1"># which the reference annotations use for an episode that lasts to the end</span>
+<span class="c1"># of the record (see their docstrings); `RefInfo._load_ref` raises</span>
+<span class="c1"># `ValueError` for a record whose header names none of the classes of the</span>
+<span class="c1"># challenge, where the official code returns -1 (see its docstring).</span>
 <span class="c1">###################################################################</span>
 
 <span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>  <span class="c1"># scoring matrix for classification</span>
@@ -1602,6 +1630,17 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">onset_score_range</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">offset_score_range</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_load_ref</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Read the record: its sampling frequency, its length, its R peaks,</span>
+<span class="sd">        its episodes of AF and its class.</span>
+
+<span class="sd">        NOTE</span>
+<span class="sd">        ----</span>
+<span class="sd">        This differs from the official scoring code: a record whose</span>
+<span class="sd">        header names none of the three classes of the challenge raises</span>
+<span class="sd">        ``ValueError``; the official code prints a message and returns</span>
+<span class="sd">        ``-1``, which fails one line later.</span>
+
+<span class="sd">        """</span>
         <span class="n">sig</span><span class="p">,</span> <span class="n">fields</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdsamp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_path</span><span class="p">)</span>
         <span class="n">ann_ref</span> <span class="o">=</span> <span class="n">wfdb</span><span class="o">.</span><span class="n">rdann</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_path</span><span class="p">,</span> <span class="s2">"atr"</span><span class="p">)</span>
 
@@ -1622,9 +1661,7 @@
         <span class="k">elif</span> <span class="s2">"paroxysmal atrial fibrillation"</span> <span class="ow">in</span> <span class="n">sample_descrip</span><span class="p">:</span>
             <span class="n">class_true</span> <span class="o">=</span> <span class="mi">2</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"Error: the recording is out of range!"</span><span class="p">)</span>
-
-            <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the header of `</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_path</span><span class="si">}</span><span class="s2">` names none of the classes of the challenge: </span><span class="si">{</span><span class="n">sample_descrip</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">fs</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="n">beat_loc</span><span class="p">,</span> <span class="n">af_start_scripts</span><span class="p">,</span> <span class="n">af_end_scripts</span><span class="p">,</span> <span class="n">class_true</span>
 
@@ -1739,6 +1776,37 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">ue_calculate</span><span class="p">(</span><span class="n">endpoints_pred</span><span class="p">,</span> <span class="n">endpoints_true</span><span class="p">,</span> <span class="n">onset_score_range</span><span class="p">,</span> <span class="n">offset_score_range</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Score the predicted AF episodes of one record (the UE of the challenge score).</span>
+
+<span class="sd">    Each predicted episode takes the onset score at its start and the</span>
+<span class="sd">    offset score at its end, and the sum is multiplied by the number of</span>
+<span class="sd">    true episodes over the larger of the two numbers of episodes.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    endpoints_pred : Sequence[Sequence[int]]</span>
+<span class="sd">        Predicted episodes, each a pair of a start and an end, in samples.</span>
+<span class="sd">    endpoints_true : Sequence[Sequence[int]]</span>
+<span class="sd">        True episodes, in the same form.</span>
+<span class="sd">    onset_score_range, offset_score_range : Sequence[float]</span>
+<span class="sd">        The scoring ranges, one value per sample of the record, as</span>
+<span class="sd">        :func:`gen_endpoint_score_mask` returns them.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    score : float</span>
+<span class="sd">        The UE of the record.</span>
+
+<span class="sd">    NOTE</span>
+<span class="sd">    ----</span>
+<span class="sd">    This differs from the official scoring code: an endpoint outside the</span>
+<span class="sd">    record is read at the nearest sample. The reference annotations end</span>
+<span class="sd">    an episode that lasts to the end of the record at ``len_sig``, one</span>
+<span class="sd">    past the last index of the scoring ranges, so the official code</span>
+<span class="sd">    raises ``IndexError`` for a prediction that ends this way. For every</span>
+<span class="sd">    endpoint inside the record, the score is the one of the official code.</span>
+
+<span class="sd">    """</span>
     <span class="n">score</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">ma</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">endpoints_true</span><span class="p">)</span>
     <span class="n">mr</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">endpoints_pred</span><span class="p">)</span>
@@ -1746,9 +1814,12 @@
     <span class="k">if</span> <span class="n">mr</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">score</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">else</span><span class="p">:</span>
+        <span class="n">onset_score_range</span><span class="p">,</span> <span class="n">offset_score_range</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">onset_score_range</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">offset_score_range</span><span class="p">)</span>
+        <span class="n">last</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">onset_score_range</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">offset_score_range</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
         <span class="k">for</span> <span class="p">[</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">]</span> <span class="ow">in</span> <span class="n">endpoints_pred</span><span class="p">:</span>
-            <span class="n">score</span> <span class="o">+=</span> <span class="n">onset_score_range</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">start</span><span class="p">)]</span>
-            <span class="n">score</span> <span class="o">+=</span> <span class="n">offset_score_range</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">end</span><span class="p">)]</span>
+            <span class="c1"># an endpoint outside the record is read at the nearest sample, see the NOTE</span>
+            <span class="n">score</span> <span class="o">+=</span> <span class="n">onset_score_range</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">last</span><span class="p">))]</span>
+            <span class="n">score</span> <span class="o">+=</span> <span class="n">offset_score_range</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">end</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">last</span><span class="p">))]</span>
 
     <span class="n">score</span> <span class="o">*=</span> <span class="n">ma</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">ma</span><span class="p">,</span> <span class="n">mr</span><span class="p">)</span>
 
@@ -1762,6 +1833,34 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">data_path</span><span class="p">,</span> <span class="n">ans_path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Score the answers for the records of a folder, the way of the challenge.</span>
+
+<span class="sd">    The score of a record is the sum of its UR, for the class of the</span>
+<span class="sd">    record, and its UE, for its AF episodes; the result is the mean over</span>
+<span class="sd">    the records.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data_path : str</span>
+<span class="sd">        Folder of the records, with their ``.hea``, ``.dat`` and ``.atr``</span>
+<span class="sd">        files.</span>
+<span class="sd">    ans_path : str</span>
+<span class="sd">        Folder of the answers: one ``.json`` or ``.mat`` file per record,</span>
+<span class="sd">        with the predicted endpoints under the key ``predict_endpoints``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    score_avg : float</span>
+<span class="sd">        The mean of the score of the records.</span>
+
+<span class="sd">    NOTE</span>
+<span class="sd">    ----</span>
+<span class="sd">    This differs from the official scoring code: one episode that covers</span>
+<span class="sd">    the record up to its last sample makes the record a persistent AF,</span>
+<span class="sd">    whether its end is given as ``len_sig - 1`` or as ``len_sig`` (see</span>
+<span class="sd">    :func:`ue_calculate`).</span>
+
+<span class="sd">    """</span>
     <span class="c1"># AF burden estimation</span>
     <span class="n">SCORE</span> <span class="o">=</span> <span class="p">[]</span>
 
@@ -1779,7 +1878,8 @@
 
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">endpoints_pred</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">class_pred</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">endpoints_pred</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">endpoints_pred</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">TrueRef</span><span class="o">.</span><span class="n">len_sig</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="c1"># the end of the single episode may be given as `len_sig` too, see the NOTE</span>
+        <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">endpoints_pred</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">endpoints_pred</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">TrueRef</span><span class="o">.</span><span class="n">len_sig</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">class_pred</span> <span class="o">=</span> <span class="mi">1</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">class_pred</span> <span class="o">=</span> <span class="mi">2</span>

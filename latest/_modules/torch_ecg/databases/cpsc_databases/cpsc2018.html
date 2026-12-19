@@ -909,6 +909,8 @@
 <span class="sd">            Record name or index of the record in :attr:`all_records`.</span>
 <span class="sd">        items : List[str], optional</span>
 <span class="sd">            Items of the subject information (e.g. sex, age, etc.).</span>
+<span class="sd">            If is not None and not empty, only the specified items are returned;</span>
+<span class="sd">            items that are not in the subject information are ignored.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -917,9 +919,7 @@
 
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">items</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">info_items</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"age"</span><span class="p">,</span> <span class="s2">"sex"</span><span class="p">]</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">info_items</span> <span class="o">=</span> <span class="n">items</span>
+            <span class="n">items</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"age"</span><span class="p">,</span> <span class="s2">"sex"</span><span class="p">]</span>
 
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
             <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
@@ -929,8 +929,7 @@
             <span class="s2">"age"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"age"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
             <span class="s2">"sex"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"sex"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
         <span class="p">}</span>
-
-        <span class="k">return</span> <span class="n">subject_info</span></div>
+        <span class="k">return</span> <span class="p">{</span><span class="n">item</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">item</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">subject_info</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">}</span></div>
 
 
 <div class="viewcode-block" id="CPSC2018.plot">

@@ -928,6 +928,14 @@ Otherwise, the sampling frequency of the record will be used.</p></li>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> or <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A record that ends in AF has the end of its last episode at
+<code class="docutils literal notranslate"><span class="pre">sig_len</span></code>, one past the last sample, where the reference
+annotation puts it; in the format of mask, the episode runs to
+the end of the mask. <code class="xref py py-func docutils literal notranslate"><span class="pre">ue_calculate()</span></code> takes such an end in a
+prediction; the official scoring code does not.</p>
+</div>
 </dd></dl>
 
 <dl class="py method">

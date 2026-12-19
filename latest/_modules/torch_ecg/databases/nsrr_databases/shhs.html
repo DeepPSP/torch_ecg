@@ -1063,17 +1063,17 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        pid : int</span>
-<span class="sd">            Subject ID derived from (attached to) the record.</span>
+<span class="sd">            Subject ID derived from (attached to) the record, made of</span>
+<span class="sd">            ``30000``, the number of the visit of the record and its</span>
+<span class="sd">            nsrrid, read as one int: ``shhs1-200001`` has ``300001200001``,</span>
+<span class="sd">            and ``shhs2-200001``, the second visit of the same subject,</span>
+<span class="sd">            has ``300002200001``.</span>
 
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
             <span class="n">rec</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">rec</span><span class="p">]</span>
-        <span class="n">head_shhs1</span><span class="p">,</span> <span class="n">head_shhs2v3</span><span class="p">,</span> <span class="n">head_shhs2v4</span> <span class="o">=</span> <span class="s2">"30000"</span><span class="p">,</span> <span class="s2">"30001"</span><span class="p">,</span> <span class="s2">"30002"</span>
-        <span class="n">tranche</span><span class="p">,</span> <span class="n">nsrrid</span><span class="p">,</span> <span class="n">visitnumber</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">split_rec_name</span><span class="p">(</span><span class="n">rec</span><span class="p">)[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"tranche"</span><span class="p">,</span> <span class="s2">"nsrrid"</span><span class="p">,</span> <span class="s2">"visitnumber"</span><span class="p">]]</span>
-        <span class="k">if</span> <span class="n">visitnumber</span> <span class="o">==</span> <span class="s2">"2"</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"SHHS2 has two different sampling frequencies, "</span> <span class="s2">"currently could not be distinguished using only `rec`"</span>
-            <span class="p">)</span>
+        <span class="n">head_shhs1</span> <span class="o">=</span> <span class="s2">"30000"</span>
+        <span class="n">nsrrid</span><span class="p">,</span> <span class="n">visitnumber</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">split_rec_name</span><span class="p">(</span><span class="n">rec</span><span class="p">)[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"nsrrid"</span><span class="p">,</span> <span class="s2">"visitnumber"</span><span class="p">]]</span>
         <span class="n">pid</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">head_shhs1</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">visitnumber</span><span class="p">)</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">nsrrid</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">pid</span></div>
 

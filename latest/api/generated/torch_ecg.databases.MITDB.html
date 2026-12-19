@@ -855,12 +855,24 @@ NOTE that qrs annotations (.qrs files) do NOT contain any rhythm annotations.</p
 <li><p><strong>rec</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Record name or index of the record in <code class="xref py py-attr docutils literal notranslate"><span class="pre">all_records</span></code>.</p></li>
 <li><p><strong>sampfrom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Start index of the annotations to be loaded.</p></li>
 <li><p><strong>sampto</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – End index of the annotations to be loaded.</p></li>
-<li><p><strong>rhythm_format</strong> (<em>{&quot;intervals&quot;</em><em>, </em><em>&quot;mask&quot;}</em><em>, </em><em>default &quot;intervals&quot;</em>) – Format of returned annotation, case insensitive.</p></li>
+<li><p><strong>rhythm_format</strong> (<em>{&quot;intervals&quot;</em><em>, </em><em>&quot;mask&quot;}</em><em>, </em><em>default &quot;intervals&quot;</em>) – Format of returned annotation, case insensitive.
+If <code class="docutils literal notranslate"><span class="pre">&quot;mask&quot;</span></code>, the values are the indices of the rhythm types
+in <code class="docutils literal notranslate"><span class="pre">rhythm_types</span></code>, and the samples that lie in no interval of
+a selected rhythm type take the value of
+<code class="docutils literal notranslate"><span class="pre">self._rhythm_ignore_index</span></code>.</p></li>
 <li><p><strong>rhythm_types</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – <p>Defaults to <cite>self.rhythm_types</cite>.
 If is not None, only the rhythm annotations
-with the specified types will be returned.</p>
+with the specified types will be returned, and a mask numbers
+these types in the order given here;
+a rhythm of an unselected type is no boundary,
+so the selected rhythm before it goes on until the next selected one.</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.0.16.</span></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.0.34: </span>A mask numbers the rhythm types by <code class="docutils literal notranslate"><span class="pre">rhythm_types</span></code>; it used
+to number them by <code class="xref py py-attr docutils literal notranslate"><span class="pre">rhythm_types</span></code> of the reader,
+whatever <code class="docutils literal notranslate"><span class="pre">rhythm_types</span></code> was.</p>
 </div>
 </p></li>
 <li><p><strong>beat_format</strong> (<em>{&quot;beat&quot;</em><em>, </em><em>&quot;dict&quot;}</em><em>, </em><em>default &quot;beat&quot;</em>) – Format of returned annotation, case insensitive.</p></li>
@@ -929,12 +941,24 @@ of corresponding annotation files.</p>
 <li><p><strong>rec</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Record name or index of the record in <code class="xref py py-attr docutils literal notranslate"><span class="pre">all_records</span></code>.</p></li>
 <li><p><strong>sampfrom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Start index of the annotations to be loaded.</p></li>
 <li><p><strong>sampto</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – End index of the annotations to be loaded.</p></li>
-<li><p><strong>rhythm_format</strong> (<em>{&quot;intervals&quot;</em><em>, </em><em>&quot;mask&quot;}</em><em>, </em><em>default &quot;intervals&quot;</em>) – Format of returned annotation, case insensitive.</p></li>
+<li><p><strong>rhythm_format</strong> (<em>{&quot;intervals&quot;</em><em>, </em><em>&quot;mask&quot;}</em><em>, </em><em>default &quot;intervals&quot;</em>) – Format of returned annotation, case insensitive.
+If <code class="docutils literal notranslate"><span class="pre">&quot;mask&quot;</span></code>, the values are the indices of the rhythm types
+in <code class="docutils literal notranslate"><span class="pre">rhythm_types</span></code>, and the samples that lie in no interval of
+a selected rhythm type take the value of
+<code class="docutils literal notranslate"><span class="pre">self._rhythm_ignore_index</span></code>.</p></li>
 <li><p><strong>rhythm_types</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – <p>Defaults to <cite>self.rhythm_types</cite>.
 If is not None, only the rhythm annotations
-with the specified types will be returned.</p>
+with the specified types will be returned, and a mask numbers
+these types in the order given here;
+a rhythm of an unselected type is no boundary,
+so the selected rhythm before it goes on until the next selected one.</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.0.16.</span></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.0.34: </span>A mask numbers the rhythm types by <code class="docutils literal notranslate"><span class="pre">rhythm_types</span></code>; it used
+to number them by <code class="xref py py-attr docutils literal notranslate"><span class="pre">rhythm_types</span></code> of the reader,
+whatever <code class="docutils literal notranslate"><span class="pre">rhythm_types</span></code> was.</p>
 </div>
 </p></li>
 <li><p><strong>keep_original</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default False</em>) – If True, indices will keep the same with the annotation file,

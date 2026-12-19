@@ -791,7 +791,6 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="n">_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">original_siglen</span> <span class="o">=</span> <span class="n">_values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="n">n_leads</span> <span class="o">=</span> <span class="n">_values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
     <span class="k">if</span> <span class="n">tolerance</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">original_siglen</span> <span class="o">&lt;=</span> <span class="n">siglen</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">tolerance</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">original_siglen</span> <span class="o">&gt;=</span> <span class="n">siglen</span><span class="p">:</span>

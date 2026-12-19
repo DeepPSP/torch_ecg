@@ -554,6 +554,8 @@ of the latest release; the pages keep their addresses of the previous
 layout (<code class="docutils literal notranslate"><span class="pre">&lt;page&gt;.html</span></code> at the root of the site) as redirects to
 <code class="docutils literal notranslate"><span class="pre">latest/</span></code>, and the addresses that resolve to nothing get a page of
 their own.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CINC2018.plot_ann</span></code> plots the arousals: a band across the hypnogram
+for each of them, coloured by its type, with a legend.</p></li>
 <li><p>Add <code class="docutils literal notranslate"><span class="pre">CFG.todict()</span></code>, the config as a plain <code class="docutils literal notranslate"><span class="pre">dict</span></code>, the nested
 configs included; a library that takes plain data, <code class="docutils literal notranslate"><span class="pre">yaml.safe_dump</span></code>
 for one, accepts it and refuses a <code class="docutils literal notranslate"><span class="pre">CFG</span></code>.</p></li>
@@ -562,6 +564,12 @@ for one, accepts it and refuses a <code class="docutils literal notranslate"><sp
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">MITDB.load_ann</span></code> and <code class="docutils literal notranslate"><span class="pre">load_rhythm_ann</span></code> number the rhythm types of
+a mask by the <code class="docutils literal notranslate"><span class="pre">rhythm_types</span></code> they are given, instead of by
+<code class="docutils literal notranslate"><span class="pre">rhythm_types</span></code> of the reader; with the default <code class="docutils literal notranslate"><span class="pre">rhythm_types</span></code>
+the mask is unchanged. The RR sequences of the <code class="docutils literal notranslate"><span class="pre">rr_lstm</span></code> task of
+<code class="docutils literal notranslate"><span class="pre">MITDBDataset</span></code> follow suit: those computed before have to be
+computed again (<code class="docutils literal notranslate"><span class="pre">force_recompute=True</span></code>).</p></li>
 <li><p>Rewrite all eight contest examples under <code class="docutils literal notranslate"><span class="pre">benchmarks/</span></code> on the
 modern <code class="docutils literal notranslate"><span class="pre">torch_ecg</span></code> APIs, runnable as
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">benchmarks.train_*.train</span></code> with a <code class="docutils literal notranslate"><span class="pre">--smoke</span></code> debug
@@ -631,6 +639,40 @@ global pooling. The models are unchanged.</p></li>
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SHHS.get_subject_id</span></code> drops a check of the visit of the record
+that never raised: the number of the visit is an <code class="docutils literal notranslate"><span class="pre">int</span></code>, and was
+compared with a string. The id of a record of the second visit is
+made as before, from the visit and the nsrrid, as its docstring
+says.</p></li>
+<li><p>The challenge score of <code class="docutils literal notranslate"><span class="pre">CPSC2021</span></code> takes an episode of AF that
+lasts to the end of the record: <code class="docutils literal notranslate"><span class="pre">ue_calculate</span></code> raised
+<code class="docutils literal notranslate"><span class="pre">IndexError</span></code> for an endpoint at <code class="docutils literal notranslate"><span class="pre">len_sig</span></code>, where the reference
+annotations end such an episode, and <code class="docutils literal notranslate"><span class="pre">score</span></code> took the record for a
+paroxysmal AF instead of a persistent one. This differs from the
+official scoring code, as the docstrings of the two functions say.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CPSC2021</span></code> and <code class="docutils literal notranslate"><span class="pre">CINC2021</span></code> read the stats and the list of the
+records of each diagnosis that they keep in the folder of the
+database as they were, whatever records the folder had: a record
+added later was missing from them, and a record taken out stayed in
+them. Both are made again when their records are not the records of
+the folder. <code class="docutils literal notranslate"><span class="pre">CPSC2021</span></code> lists the records in one order, by subject
+then by record, where the list had two. A <code class="docutils literal notranslate"><span class="pre">CINC2021</span></code> reader built
+with <code class="docutils literal notranslate"><span class="pre">subsample</span></code> no longer keeps its own stats and list, which
+cover the subsample alone, in the folder.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RefInfo</span></code> of <code class="docutils literal notranslate"><span class="pre">CPSC2021</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, naming the
+record, for a record whose header names none of the classes of the
+challenge; the official scoring code returns <code class="docutils literal notranslate"><span class="pre">-1</span></code> there, and the
+caller fails with <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">CPSC2019</span></code> reader built with <code class="docutils literal notranslate"><span class="pre">subsample</span></code> no longer writes the
+records of its subsample into <code class="docutils literal notranslate"><span class="pre">records.json</span></code>, which lists the
+records of the folder.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CPSC2018.get_subject_info</span></code> ignored its <code class="docutils literal notranslate"><span class="pre">items</span></code> argument and
+always returned age and sex; it now returns the requested items, and
+leaves out the ones it does not have.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">af_event</span></code> task of <code class="docutils literal notranslate"><span class="pre">MITDBDataset</span></code> took AFL for AFIB: the
+stored rhythm mask numbers the rhythm classes of its config, while
+the dataset binarized the mask with the numbers of the database
+reader.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">BidirectionalLSTM</span></code> and <code class="docutils literal notranslate"><span class="pre">StackedLSTM</span></code> return the final hidden
 state of each direction of the last layer when
 <code class="docutils literal notranslate"><span class="pre">return_sequences</span></code> is False. For a bidirectional LSTM, the

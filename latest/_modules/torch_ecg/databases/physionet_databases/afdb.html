@@ -860,10 +860,6 @@
             <span class="n">_leads</span> <span class="o">=</span> <span class="n">leads</span>
         <span class="k">assert</span> <span class="nb">all</span><span class="p">([</span><span class="n">ld</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_leads</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">])</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">_leads</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">}</span>
 
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">lead_indices</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">all_leads</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">ld</span><span class="p">)</span> <span class="k">for</span> <span class="n">ld</span> <span class="ow">in</span> <span class="n">_leads</span><span class="p">]</span>
-        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-            <span class="n">lead_indices</span> <span class="o">=</span> <span class="n">_leads</span>
         <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_data</span><span class="p">(</span>
                 <span class="n">rec</span><span class="p">,</span>
