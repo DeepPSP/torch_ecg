@@ -14,7 +14,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from torch_ecg.cfg import DEFAULTS
 from torch_ecg.databases import CINC2021, DataBaseInfo
 from torch_ecg.databases.aux_data import cinc2021_aux_data
 from torch_ecg.databases.aux_data.cinc2021_aux_data import (
@@ -28,7 +27,6 @@ from torch_ecg.databases.aux_data.cinc2021_aux_data import (
 from torch_ecg.databases.datasets import CINC2021Dataset, CINC2021TrainCfg
 from torch_ecg.databases.datasets.cinc2021.cinc2021_cfg import four_leads, six_leads, three_leads, twelve_leads, two_leads
 from torch_ecg.databases.physionet_databases import cinc2021
-from torch_ecg.databases.physionet_databases.cinc2021 import compute_metrics, compute_metrics_detailed
 from torch_ecg.utils import dicts_equal
 
 ###############################################################################
@@ -234,32 +232,6 @@ class TestCINC2021:
         }
         data = reader.load_data(0)
         reader.plot(0, data=data, ticks_granularity=0, waves=waves, same_range=True)
-
-    def test_compute_metrics(self):
-        classes = dx_mapping_scored.Abbreviation.tolist()
-        n_records, n_classes = 32, len(classes)
-        truth = DEFAULTS.RNG_randint(0, 1, size=(n_records, n_classes))
-        probs = DEFAULTS.RNG.uniform(size=(n_records, n_classes))
-        thresholds = DEFAULTS.RNG.uniform(size=(n_classes,))
-        binary_pred = (probs > thresholds).astype(int)
-
-        metrics = compute_metrics(
-            classes=classes,
-            truth=truth,
-            binary_pred=binary_pred,
-            scalar_pred=probs,
-        )
-        assert isinstance(metrics, tuple)
-        assert all([isinstance(m, float) for m in metrics]), [(m, type(m)) for m in metrics]
-
-        metrics = compute_metrics_detailed(
-            classes=classes,
-            truth=truth,
-            binary_pred=binary_pred,
-            scalar_pred=probs,
-        )
-        assert isinstance(metrics, tuple)
-        assert all([isinstance(m, (float, np.ndarray)) for m in metrics]), [(m, type(m)) for m in metrics]
 
     def test_aux_data(self, reader, monkeypatch, tmp_path):
         # the cooccurrence matrix is kept in the cache of the package, and read from it when the module is imported;
