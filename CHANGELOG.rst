@@ -114,6 +114,19 @@ Removed
 Fixed
 ~~~~~
 
+- ``GradCam`` raised ``IndexError`` for a signal: it indexed the
+  activation of the target layer, channels by samples, as if it had
+  two spatial dimensions. It returns the map now, for a model whose
+  top-level modules run one after the other, as its docstring says.
+- ``AugmenterManager.from_config`` and ``PreprocManager.from_config``,
+  in ``torch_ecg.preprocessors`` as in ``torch_ecg._preprocessors``,
+  raise ``RuntimeWarning`` for a key that is a misspelling of the name
+  of a registered augmenter or preprocessor, and name the name it is
+  closest to: such a key is one character away from a name, or the
+  same name in another case or with other underscores. It used to be
+  passed over in silence, which left the augmenter or the preprocessor
+  out of the training. The other keys are passed over as before, for
+  the configuration can be the whole training configuration.
 - ``SHHS.get_subject_id`` drops a check of the visit of the record
   that never raised: the number of the visit is an ``int``, and was
   compared with a string. The id of a record of the second visit is
