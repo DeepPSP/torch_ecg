@@ -149,8 +149,6 @@ omit = [
     "torch_ecg/databases/nsrr_databases/*",
     # temporarily ignore torch_ecg/components/nas.py since it's not implemented completely
     "torch_ecg/components/nas.py",
-    # temporarily ignore torch_ecg/models/grad_cam.py since it's not implemented completely
-    "torch_ecg/models/grad_cam.py",
     # temporarily ignore torch_ecg/ssl since it's not implemented
     "torch_ecg/ssl/*",
     # temporarily ignore models that are not implemented completely
