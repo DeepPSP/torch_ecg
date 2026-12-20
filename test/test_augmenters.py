@@ -1,11 +1,15 @@
 """ """
 
+import importlib
+import pkgutil
 import re
+import warnings
 
 import numpy as np
 import pytest
 import torch
 
+import torch_ecg.databases.datasets as datasets
 from torch_ecg.augmenters import (
     Augmenter,
     AugmenterManager,
@@ -21,10 +25,12 @@ from torch_ecg.augmenters import (
 )
 from torch_ecg.augmenters.baseline_wander import _gen_baseline_wander
 from torch_ecg.cfg import CFG
+from torch_ecg.preprocessors import PreprocManager
 
 SIG_LEN = 2000
 BATCH_SIZE = 2
 N_LEADS = 12
+_NO_NAME_OF = r".* is no name of a .*"  # the warning of a misspelt name, in what the managers raise
 
 
 def test_base_augmenter():
@@ -126,6 +132,54 @@ def test_augmenter_manager():
         )
 
     assert re.search("augmenters = \\[", repr(am))
+
+
+def test_augmenter_manager_warns_of_a_misspelt_name():
+    """A key that is a misspelling of the name of an augmenter names no augmenter: the manager says so and names the augmenter, where it used to leave the key out without a word."""
+    config = CFG(
+        random=False,
+        fs=500,
+        strecth_compress={},
+        batch_size=32,
+        normalize={"method": "min-max"},  # a preprocessor, which is no augmenter
+    )
+    with pytest.warns(
+        RuntimeWarning,
+        match="`strecth_compress` is no name of a registered augmenter and is left out; did you mean `stretch_compress`",
+    ):
+        am = AugmenterManager.from_config(config)
+    assert len(am.augmenters) == 0
+
+    # another case, or other separators, make no other name to the eye, but to the registry
+    with pytest.warns(RuntimeWarning, match="did you mean `random_flip`"):
+        am = AugmenterManager.from_config(CFG(random=False, fs=500, Random_Flip={}))
+    assert len(am.augmenters) == 0
+
+    # the keys that are no names of augmenters are passed over in silence, for `config` can be the whole training configuration
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message=_NO_NAME_OF)
+        am = AugmenterManager.from_config(
+            CFG(random=False, fs=500, stretch_compress={}, batch_size=32, monitor="loss", random_mask=0, label_smoothing=0.1)
+        )
+    assert len(am.augmenters) == 1
+
+
+def test_the_training_configurations_of_the_package_are_passed_over_in_silence():
+    """The trainer and the datasets hand their whole training configuration to the two managers: no key of the configurations of the package is taken for a misspelling."""
+    configurations = []
+    for module_info in pkgutil.walk_packages(datasets.__path__, prefix=datasets.__name__ + "."):
+        module = importlib.import_module(module_info.name)
+        configurations += [
+            config for name, config in vars(module).items() if name.endswith("TrainCfg") and isinstance(config, CFG)
+        ]
+    assert len(configurations) >= 6
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message=_NO_NAME_OF)
+        for config in configurations:
+            # the keys as they are, each with False for its value: the managers then look at the names alone
+            names = {key: False for key in config if not key.startswith("_")}
+            AugmenterManager.from_config(names)
+            PreprocManager.from_config(names)
 
 
 def test_baseline_wander_augmenter():

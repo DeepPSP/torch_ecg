@@ -6,7 +6,7 @@ from typing import List, Optional, Tuple
 
 from numpy.typing import NDArray
 
-from ..utils.misc import ReprMixin
+from ..utils.misc import ReprMixin, misspellings_of
 from .bandpass import BandPass
 from .base import PreProcessor
 from .baseline_remove import BaselineRemove
@@ -142,11 +142,21 @@ class PreprocManager(ReprMixin):
         config : dict
             The configuration of the preprocessors,
             better to be an :class:`~collections.OrderedDict`.
+            A key that names no preprocessor is passed over; one that is
+            a misspelling of the name of a preprocessor raises a
+            ``RuntimeWarning``, since it would leave the preprocessor
+            out.
 
         Returns
         -------
         ppm : PreprocManager
             A new instance of :class:`PreprocManager`.
+
+        .. versionchanged:: 0.0.34
+
+            A key that is a misspelling of the name of a preprocessor
+            raises ``RuntimeWarning``; it used to be passed over in
+            silence.
 
         """
         ppm = cls(random=config.get("random", False))
@@ -164,10 +174,16 @@ class PreprocManager(ReprMixin):
                 continue
             if pp_name in _mapping and isinstance(pp_config, dict):
                 _mapping[pp_name](**pp_config)
-            else:
-                # just ignore the other items
-                pass
-                # raise ValueError(f"Unknown preprocessor: {pp_name}")
+            elif pp_name not in _mapping:
+                # the other keys are passed over; a key one character away from the name of a preprocessor
+                # is most likely misspelt, and would leave the preprocessor out without a word
+                misspelt = misspellings_of(pp_name, list(_mapping))
+                if misspelt:
+                    warnings.warn(
+                        f"`{pp_name}` is no name of a preprocessor and is left out; did you mean `{misspelt[0]}`?",
+                        RuntimeWarning,
+                        stacklevel=2,
+                    )
         if ppm.empty:
             warnings.warn(
                 "No preprocessors added to the manager. You are using a dummy preprocessor.",

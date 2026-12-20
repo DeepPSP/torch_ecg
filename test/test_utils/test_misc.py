@@ -37,6 +37,7 @@ from torch_ecg.utils.misc import (
     get_required_args,
     list_sum,
     make_serializable,
+    misspellings_of,
     ms2samples,
     nildent,
     np_topk,
@@ -340,6 +341,27 @@ def test_dicts_equal():
     d2.pop("a")
     assert dicts_equal(d1, d2) is False
     assert dicts_equal(d2, d1) is False
+
+
+def test_misspellings_of():
+    names = ["RandomFlip", "random_flip", "stretch_compress", "random_masking", "RandomRenormalize", "random_renormalize"]
+    # one character inserted, deleted or replaced, or two adjacent ones swapped;
+    # a name registered in two spellings is given in both, the one in lower case first
+    assert misspellings_of("strecth_compress", names) == ["stretch_compress"]
+    assert misspellings_of("stretch_compresss", names) == ["stretch_compress"]
+    assert misspellings_of("stretch_compres", names) == ["stretch_compress"]
+    assert misspellings_of("random_renormlize", names) == ["random_renormalize", "RandomRenormalize"]
+    assert misspellings_of("random_flips", names) == ["random_flip", "RandomFlip"]
+    # case and underscores are not looked at
+    assert misspellings_of("Random_Flip", names) == ["random_flip", "RandomFlip"]
+    assert misspellings_of("randomflip", names) == ["random_flip", "RandomFlip"]
+    assert misspellings_of("STRETCHCOMPRESS", names) == ["stretch_compress"]
+    # another word, or a name with a word more or less, is no misspelling
+    assert misspellings_of("random_mask", names) == []
+    assert misspellings_of("random_normalize", names) == []
+    assert misspellings_of("baseline_wander", names) == []
+    assert misspellings_of("normalize", names) == []
+    assert misspellings_of("", names) == []
 
 
 def test_ReprMixin():

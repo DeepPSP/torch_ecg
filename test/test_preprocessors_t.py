@@ -1,5 +1,7 @@
 """ """
 
+import warnings
+
 import numpy as np
 import pytest
 import torch
@@ -113,6 +115,25 @@ def test_preproc_manager() -> None:
         ppm = PreprocManager.from_config({"bandpass": False})
 
     del ppm, sig
+
+
+def test_preproc_manager_warns_of_a_misspelt_name() -> None:
+    """A key that is a misspelling of the name of a preprocessor names no preprocessor: the manager says so and names the preprocessor, where it used to leave the key out without a word."""
+    with pytest.warns(
+        RuntimeWarning,
+        match="`band_pass` is no name of a registered preprocessor and is left out; did you mean `bandpass`",
+    ):
+        ppm = PreprocManager.from_config(CFG(random=False, fs=500, band_pass={"lowcut": 0.5}))
+    assert len(ppm.preprocessors) == 0
+
+    # the keys that are no names of preprocessors, among them the names of the augmenters,
+    # are passed over in silence, for `config` can be the whole training configuration
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message=r".* is no name of a .*")
+        ppm = PreprocManager.from_config(
+            CFG(random=False, fs=500, bandpass={"lowcut": 0.5}, baseline_wander={}, random_renormalize={}, db_dir="nowhere")
+        )
+    assert len(ppm.preprocessors) == 1
 
 
 def test_bandpass() -> None:

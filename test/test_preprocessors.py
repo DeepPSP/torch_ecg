@@ -1,6 +1,7 @@
 """ """
 
 import itertools
+import warnings
 from typing import Tuple
 
 import numpy as np
@@ -123,6 +124,22 @@ def test_preproc_manager():
     assert str(ppm) == repr(ppm)
 
     del ppm, sig, fs
+
+
+def test_preproc_manager_warns_of_a_misspelt_name():
+    """A key that is a misspelling of the name of a preprocessor names no preprocessor: the manager says so and names the preprocessor, where it used to leave the key out without a word."""
+    with pytest.warns(
+        RuntimeWarning,
+        match="`band_pass` is no name of a preprocessor and is left out; did you mean `bandpass`",
+    ):
+        ppm = PreprocManager.from_config({"band_pass": {"lowcut": 0.5}})
+    assert ppm.empty
+
+    # the keys that are no names of preprocessors are passed over in silence
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message=r".* is no name of a .*")
+        ppm = PreprocManager.from_config({"bandpass": {"lowcut": 0.5}, "random_normalize": True})
+    assert not ppm.empty
 
 
 def test_bandpass():
