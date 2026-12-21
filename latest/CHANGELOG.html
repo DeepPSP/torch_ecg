@@ -634,11 +634,33 @@ backbones take from their blocks (<code class="docutils literal notranslate"><sp
 <code class="docutils literal notranslate"><span class="pre">increase_channels_at</span></code> of the Stanford blocks, which no model read
 either, and the <code class="docutils literal notranslate"><span class="pre">global_pool_size</span></code> of the CRF head, which has no
 global pooling. The models are unchanged.</p></li>
+<li><p>Remove <code class="docutils literal notranslate"><span class="pre">FeatureExtractor</span></code> and <code class="docutils literal notranslate"><span class="pre">ModelOutputs</span></code> from
+<code class="docutils literal notranslate"><span class="pre">torch_ecg.models.grad_cam</span></code>: they served the way <code class="docutils literal notranslate"><span class="pre">GradCam</span></code> used to
+run the modules of a model, nothing in the package used them, and
+<code class="docutils literal notranslate"><span class="pre">__all__</span></code> did not list them.</p></li>
 </ul>
 </section>
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GradCam</span></code> never returned a map, and raised on the models of this
+package: it indexed the activation of the target layer as if it had
+two spatial dimensions, and ran the top-level modules of the model
+one after the other. It returns the map of a class now, for a batch
+and for several target layers, as pytorch-grad-cam computes it: cut
+at 0, scaled to run from 0 to 1 and resampled to the length of the
+signal. The model is run by its own <code class="docutils literal notranslate"><span class="pre">forward</span></code>, and a model that
+labels the signal is read too. The map is resampled by linear
+interpolation, where the reference implementation uses a spline.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AugmenterManager.from_config</span></code> and <code class="docutils literal notranslate"><span class="pre">PreprocManager.from_config</span></code>,
+in <code class="docutils literal notranslate"><span class="pre">torch_ecg.preprocessors</span></code> as in <code class="docutils literal notranslate"><span class="pre">torch_ecg._preprocessors</span></code>,
+raise <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code> for a key that is a misspelling of the name
+of a registered augmenter or preprocessor, and name the name it is
+closest to: such a key is one character away from a name, or the
+same name in another case or with other underscores. It used to be
+passed over in silence, which left the augmenter or the preprocessor
+out of the training. The other keys are passed over as before, for
+the configuration can be the whole training configuration.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SHHS.get_subject_id</span></code> drops a check of the visit of the record
 that never raised: the number of the visit is an <code class="docutils literal notranslate"><span class="pre">int</span></code>, and was
 compared with a string. The id of a record of the second visit is

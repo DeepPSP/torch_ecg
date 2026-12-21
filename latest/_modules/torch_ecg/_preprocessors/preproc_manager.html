@@ -524,7 +524,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReprMixin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReprMixin</span><span class="p">,</span> <span class="n">misspellings_of</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.bandpass</span><span class="w"> </span><span class="kn">import</span> <span class="n">BandPass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">PreProcessor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.baseline_remove</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaselineRemove</span>
@@ -664,11 +664,21 @@
 <span class="sd">        config : dict</span>
 <span class="sd">            The configuration of the preprocessors,</span>
 <span class="sd">            better to be an :class:`~collections.OrderedDict`.</span>
+<span class="sd">            A key that names no preprocessor is passed over; one that is</span>
+<span class="sd">            a misspelling of the name of a preprocessor raises a</span>
+<span class="sd">            ``RuntimeWarning``, since it would leave the preprocessor</span>
+<span class="sd">            out.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ppm : PreprocManager</span>
 <span class="sd">            A new instance of :class:`PreprocManager`.</span>
+
+<span class="sd">        .. versionchanged:: 0.0.34</span>
+
+<span class="sd">            A key that is a misspelling of the name of a preprocessor</span>
+<span class="sd">            raises ``RuntimeWarning``; it used to be passed over in</span>
+<span class="sd">            silence.</span>
 
 <span class="sd">        """</span>
         <span class="n">ppm</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">random</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"random"</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
@@ -686,10 +696,16 @@
                 <span class="k">continue</span>
             <span class="k">if</span> <span class="n">pp_name</span> <span class="ow">in</span> <span class="n">_mapping</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">pp_config</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
                 <span class="n">_mapping</span><span class="p">[</span><span class="n">pp_name</span><span class="p">](</span><span class="o">**</span><span class="n">pp_config</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># just ignore the other items</span>
-                <span class="k">pass</span>
-                <span class="c1"># raise ValueError(f"Unknown preprocessor: {pp_name}")</span>
+            <span class="k">elif</span> <span class="n">pp_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_mapping</span><span class="p">:</span>
+                <span class="c1"># the other keys are passed over; a key one character away from the name of a preprocessor</span>
+                <span class="c1"># is most likely misspelt, and would leave the preprocessor out without a word</span>
+                <span class="n">misspelt</span> <span class="o">=</span> <span class="n">misspellings_of</span><span class="p">(</span><span class="n">pp_name</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">_mapping</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">misspelt</span><span class="p">:</span>
+                    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"`</span><span class="si">{</span><span class="n">pp_name</span><span class="si">}</span><span class="s2">` is no name of a preprocessor and is left out; did you mean `</span><span class="si">{</span><span class="n">misspelt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">`?"</span><span class="p">,</span>
+                        <span class="ne">RuntimeWarning</span><span class="p">,</span>
+                        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                    <span class="p">)</span>
         <span class="k">if</span> <span class="n">ppm</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                 <span class="s2">"No preprocessors added to the manager. You are using a dummy preprocessor."</span><span class="p">,</span>

@@ -110,10 +110,32 @@ Removed
   ``increase_channels_at`` of the Stanford blocks, which no model read
   either, and the ``global_pool_size`` of the CRF head, which has no
   global pooling. The models are unchanged.
+- Remove ``FeatureExtractor`` and ``ModelOutputs`` from
+  ``torch_ecg.models.grad_cam``: they served the way ``GradCam`` used to
+  run the modules of a model, nothing in the package used them, and
+  ``__all__`` did not list them.
 
 Fixed
 ~~~~~
 
+- ``GradCam`` never returned a map, and raised on the models of this
+  package: it indexed the activation of the target layer as if it had
+  two spatial dimensions, and ran the top-level modules of the model
+  one after the other. It returns the map of a class now, for a batch
+  and for several target layers, as pytorch-grad-cam computes it: cut
+  at 0, scaled to run from 0 to 1 and resampled to the length of the
+  signal. The model is run by its own ``forward``, and a model that
+  labels the signal is read too. The map is resampled by linear
+  interpolation, where the reference implementation uses a spline.
+- ``AugmenterManager.from_config`` and ``PreprocManager.from_config``,
+  in ``torch_ecg.preprocessors`` as in ``torch_ecg._preprocessors``,
+  raise ``RuntimeWarning`` for a key that is a misspelling of the name
+  of a registered augmenter or preprocessor, and name the name it is
+  closest to: such a key is one character away from a name, or the
+  same name in another case or with other underscores. It used to be
+  passed over in silence, which left the augmenter or the preprocessor
+  out of the training. The other keys are passed over as before, for
+  the configuration can be the whole training configuration.
 - ``SHHS.get_subject_id`` drops a check of the visit of the record
   that never raised: the number of the visit is an ``int``, and was
   compared with a string. The id of a record of the second visit is

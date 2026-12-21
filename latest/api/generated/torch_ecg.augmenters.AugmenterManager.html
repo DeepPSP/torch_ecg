@@ -832,13 +832,20 @@ Should be &gt;= -1, with -1 being the indicator of the end.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>config</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – The configuration of the augmenters,
-better to be an <a class="reference external" href="https://docs.python.org/3/library/collections.html#collections.OrderedDict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">OrderedDict</span></code></a>.</p>
+better to be an <a class="reference external" href="https://docs.python.org/3/library/collections.html#collections.OrderedDict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">OrderedDict</span></code></a>.
+A key that names no augmenter is passed over, since <cite>config</cite>
+can be the whole training configuration; one that is a
+misspelling of the name of an augmenter raises a
+<code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code>, since it would leave the augmenter out.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>am</strong> – A new instance of <a class="reference internal" href="#torch_ecg.augmenters.AugmenterManager" title="torch_ecg.augmenters.AugmenterManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">AugmenterManager</span></code></a>.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#torch_ecg.augmenters.AugmenterManager" title="torch_ecg.augmenters.AugmenterManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">AugmenterManager</span></code></a></p>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>am</strong> (<a class="reference internal" href="#torch_ecg.augmenters.AugmenterManager" title="torch_ecg.augmenters.AugmenterManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">AugmenterManager</span></code></a>) – A new instance of <a class="reference internal" href="#torch_ecg.augmenters.AugmenterManager" title="torch_ecg.augmenters.AugmenterManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">AugmenterManager</span></code></a>.</p></li>
+<li><p><em>.. versionchanged:: 0.0.34</em> – A key that is a misspelling of the name of a registered
+augmenter raises <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code>; it used to be passed
+over in silence.</p></li>
+</ul>
+</p>
 </dd>
 </dl>
 </dd></dl>
