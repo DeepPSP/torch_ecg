@@ -110,14 +110,23 @@ Removed
   ``increase_channels_at`` of the Stanford blocks, which no model read
   either, and the ``global_pool_size`` of the CRF head, which has no
   global pooling. The models are unchanged.
+- Remove ``FeatureExtractor`` and ``ModelOutputs`` from
+  ``torch_ecg.models.grad_cam``: they served the way ``GradCam`` used to
+  run the modules of a model, nothing in the package used them, and
+  ``__all__`` did not list them.
 
 Fixed
 ~~~~~
 
-- ``GradCam`` raised ``IndexError`` for a signal: it indexed the
-  activation of the target layer, channels by samples, as if it had
-  two spatial dimensions. It returns the map now, for a model whose
-  top-level modules run one after the other, as its docstring says.
+- ``GradCam`` never returned a map, and raised on the models of this
+  package: it indexed the activation of the target layer as if it had
+  two spatial dimensions, and ran the top-level modules of the model
+  one after the other. It returns the map of a class now, for a batch
+  and for several target layers, as pytorch-grad-cam computes it: cut
+  at 0, scaled to run from 0 to 1 and resampled to the length of the
+  signal. The model is run by its own ``forward``, and a model that
+  labels the signal is read too. The map is resampled by linear
+  interpolation, where the reference implementation uses a spline.
 - ``AugmenterManager.from_config`` and ``PreprocManager.from_config``,
   in ``torch_ecg.preprocessors`` as in ``torch_ecg._preprocessors``,
   raise ``RuntimeWarning`` for a key that is a misspelling of the name
