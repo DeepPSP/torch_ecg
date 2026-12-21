@@ -772,6 +772,60 @@ def dicts_equal(d1: dict, d2: dict, allow_array_diff_types: bool = True) -> bool
     return True
 
 
+def _one_character_apart(a: str, b: str) -> bool:
+    """Whether one character inserted, deleted or replaced, or two adjacent ones swapped, makes `a` equal to `b`."""
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        differs = [index for index, (x, y) in enumerate(zip(a, b)) if x != y]
+        if len(differs) <= 1:
+            return True
+        first, last = differs[0], differs[-1]
+        return len(differs) == 2 and last == first + 1 and a[first] == b[last] and a[last] == b[first]
+    short, long_ = (a, b) if len(a) < len(b) else (b, a)
+    skipped = False
+    index_short = index_long = 0
+    while index_short < len(short):
+        if short[index_short] != long_[index_long]:
+            if skipped:
+                return False
+            skipped = True
+            index_long += 1
+        else:
+            index_short += 1
+            index_long += 1
+    return True
+
+
+def misspellings_of(name: str, names: Sequence[str]) -> List[str]:
+    """The names among `names` that `name` is one character away from.
+
+    Case and underscores are not looked at, since they make no name
+    another one to the eye; a registry takes a name as it is spelled,
+    though. For example, ``strecth_compress``, ``Random_Flip`` and
+    ``randomflip`` are misspellings of ``stretch_compress`` and
+    ``random_flip``, while ``random_mask`` is none of ``random_masking``.
+
+    Parameters
+    ----------
+    name : str
+        The name to look for, typically a key of a configuration.
+    names : Sequence[str]
+        The names that are valid, e.g. the registered names of the
+        augmenters.
+
+    Returns
+    -------
+    List[str]
+        The names of `names` that `name` is a misspelling of, those
+        spelled in lower case first.
+
+    """
+    folded = re.sub("_", "", name).lower()
+    matches = [candidate for candidate in names if _one_character_apart(folded, re.sub("_", "", candidate).lower())]
+    return sorted(matches, key=lambda candidate: (not candidate.islower(), candidate))
+
+
 def add_docstring(doc: str, mode: Literal["replace", "append", "prepend"] = "replace") -> Callable:
     """Decorator to add docstring to a function or a class.
 

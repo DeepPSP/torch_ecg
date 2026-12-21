@@ -7,7 +7,7 @@ import torch
 from torch import Tensor
 
 from ..cfg import DEFAULTS
-from ..utils.misc import add_docstring, default_class_repr
+from ..utils.misc import add_docstring, default_class_repr, misspellings_of
 from .base import Augmenter, _augmenter_forward_doc
 from .registry import AUGMENTERS
 
@@ -135,11 +135,21 @@ class AugmenterManager(torch.nn.Module):
         config : dict
             The configuration of the augmenters,
             better to be an :class:`~collections.OrderedDict`.
+            A key that names no augmenter is passed over, since `config`
+            can be the whole training configuration; one that is a
+            misspelling of the name of an augmenter raises a
+            ``RuntimeWarning``, since it would leave the augmenter out.
 
         Returns
         -------
         am : :class:`AugmenterManager`
             A new instance of :class:`AugmenterManager`.
+
+        .. versionchanged:: 0.0.34
+
+            A key that is a misspelling of the name of a registered
+            augmenter raises ``RuntimeWarning``; it used to be passed
+            over in silence.
 
         """
         am = cls(random=config.get("random", False))
@@ -162,9 +172,16 @@ class AugmenterManager(torch.nn.Module):
                 else:
                     am.add_(aug_name)
             else:
-                # just ignore the other items
-                pass
-                # raise ValueError(f"Unknown augmenter name: {aug_name}")
+                # the other keys are passed over, for `config` can be the whole training configuration;
+                # a key one character away from the name of an augmenter is most likely misspelt
+                # and would leave the augmenter out without a word
+                misspelt = misspellings_of(aug_name, AUGMENTERS.list_all())
+                if misspelt:
+                    warnings.warn(
+                        f"`{aug_name}` is no name of a registered augmenter and is left out; did you mean `{misspelt[0]}`?",
+                        RuntimeWarning,
+                        stacklevel=2,
+                    )
         return am
 
     def rearrange(self, new_ordering: List[str]) -> None:

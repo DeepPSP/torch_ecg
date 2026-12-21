@@ -7,7 +7,7 @@ from typing import Any, List, Optional, Tuple, Union
 import torch
 import torch.nn as nn
 
-from ..utils.misc import ReprMixin
+from ..utils.misc import ReprMixin, misspellings_of
 from .registry import PREPROCESSORS
 
 __all__ = [
@@ -119,11 +119,22 @@ class PreprocManager(ReprMixin, nn.Module):
         config : dict
             The configuration of the preprocessors,
             better to be an :class:`~collections.OrderedDict`.
+            A key that names no preprocessor is passed over, since
+            `config` can be the whole training configuration; one that
+            is a misspelling of the name of a preprocessor raises a
+            ``RuntimeWarning``, since it would leave the preprocessor
+            out.
 
         Returns
         -------
         ppm : PreprocManager
             A new instance of :class:`PreprocManager`.
+
+        .. versionchanged:: 0.0.34
+
+            A key that is a misspelling of the name of a registered
+            preprocessor raises ``RuntimeWarning``; it used to be passed
+            over in silence.
 
         """
         ppm = cls(random=config.get("random", False), inplace=config.get("inplace", True))
@@ -147,9 +158,17 @@ class PreprocManager(ReprMixin, nn.Module):
                 else:
                     ppm.add_(pp_name)
             else:
-                # just ignore the other items
-                pass
-                # raise ValueError(f"Unknown preprocessor: {pp_name}")
+                # the other keys are passed over, for `config` can be the whole training configuration;
+                # a key one character away from the name of a preprocessor is most likely misspelt
+                # and would leave the preprocessor out without a word
+                misspelt = misspellings_of(pp_name, PREPROCESSORS.list_all())
+                if misspelt:
+                    warnings.warn(
+                        f"`{pp_name}` is no name of a registered preprocessor and is left out; "
+                        f"did you mean `{misspelt[0]}`?",
+                        RuntimeWarning,
+                        stacklevel=2,
+                    )
         if ppm.empty:
             warnings.warn(
                 "No preprocessors added to the manager. You are using a dummy preprocessor.",
