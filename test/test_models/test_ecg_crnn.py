@@ -1,20 +1,66 @@
 """ """
 
 import itertools
+import warnings
 from copy import deepcopy
 from pathlib import Path
+from typing import Any, List
 
 import pytest
 import torch
+from torch import nn
 from tqdm.auto import tqdm
 
+from torch_ecg.cfg import CFG
 from torch_ecg.model_configs import ECG_CRNN_CONFIG
 from torch_ecg.model_configs.ati_cnn import ATI_CNN_CONFIG
+from torch_ecg.models._nets import AttentivePooling
 from torch_ecg.models.ecg_crnn import ECG_CRNN, ECG_CRNN_v1
+from torch_ecg.models.registry import ATTN_LAYERS
+from torch_ecg.utils.utils_nn import SizeMixin
 
 _TMP_DIR = Path(__file__).parents[1] / "tmp"
 _TMP_DIR.mkdir(exist_ok=True)
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+CLASSES = ["NSR", "AF", "PVC", "LBBB", "RBBB", "PAB", "VFL"]
+N_LEADS = 12
+LEAD_LEN = 2000
+
+
+def _config_of(attention: str, rnn: str = "none", global_pool: str = "max") -> CFG:
+    """The default config with `resnet_18`, no RNN unless told otherwise, and the attention named `attention`."""
+    config = deepcopy(ECG_CRNN_CONFIG)
+    config.cnn.name = "resnet_18"  # type: ignore
+    config.rnn.name = rnn  # type: ignore
+    config.attn.name = attention  # type: ignore
+    config.global_pool = global_pool  # type: ignore
+    return config
+
+
+class _PassThrough(nn.Module, SizeMixin):
+    """An attention of one's own, which gives the features as it takes them, scaled."""
+
+    def __init__(self, in_channels: int, **kwargs: Any) -> None:
+        super().__init__()
+        self.in_channels = in_channels
+        self.settings = dict(kwargs)
+
+    def forward(self, input: torch.Tensor) -> torch.Tensor:
+        return input * self.settings.get("scale", 1.0)
+
+    def compute_output_shape(self, seq_len=None, batch_size=None):
+        return (batch_size, self.in_channels, seq_len)
+
+
+@pytest.fixture
+def own_attention() -> List[str]:
+    """Register an attention of one's own under three names, each of which contains the name of a registered attention."""
+    names = ["transformer_encoder_mine", "se_mine", "SelfAttentionMine"]
+    for name in names:
+        ATTN_LAYERS.register(name=name)(_PassThrough)
+    yield names
+    for name in names:
+        del ATTN_LAYERS._module_dict[name]
 
 
 @torch.no_grad()
@@ -46,19 +92,16 @@ def test_ecg_crnn():
         model_v1 = ECG_CRNN_v1(classes=classes, n_leads=n_leads, config=config).to(DEVICE)
         model_v1 = model_v1.eval()
         out_v1 = model_v1(inp)
-        # the `compute_output_shape` method is not fully correct for v1
-        # assert out_v1.shape == model_v1.compute_output_shape(
-        #     seq_len=inp.shape[-1], batch_size=inp.shape[0]
-        # )
-        model_v1.compute_output_shape(seq_len=inp.shape[-1], batch_size=inp.shape[0])
+        assert out_v1.shape == model_v1.compute_output_shape(seq_len=inp.shape[-1], batch_size=inp.shape[0])
 
-        # load weights from v1
+        # load weights from v1, which gives the same numbers
         model.cnn.load_state_dict(model_v1.cnn.state_dict())
         if model.rnn.__class__.__name__ != "Identity":
             model.rnn.load_state_dict(model_v1.rnn.state_dict())  # type: ignore
         if model.attn.__class__.__name__ != "Identity":
             model.attn.load_state_dict(model_v1.attn.state_dict())  # type: ignore
         model.clf.load_state_dict(model_v1.clf.state_dict())
+        torch.testing.assert_close(model(inp), out_v1)
 
     doi = model.doi  # type: ignore
     assert isinstance(doi, list)
@@ -199,3 +242,102 @@ def test_crnn_lstm_without_sequences():
                 # which it used to be, would not
                 other_rnn_output = model.rnn(model.cnn(other_inp).permute(2, 0, 1))  # type: ignore
                 assert not torch.allclose(rnn_output[..., hidden_size:], other_rnn_output[..., hidden_size:])
+
+
+@pytest.mark.parametrize("name", ATTN_LAYERS.list_all())
+def test_attention_names(name):
+    """Every name an attention is registered under builds that attention, with the settings that the config gives its family."""
+    attention_class = ATTN_LAYERS.get(name)
+    assert attention_class is not None
+    config = _config_of(name)
+    inp = torch.randn(2, N_LEADS, LEAD_LEN).to(DEVICE)
+    for model_cls in [ECG_CRNN, ECG_CRNN_v1]:
+        if attention_class is AttentivePooling:
+            # it pools over the time steps, so that the global pooling of the config is not used
+            with pytest.warns(RuntimeWarning, match="pools over the time steps"):
+                model = model_cls(classes=CLASSES, n_leads=N_LEADS, config=config).to(DEVICE).eval()
+        else:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", RuntimeWarning)
+                model = model_cls(classes=CLASSES, n_leads=N_LEADS, config=config).to(DEVICE).eval()
+        assert type(model.attn) is attention_class
+        out = model(inp)
+        assert out.shape == model.compute_output_shape(LEAD_LEN, inp.shape[0])
+        assert out.shape[0] == inp.shape[0] and out.shape[-1] == len(CLASSES)
+        if attention_class is AttentivePooling:
+            assert out.shape == (inp.shape[0], len(CLASSES))
+
+
+def test_attention_settings_under_another_name():
+    """The settings of an attention are read under the name it is given, else under another name of the same attention."""
+    config = _config_of("Transformer")
+    config.attn.Transformer = deepcopy(config.attn.transformer)
+    config.attn.Transformer.hidden_size = 64
+    config.attn.Transformer.num_layers = 2
+    config.attn.transformer.hidden_size = 128
+    model = ECG_CRNN(classes=CLASSES, n_leads=N_LEADS, config=config)
+    assert model.attn.encoder.layers[0].linear1.out_features == 64
+    assert len(model.attn.encoder.layers) == 2
+    # no settings under this name: those of the same attention under another name
+    config.attn.name = "transformer_encoder"
+    del config.attn.Transformer
+    model = ECG_CRNN(classes=CLASSES, n_leads=N_LEADS, config=config)
+    assert model.attn.encoder.layers[0].linear1.out_features == 128
+    assert len(model.attn.encoder.layers) == 1
+
+
+@pytest.mark.parametrize("global_pool", ["none", "max", "avg"])
+@pytest.mark.parametrize("rnn", ["none", "lstm"])
+def test_attentive_pooling(rnn, global_pool):
+    """`attentive_pooling` leaves no time step, and a global pooling of the config is ignored, with a warning."""
+    inp = torch.randn(2, N_LEADS, LEAD_LEN).to(DEVICE)
+    for model_cls in [ECG_CRNN, ECG_CRNN_v1]:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            config = _config_of("attentive_pooling", rnn, global_pool)
+            model = model_cls(classes=CLASSES, n_leads=N_LEADS, config=config).to(DEVICE).eval()
+        messages = [str(warning.message) for warning in caught if issubclass(warning.category, RuntimeWarning)]
+        if global_pool == "none":
+            assert messages == []
+        else:
+            assert messages == [
+                f"since the attention `attentive_pooling` pools over the time steps, hence global pooling `{global_pool}` is ignored"
+            ]
+        with torch.no_grad():
+            features = model.extract_features(inp)
+            out = model(inp)
+        assert features.shape == model.attn.compute_output_shape(None, inp.shape[0])
+        assert features.ndim == 2
+        assert out.shape == (inp.shape[0], len(CLASSES)) == model.compute_output_shape(LEAD_LEN, inp.shape[0])
+
+
+def test_attention_of_one_own(own_attention):
+    """A name of one's own that contains the name of a registered attention names the attention of one's own."""
+    inp = torch.randn(2, N_LEADS, LEAD_LEN).to(DEVICE)
+    for name in own_attention:
+        config = _config_of(name, global_pool="none")
+        config.attn[name] = CFG(scale=0.5)
+        model = ECG_CRNN(classes=CLASSES, n_leads=N_LEADS, config=config).to(DEVICE).eval()
+        assert type(model.attn) is _PassThrough
+        # it takes and gives the features as (batch_size, channels, seq_len)
+        with torch.no_grad():
+            features = model.extract_features(inp)
+        assert torch.equal(features, model.cnn(inp) * 0.5)
+        assert model(inp).shape == model.compute_output_shape(LEAD_LEN, inp.shape[0])
+        model_v1 = ECG_CRNN_v1(classes=CLASSES, n_leads=N_LEADS, config=config).to(DEVICE).eval()
+        assert type(model_v1.attn) is _PassThrough
+        with torch.no_grad():
+            assert torch.equal(model_v1.extract_features(inp), model_v1.cnn(inp) * 0.5)
+        assert model_v1(inp).shape == model_v1.compute_output_shape(LEAD_LEN, inp.shape[0])
+
+
+def test_attention_name_not_registered():
+    """A name that names no registered attention raises `NotImplementedError`, which names the nearest one if it is a misspelling."""
+    config = _config_of("self_attention_mine")
+    config.attn.self_attention_mine = CFG()
+    for model_cls in [ECG_CRNN, ECG_CRNN_v1]:
+        with pytest.raises(NotImplementedError, match='Attention "self_attention_mine" not implemented yet'):
+            model_cls(classes=CLASSES, n_leads=N_LEADS, config=config)
+    config = _config_of("self_attenton")
+    with pytest.raises(NotImplementedError, match="Did you mean `self_attention`?"):
+        ECG_CRNN(classes=CLASSES, n_leads=N_LEADS, config=config)

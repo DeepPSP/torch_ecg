@@ -16,15 +16,95 @@ from torch import Tensor, nn
 from ..cfg import CFG
 from ..components.outputs import BaseOutput
 from ..model_configs.ecg_crnn import ECG_CRNN_CONFIG
-from ..utils.misc import CitationMixin
+from ..utils.misc import CitationMixin, misspellings_of
 from ..utils.utils_nn import CkptMixin, SizeMixin
-from ._nets import MLP, StackedLSTM
+from ._nets import MLP, AttentivePooling, CBAMBlock, SelfAttention, StackedLSTM
 from .registry import ATTN_LAYERS, BACKBONES, MODELS
+from .transformers import Transformer
 
 __all__ = [
     "ECG_CRNN",
     "ECG_CRNN_v1",
 ]
+
+
+def _build_attention(name: str, attn_config: CFG, input_size: int) -> nn.Module:
+    """Build the attention that `name` names, with its settings.
+
+    Parameters
+    ----------
+    name : str
+        A name that the attention is registered under in ``ATTN_LAYERS``,
+        in any case.
+    attn_config : dict
+        The configurations of the attentions, `config.attn` of the model.
+        The settings are those under `name`, or under another name of the
+        same attention.
+    input_size : int
+        Number of channels of the features that the attention takes. It goes
+        to the attention under the name of its parameter: `gate_channels`
+        of :class:`CBAMBlock`, `embed_dim` of :class:`SelfAttention`,
+        `input_size` of :class:`Transformer`, and `in_channels` of the
+        others.
+
+    Returns
+    -------
+    attention : torch.nn.Module
+        The attention built.
+
+    """
+    registered = {registered_name.lower(): registered_name for registered_name in ATTN_LAYERS.list_all()}
+    if name.lower() not in registered:
+        misspelt = misspellings_of(name, list(registered.values()))
+        hint = f" Did you mean `{misspelt[0]}`?" if misspelt else ""
+        raise NotImplementedError(
+            f'Attention "{name}" not implemented yet: no attention is registered under this name in `ATTN_LAYERS`.{hint}'
+        )
+    registered_name = registered[name.lower()]
+    attention_class = ATTN_LAYERS.get(registered_name)
+    if issubclass(attention_class, CBAMBlock):
+        width = {"gate_channels": input_size}
+    elif issubclass(attention_class, SelfAttention):
+        width = {"embed_dim": input_size}
+    elif issubclass(attention_class, Transformer):
+        width = {"input_size": input_size}
+    else:
+        width = {"in_channels": input_size}
+    settings = {}
+    for candidate in [name] + [n for n in ATTN_LAYERS.list_all() if ATTN_LAYERS.get(n) is attention_class]:
+        if candidate in attn_config:
+            settings = attn_config[candidate]
+            break
+    return ATTN_LAYERS.build(registered_name, **width, **settings)
+
+
+def _attention_layout(attention: nn.Module) -> str:
+    """Tell how `attention` takes and gives the features.
+
+    Parameters
+    ----------
+    attention : torch.nn.Module
+        An attention built by :func:`_build_attention`.
+
+    Returns
+    -------
+    layout : str
+        "channels_first": the features go in and come out as
+        ``(batch_size, channels, seq_len)``, as they do for :class:`SEBlock`
+        and for an attention of one's own; "seq_first": as
+        ``(seq_len, batch_size, channels)``; "batch_first": as
+        ``(batch_size, seq_len, channels)``; "pooled": in as
+        ``(batch_size, channels, seq_len)``, out with the time steps pooled
+        away, as ``(batch_size, channels)``.
+
+    """
+    if isinstance(attention, AttentivePooling):
+        return "pooled"
+    if isinstance(attention, SelfAttention):
+        return "seq_first"
+    if isinstance(attention, Transformer):
+        return "batch_first" if attention.batch_first else "seq_first"
+    return "channels_first"
 
 
 @MODELS.register()
@@ -50,8 +130,25 @@ class ECG_CRNN(nn.Module, CkptMixin, SizeMixin, CitationMixin):
         Number of leads (number of input channels).
     config : dict
         Other hyper-parameters, including kernel sizes, etc.
-        Refer to corresponding config files.
+        Refer to corresponding config files. `attn.name` names the attention
+        as it is registered in ``ATTN_LAYERS``, in any case, and `attn`
+        gives its settings under that name, or under another name of the
+        same attention. An attention of one's own takes the features as
+        ``(batch_size, channels, seq_len)`` and gives them in the same
+        shape, unless it subclasses one of the registered attentions.
 
+        .. versionchanged:: 0.0.34
+
+            Every name that an attention is registered under works, and
+            the settings are read under another name of the same
+            attention if the name given has none. Only the names of three
+            fixed lists worked before, each with settings under that very
+            name: ``cbam`` and ``attentive_pooling`` never did, nor an
+            attention of one's own. A name that names no registered
+            attention raises ``NotImplementedError``, where it used to
+            build the attention whose name it contains. An attention that
+            pools over the time steps, as ``attentive_pooling`` does, is
+            followed by no global pooling, with a warning.
 
     .. footbibliography::
 
@@ -129,6 +226,7 @@ class ECG_CRNN(nn.Module, CkptMixin, SizeMixin, CitationMixin):
             raise NotImplementedError(f"RNN \042{self.config.rnn.name}\042 not implemented yet")  # type: ignore
 
         # attention
+        self.__attn_pools = False
         if self.config.rnn.name.lower() == "lstm" and not self.config.rnn.lstm.retseq:  # type: ignore
             self.attn_in_rearrange = nn.Identity()
             self.attn = nn.Identity()
@@ -147,47 +245,37 @@ class ECG_CRNN(nn.Module, CkptMixin, SizeMixin, CitationMixin):
             self.attn_out_rearrange = nn.Identity()
             clf_input_size = attn_input_size
         else:
-            attn_choice = self.config.attn.name.lower()
-            attn_config = self.config.attn[self.config.attn.name]
-            self.attn = None
-            for name in sorted(ATTN_LAYERS.list_all(), key=len, reverse=True):
-                if name.lower() in attn_choice:
-                    if name.lower() in ["transformer", "transformer_encoder"]:
-                        self.attn = ATTN_LAYERS.build(name, input_size=attn_input_size, **attn_config)
-                    elif name.lower() in ["sa", "self_attention", "multi_head_attention"]:
-                        self.attn = ATTN_LAYERS.build(name, embed_dim=attn_input_size, **attn_config)
-                    elif name.lower() == "attentive_pooling":
-                        self.attn = ATTN_LAYERS.build(name, in_features=attn_input_size, **attn_config)
-                    else:
-                        self.attn = ATTN_LAYERS.build(name, in_channels=attn_input_size, **attn_config)
-                    break
-
-            if self.attn is None:
-                raise NotImplementedError(f"Attention \042{self.config.attn.name}\042 not implemented yet")
-
-            if attn_choice in ["nl", "non_local", "se", "se_block", "gc", "global_context", "cbam", "cbam_block"]:
+            self.attn = _build_attention(self.config.attn.name, self.config.attn, attn_input_size)
+            layout = _attention_layout(self.attn)
+            self.__attn_pools = layout == "pooled"
+            if layout in ["channels_first", "pooled"]:
                 self.attn_in_rearrange = Rearrange("seq_len batch_size channels -> batch_size channels seq_len")
                 self.__attn_seqlen_dim = -1
                 self.attn_out_rearrange = nn.Identity()
                 clf_input_size = int(self.attn.compute_output_shape(2000, 2)[1])
-            elif attn_choice in ["sa", "self_attention"]:
+            elif layout == "seq_first":
                 self.attn_in_rearrange = nn.Identity()
                 self.__attn_seqlen_dim = 0
                 self.attn_out_rearrange = Rearrange("seq_len batch_size channels -> batch_size channels seq_len")
-                clf_input_size = self.attn.compute_output_shape(2000, 2)[-1]
-            elif attn_choice in ["transformer", "transformer_encoder"]:
-                if self.attn.batch_first:
-                    self.attn_in_rearrange = Rearrange("seq_len batch_size channels -> batch_size seq_len channels")
-                    self.attn_out_rearrange = Rearrange("batch_size seq_len channels -> batch_size channels seq_len")
-                    self.__attn_seqlen_dim = 1
-                else:
-                    self.attn_in_rearrange = nn.Identity()
-                    self.attn_out_rearrange = Rearrange("seq_len batch_size channels -> batch_size channels seq_len")
-                    self.__attn_seqlen_dim = 0
-                clf_input_size = self.attn.compute_output_shape(2000, 2)[-1]
+                clf_input_size = int(self.attn.compute_output_shape(2000, 2)[-1])
+            else:  # batch_first
+                self.attn_in_rearrange = Rearrange("seq_len batch_size channels -> batch_size seq_len channels")
+                self.__attn_seqlen_dim = 1
+                self.attn_out_rearrange = Rearrange("batch_size seq_len channels -> batch_size channels seq_len")
+                clf_input_size = int(self.attn.compute_output_shape(2000, 2)[-1])
 
         # global pooling
-        if self.config.rnn.name.lower() == "lstm" and not self.config.rnn.lstm.retseq:  # type: ignore
+        if self.__attn_pools:
+            self.pool = nn.Identity()
+            if self.config.global_pool.lower() != "none":  # type: ignore
+                warnings.warn(
+                    f"since the attention `{self.config.attn.name}` pools over the time steps, "  # type: ignore
+                    f"hence global pooling `{self.config.global_pool}` is ignored",  # type: ignore
+                    RuntimeWarning,
+                )
+            self.pool_rearrange = nn.Identity()
+            self.__clf_input_seq = False
+        elif self.config.rnn.name.lower() == "lstm" and not self.config.rnn.lstm.retseq:  # type: ignore
             self.pool = nn.Identity()
             if self.config.global_pool.lower() != "none":  # type: ignore
                 warnings.warn(
@@ -350,7 +438,8 @@ class ECG_CRNN(nn.Module, CkptMixin, SizeMixin, CitationMixin):
             _seq_len = output_shape[self.__rnn_seqlen_dim]
         if self.attn.__class__.__name__ != "Identity":
             output_shape = self.attn.compute_output_shape(_seq_len, batch_size)
-            _seq_len = output_shape[self.__attn_seqlen_dim]
+            if not self.__attn_pools:
+                _seq_len = output_shape[self.__attn_seqlen_dim]
         if self.clf.__class__.__name__ != "Identity":
             output_shape = self.clf.compute_output_shape(_seq_len, batch_size, input_seq=self.__clf_input_seq)
         return output_shape
@@ -439,7 +528,14 @@ class ECG_CRNN_v1(nn.Module, CkptMixin, SizeMixin, CitationMixin):
         Number of leads (number of input channels).
     config : dict
         Other hyper-parameters, including kernel sizes, etc.
-        Refer to corresponding config files.
+        Refer to corresponding config files. `attn.name` names the attention
+        as in :class:`ECG_CRNN`.
+
+        .. versionchanged:: 0.0.34
+
+            Every name that an attention is registered under works, and an
+            attention that pools over the time steps is followed by no
+            global pooling, with a warning, as in :class:`ECG_CRNN`.
 
     References
     ----------
@@ -527,6 +623,7 @@ class ECG_CRNN_v1(nn.Module, CkptMixin, SizeMixin, CitationMixin):
 
         # attention
         clf_input_size = attn_input_size
+        self.__attn_pools = False
         if self.config.rnn.name.lower() == "lstm" and not self.config.rnn.lstm.retseq:  # type: ignore
             self.attn = None
             self.__attn_seqlen_dim = 0
@@ -539,35 +636,28 @@ class ECG_CRNN_v1(nn.Module, CkptMixin, SizeMixin, CitationMixin):
             self.attn = None
             self.__attn_seqlen_dim = -1
         else:
-            attn_choice = self.config.attn.name.lower()
-            attn_config = self.config.attn[self.config.attn.name]
-            self.attn = None
-            for name in sorted(ATTN_LAYERS.list_all(), key=len, reverse=True):
-                if name.lower() in attn_choice:
-                    if name.lower() in ["transformer", "transformer_encoder"]:
-                        self.attn = ATTN_LAYERS.build(name, input_size=attn_input_size, **attn_config)
-                    elif name.lower() in ["sa", "self_attention", "multi_head_attention"]:
-                        self.attn = ATTN_LAYERS.build(name, embed_dim=attn_input_size, **attn_config)
-                    elif name.lower() == "attentive_pooling":
-                        self.attn = ATTN_LAYERS.build(name, in_features=attn_input_size, **attn_config)
-                    else:
-                        self.attn = ATTN_LAYERS.build(name, in_channels=attn_input_size, **attn_config)
-                    break
-
-            if self.attn is None:
-                raise NotImplementedError(f"Attention \042{self.config.attn.name}\042 not implemented yet")
-
-            if attn_choice in ["nl", "non_local", "se", "se_block", "gc", "global_context", "cbam", "cbam_block"]:
+            self.attn = _build_attention(self.config.attn.name, self.config.attn, attn_input_size)
+            layout = _attention_layout(self.attn)
+            self.__attn_pools = layout == "pooled"
+            if layout in ["channels_first", "pooled"]:
                 clf_input_size = int(self.attn.compute_output_shape(2000, 2)[1])
                 self.__attn_seqlen_dim = -1
-            elif attn_choice in ["sa", "self_attention"]:
+            elif layout == "seq_first":
                 clf_input_size = int(self.attn.compute_output_shape(2000, 2)[-1])
                 self.__attn_seqlen_dim = 0
-            elif attn_choice in ["transformer", "transformer_encoder"]:
+            else:  # batch_first
                 clf_input_size = int(self.attn.compute_output_shape(2000, 2)[-1])
-                self.__attn_seqlen_dim = 1 if self.attn.batch_first else 0
+                self.__attn_seqlen_dim = 1
 
-        if self.config.rnn.name.lower() == "lstm" and not self.config.rnn.lstm.retseq:  # type: ignore
+        if self.__attn_pools:
+            self.pool = None
+            if self.config.global_pool.lower() != "none":  # type: ignore
+                warnings.warn(
+                    f"since the attention `{self.config.attn.name}` pools over the time steps, "  # type: ignore
+                    f"hence global pooling `{self.config.global_pool}` is ignored",  # type: ignore
+                    RuntimeWarning,
+                )
+        elif self.config.rnn.name.lower() == "lstm" and not self.config.rnn.lstm.retseq:  # type: ignore
             self.pool = None
             if self.config.global_pool.lower() != "none":  # type: ignore
                 warnings.warn(
@@ -757,12 +847,15 @@ class ECG_CRNN_v1(nn.Module, CkptMixin, SizeMixin, CitationMixin):
             _seq_len = seq_len
             output_shape = self.cnn.compute_output_shape(_seq_len, batch_size)
             _, _, _seq_len = output_shape
-            if self.rnn:
-                output_shape = self.rnn.compute_output_shape(_seq_len, batch_size)
-                _seq_len = output_shape[0]
+            if self.config.rnn.name.lower() == "lstm" and not self.config.rnn.lstm.retseq:  # type: ignore
+                # the final states of the LSTM, one vector for each signal
+                return self.clf.compute_output_shape(None, batch_size, input_seq=False)
+            # the RNN, if there is one, gives one vector for each time step, as the CNN does
             if self.attn:
                 output_shape = self.attn.compute_output_shape(_seq_len, batch_size)
-                _seq_len = output_shape[-1]
+                if self.__attn_pools:
+                    return self.clf.compute_output_shape(None, batch_size, input_seq=False)
+                _seq_len = output_shape[self.__attn_seqlen_dim]
             output_shape = self.clf.compute_output_shape(_seq_len, batch_size)
             return output_shape
 
