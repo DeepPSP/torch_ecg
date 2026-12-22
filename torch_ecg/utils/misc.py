@@ -1808,6 +1808,10 @@ def select_k(
 ) -> Tuple[NDArray, NDArray]:
     """Select elements from an array along a specified axis of specific rankings.
 
+    .. note::
+
+        For integer k, this function has the same functionality as :func:`torch.topk`.
+
     Parameters
     ----------
     arr : array_like
@@ -1828,10 +1832,6 @@ def select_k(
         The selected values along each axis.
     indices : numpy.ndarray
         The indices of the selected values along each axis.
-
-    .. note::
-
-        For integer k, this function has the same functionality as :func:`torch.topk`.
 
     """
     arr = np.asarray(arr).copy()  # copy to avoid modifying the input array
@@ -1863,6 +1863,11 @@ def select_k(
 def np_topk(arr: NDArray, k: int, dim: int = -1, largest: bool = True, sorted: bool = True) -> Tuple[NDArray, NDArray]:
     """Find the k largest elements of an array along a specified axis.
 
+    .. note::
+
+        This function has the same functionality as :func:`torch.topk`,
+        but is implemented using only numpy.
+
     Parameters
     ----------
     arr : array_like
@@ -1882,11 +1887,6 @@ def np_topk(arr: NDArray, k: int, dim: int = -1, largest: bool = True, sorted: b
         The k largest values along each axis.
     indices : numpy.ndarray
         The indices of the k largest values along each axis.
-
-    .. note::
-
-        This function has the same functionality as :func:`torch.topk`,
-        but is implemented using only numpy.
 
     """
     # arr = np.asarray(arr).copy()  # copy to avoid modifying the input array
