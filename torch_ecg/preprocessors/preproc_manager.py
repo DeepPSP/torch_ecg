@@ -1,13 +1,14 @@
 """ """
 
 import warnings
+from functools import partial
 from random import sample
 from typing import Any, List, Optional, Tuple, Union
 
 import torch
 import torch.nn as nn
 
-from ..utils.misc import ReprMixin, misspellings_of
+from ..utils.misc import ReprMixin, build_from_config, misspellings_of
 from .registry import PREPROCESSORS
 
 __all__ = [
@@ -119,22 +120,28 @@ class PreprocManager(ReprMixin, nn.Module):
         config : dict
             The configuration of the preprocessors,
             better to be an :class:`~collections.OrderedDict`.
-            A key that names no preprocessor is passed over, since
-            `config` can be the whole training configuration; one that
-            is a misspelling of the name of a preprocessor raises a
-            ``RuntimeWarning``, since it would leave the preprocessor
-            out.
+            The value of a key that names a preprocessor is a dict of
+            its settings, ``True`` for its default settings, or
+            ``False`` or ``None`` to leave it out; any other value
+            raises ``TypeError``. A key that names no preprocessor is
+            passed over, since `config` can be the whole training
+            configuration; one that is a misspelling of the name of a
+            preprocessor raises a ``RuntimeWarning``, since it would
+            leave the preprocessor out.
+
+            .. versionchanged:: 0.0.34
+
+                A key that is a misspelling of the name of a registered
+                preprocessor raises ``RuntimeWarning``; it used to be passed
+                over in silence. ``None`` leaves the preprocessor out, as
+                ``False`` does, and a value that is none of a dict,
+                ``True``, ``False`` and ``None`` raises ``TypeError``; both
+                used to be taken for ``True``.
 
         Returns
         -------
         ppm : PreprocManager
             A new instance of :class:`PreprocManager`.
-
-        .. versionchanged:: 0.0.34
-
-            A key that is a misspelling of the name of a registered
-            preprocessor raises ``RuntimeWarning``; it used to be passed
-            over in silence.
 
         """
         ppm = cls(random=config.get("random", False), inplace=config.get("inplace", True))
@@ -148,15 +155,7 @@ class PreprocManager(ReprMixin, nn.Module):
             if pp_name in PREPROCESSORS or pp_name in [
                 "".join([w.capitalize() for w in k.split("_")]) for k in PREPROCESSORS.list_all()
             ]:
-                if pp_config is False:
-                    continue
-                if isinstance(pp_config, dict):
-                    # add default fs from config if not specified in pp_config
-                    if "fs" not in pp_config and "fs" in config:
-                        pp_config["fs"] = config["fs"]
-                    ppm.add_(pp_name, **pp_config)
-                else:
-                    ppm.add_(pp_name)
+                build_from_config(partial(ppm.add_, pp_name), config, pp_name, pp_config, "a preprocessor")
             else:
                 # the other keys are passed over, for `config` can be the whole training configuration;
                 # a key one character away from the name of a preprocessor is most likely misspelt

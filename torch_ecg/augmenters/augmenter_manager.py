@@ -1,13 +1,14 @@
 """Manger for the augmenters"""
 
 import warnings
+from functools import partial
 from typing import Any, List, Optional, Sequence, Tuple, Union
 
 import torch
 from torch import Tensor
 
 from ..cfg import DEFAULTS
-from ..utils.misc import add_docstring, default_class_repr, misspellings_of
+from ..utils.misc import add_docstring, build_from_config, default_class_repr, misspellings_of
 from .base import Augmenter, _augmenter_forward_doc
 from .registry import AUGMENTERS
 
@@ -135,21 +136,27 @@ class AugmenterManager(torch.nn.Module):
         config : dict
             The configuration of the augmenters,
             better to be an :class:`~collections.OrderedDict`.
-            A key that names no augmenter is passed over, since `config`
-            can be the whole training configuration; one that is a
-            misspelling of the name of an augmenter raises a
+            The value of a key that names an augmenter is a dict of its
+            settings, ``True`` for its default settings, or ``False`` or
+            ``None`` to leave it out; any other value raises
+            ``TypeError``. A key that names no augmenter is passed over,
+            since `config` can be the whole training configuration; one
+            that is a misspelling of the name of an augmenter raises a
             ``RuntimeWarning``, since it would leave the augmenter out.
+
+            .. versionchanged:: 0.0.34
+
+                A key that is a misspelling of the name of a registered
+                augmenter raises ``RuntimeWarning``; it used to be passed
+                over in silence. ``None`` leaves the augmenter out, as
+                ``False`` does, and a value that is none of a dict,
+                ``True``, ``False`` and ``None`` raises ``TypeError``; both
+                used to be taken for ``True``.
 
         Returns
         -------
         am : :class:`AugmenterManager`
             A new instance of :class:`AugmenterManager`.
-
-        .. versionchanged:: 0.0.34
-
-            A key that is a misspelling of the name of a registered
-            augmenter raises ``RuntimeWarning``; it used to be passed
-            over in silence.
 
         """
         am = cls(random=config.get("random", False))
@@ -162,15 +169,7 @@ class AugmenterManager(torch.nn.Module):
             if aug_name in AUGMENTERS or aug_name in [
                 "".join([w.capitalize() for w in k.split("_")]) for k in AUGMENTERS.list_all()
             ]:
-                if aug_config is False:
-                    continue
-                if isinstance(aug_config, dict):
-                    # add default fs from config if not specified in aug_config
-                    if "fs" not in aug_config and "fs" in config:
-                        aug_config["fs"] = config["fs"]
-                    am.add_(aug_name, **aug_config)
-                else:
-                    am.add_(aug_name)
+                build_from_config(partial(am.add_, aug_name), config, aug_name, aug_config, "an augmenter")
             else:
                 # the other keys are passed over, for `config` can be the whole training configuration;
                 # a key one character away from the name of an augmenter is most likely misspelt

@@ -826,6 +826,56 @@ def misspellings_of(name: str, names: Sequence[str]) -> List[str]:
     return sorted(matches, key=lambda candidate: (not candidate.islower(), candidate))
 
 
+def build_from_config(build: Callable, config: dict, name: str, value: Any, kind: str) -> None:
+    """Call `build` with the settings that the `value` of the key `name` of
+    a configuration gives, or not at all.
+
+    ``False`` and ``None`` leave the augmenter or the preprocessor out,
+    ``True`` gives it its default settings, and a dict gives it those
+    settings; ``fs`` is taken from `config` when the settings do not give
+    it. Any other value raises ``TypeError``, since it can only be a
+    setting written the wrong way, as ``0.8`` written for ``{"prob":
+    0.8}``, and would leave the augmenter or the preprocessor with other
+    settings than the ones meant, without a word.
+
+    Parameters
+    ----------
+    build : Callable
+        What adds the augmenter or the preprocessor, taking its settings
+        as keyword arguments.
+    config : dict
+        The configuration, for its ``fs``.
+    name : str
+        The key of `config`, the name of an augmenter or of a
+        preprocessor.
+    value : Any
+        The value of that key.
+    kind : str
+        "an augmenter" or "a preprocessor", for the messages.
+
+    """
+    if value is False or value is None:
+        return
+    default = value is True
+    if default:
+        value = {}
+    elif not isinstance(value, dict):
+        raise TypeError(
+            f"`{name}` is set to {value!r}, and the settings of {kind} are given in a dict, "
+            "or `True` for its default settings, or `False` or `None` to leave it out."
+        )
+    if "fs" not in value and "fs" in config:
+        value["fs"] = config["fs"]
+    try:
+        build(**value)
+    except TypeError as error:
+        if not default:
+            raise
+        raise TypeError(
+            f"`{name}` is set to `True`, and its default settings do not do: {error}. Give its settings in a dict."
+        ) from error
+
+
 def add_docstring(doc: str, mode: Literal["replace", "append", "prepend"] = "replace") -> Callable:
     """Decorator to add docstring to a function or a class.
 

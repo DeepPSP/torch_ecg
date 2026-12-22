@@ -6,7 +6,7 @@ from typing import List, Optional, Tuple
 
 from numpy.typing import NDArray
 
-from ..utils.misc import ReprMixin, misspellings_of
+from ..utils.misc import ReprMixin, build_from_config, misspellings_of
 from .bandpass import BandPass
 from .base import PreProcessor
 from .baseline_remove import BaselineRemove
@@ -142,21 +142,27 @@ class PreprocManager(ReprMixin):
         config : dict
             The configuration of the preprocessors,
             better to be an :class:`~collections.OrderedDict`.
-            A key that names no preprocessor is passed over; one that is
-            a misspelling of the name of a preprocessor raises a
-            ``RuntimeWarning``, since it would leave the preprocessor
-            out.
+            The value of a key that names a preprocessor is a dict of
+            its settings, ``True`` for its default settings, or
+            ``False`` or ``None`` to leave it out; any other value
+            raises ``TypeError``. A key that names no preprocessor is
+            passed over; one that is a misspelling of the name of a
+            preprocessor raises a ``RuntimeWarning``, since it would
+            leave the preprocessor out.
+
+            .. versionchanged:: 0.0.34
+
+                A key that is a misspelling of the name of a preprocessor
+                raises ``RuntimeWarning``; it used to be passed over in
+                silence. ``True`` gives the preprocessor its default
+                settings, where it used to be passed over in silence and no
+                preprocessor built; a value that is none of a dict, ``True``,
+                ``False`` and ``None`` raises ``TypeError``.
 
         Returns
         -------
         ppm : PreprocManager
             A new instance of :class:`PreprocManager`.
-
-        .. versionchanged:: 0.0.34
-
-            A key that is a misspelling of the name of a preprocessor
-            raises ``RuntimeWarning``; it used to be passed over in
-            silence.
 
         """
         ppm = cls(random=config.get("random", False))
@@ -172,9 +178,9 @@ class PreprocManager(ReprMixin):
                 "fs",
             ]:
                 continue
-            if pp_name in _mapping and isinstance(pp_config, dict):
-                _mapping[pp_name](**pp_config)
-            elif pp_name not in _mapping:
+            if pp_name in _mapping:
+                build_from_config(_mapping[pp_name], config, pp_name, pp_config, "a preprocessor")
+            else:
                 # the other keys are passed over; a key one character away from the name of a preprocessor
                 # is most likely misspelt, and would leave the preprocessor out without a word
                 misspelt = misspellings_of(pp_name, list(_mapping))
