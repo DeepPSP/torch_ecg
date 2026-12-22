@@ -118,6 +118,12 @@ Removed
 Fixed
 ~~~~~
 
+- ``torch_ecg.utils.utils_signal.normalize`` now promotes integer (and
+  boolean) inputs to a floating-point dtype before computing statistics
+  and returning the result, avoiding integer overflow in ``min-max``
+  scaling, integer truncation of fractional ``mean``/``std`` values, and
+  truncation of the normalized output back to integers (floating-point
+  inputs keep their dtype).
 - ``GradCam`` never returned a map, and raised on the models of this
   package: it indexed the activation of the target layer as if it had
   two spatial dimensions, and ran the top-level modules of the model

@@ -742,6 +742,15 @@ def normalize(
     ----------
     sig : numpy.ndarray
         The signal to be normalized.
+
+        .. versionchanged:: 0.0.34
+
+            Integer (and boolean) inputs are converted to a floating-point
+            dtype (via ``np.result_type(sig.dtype, np.float32)``) before
+            normalization; previously, an integer signal was computed in
+            its own dtype, which could overflow (e.g. ``amax - amin`` on
+            ``int8``), and the normalized values were truncated back to
+            integers.
     method : {"naive", "min-max", "z-score"}
         Normalization method, case insensitive.
     mean : float or int or array_like, default 0.0
@@ -764,7 +773,9 @@ def normalize(
     Returns
     -------
     nm_sig : numpy.ndarray
-        The normalized signal.
+        The normalized signal. Integer (or boolean) inputs are converted to a
+        floating-point dtype (via ``np.result_type(sig.dtype, np.float32)``)
+        before normalization to avoid integer overflow and truncation.
 
     NOTE
     ----
@@ -779,7 +790,8 @@ def normalize(
             RuntimeWarning,
         )
         per_channel = False
-    dtype = sig.dtype
+    dtype = sig.dtype if np.issubdtype(sig.dtype, np.floating) else np.result_type(sig.dtype, np.float32)
+    _sig = sig if sig.dtype == dtype else sig.astype(dtype)
     _method = method.lower()
     assert _method in [
         "z-score",
@@ -903,7 +915,7 @@ def normalize(
         _std = std
 
     if _method == "naive":
-        nm_sig = (sig - _mean) / _std
+        nm_sig = (_sig - _mean) / _std
         return nm_sig.astype(dtype)
 
     eps = 1e-7  # to avoid dividing by zero
@@ -929,7 +941,7 @@ def normalize(
             options = dict(axis=0, keepdims=True)
 
     if _method == "z-score":
-        nm_sig = ((sig - np.mean(sig, dtype=dtype, **options)) / (np.std(sig, dtype=dtype, **options) + eps)) * _std + _mean  # type: ignore
+        nm_sig = ((_sig - np.mean(_sig, dtype=dtype, **options)) / (np.std(_sig, dtype=dtype, **options) + eps)) * _std + _mean  # type: ignore
     elif _method == "min-max":
-        nm_sig = (sig - np.amin(sig, **options)) / (np.amax(sig, **options) - np.amin(sig, **options) + eps)  # type: ignore
+        nm_sig = (_sig - np.amin(_sig, **options)) / (np.amax(_sig, **options) - np.amin(_sig, **options) + eps)  # type: ignore
     return nm_sig.astype(dtype)  # type: ignore

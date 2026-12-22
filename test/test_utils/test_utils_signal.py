@@ -446,3 +446,50 @@ def test_normalize():
 
     with pytest.warns(RuntimeWarning, match="per-channel normalization is not supported for 1d signal"):
         normalize(data[0], method="z-score", per_channel=True)
+
+
+@pytest.mark.parametrize("dtype", [np.bool_, np.int8, np.int16, np.int32, np.int64, np.uint8, np.uint16, np.uint32, np.uint64])
+def test_normalize_integer_dtypes(dtype):
+    """Integer and boolean inputs are promoted to floating-point before normalization to avoid overflow and truncation."""
+    if dtype is np.bool_:
+        arr = np.array([False, True, False], dtype=dtype)
+        arr_2d = np.array([[False, True, False], [True, True, False]], dtype=dtype)
+    elif np.issubdtype(dtype, np.signedinteger):
+        arr = np.array([-100, 0, 100], dtype=dtype)
+        arr_2d = np.array([[-100, 0, 100], [-50, 0, 50]], dtype=dtype)
+    else:
+        arr = np.array([0, 128, 255], dtype=dtype)
+        arr_2d = np.array([[0, 128, 255], [10, 60, 110]], dtype=dtype)
+
+    expected_dtype = np.result_type(dtype, np.float32)
+    arr_f = arr.astype(expected_dtype)
+
+    mm = normalize(arr, method="min-max")
+    assert mm.dtype == expected_dtype
+    np.testing.assert_allclose(mm, normalize(arr_f, method="min-max"), rtol=1e-6, atol=1e-6)
+    assert mm.min() == pytest.approx(0.0, abs=1e-6)
+    assert mm.max() == pytest.approx(1.0, abs=1e-6)
+
+    zs = normalize(arr, method="z-score")
+    assert zs.dtype == expected_dtype
+    np.testing.assert_allclose(zs, normalize(arr_f, method="z-score"), rtol=1e-6, atol=1e-6)
+    assert zs.mean() == pytest.approx(0.0, abs=1e-6)
+    assert zs.std() == pytest.approx(1.0, abs=1e-6)
+
+    nv = normalize(arr, method="naive", mean=0.5, std=2.0)
+    assert nv.dtype == expected_dtype
+    np.testing.assert_allclose(nv, normalize(arr_f, method="naive", mean=0.5, std=2.0), rtol=1e-6, atol=1e-6)
+
+    # Fractional per-channel mean/std must not be truncated to integers.
+    zs_2d = normalize(arr_2d, method="z-score", mean=[0.5, 1.5], std=[0.5, 2.5], per_channel=True)
+    assert zs_2d.dtype == expected_dtype
+    np.testing.assert_allclose(
+        zs_2d,
+        normalize(arr_2d.astype(expected_dtype), method="z-score", mean=[0.5, 1.5], std=[0.5, 2.5], per_channel=True),
+        rtol=1e-6,
+        atol=1e-6,
+    )
+
+    # Floating-point inputs preserve their dtype.
+    for float_dtype in (np.float32, np.float64):
+        assert normalize(arr.astype(float_dtype), method="min-max").dtype == float_dtype
