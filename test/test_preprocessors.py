@@ -1,7 +1,9 @@
 """ """
 
 import itertools
+import re
 import warnings
+from copy import deepcopy
 from typing import Tuple
 
 import numpy as np
@@ -140,6 +142,30 @@ def test_preproc_manager_warns_of_a_misspelt_name():
         warnings.filterwarnings("error", message=r".* is no name of a .*")
         ppm = PreprocManager.from_config({"bandpass": {"lowcut": 0.5}, "random_normalize": True})
     assert not ppm.empty
+
+
+def test_preproc_manager_reads_a_bare_value_of_a_name():
+    """The value of a key that names a preprocessor is a dict of its settings, True for its default settings, or False or None to leave it out; any other value raises TypeError, naming the key and its value. True used to be passed over in silence, and no preprocessor built, as a number was."""
+    for value in [False, None]:
+        with pytest.warns(RuntimeWarning, match="No preprocessors added"):
+            assert PreprocManager.from_config({"fs": 500, "normalize": value}).empty
+
+    default = PreprocManager.from_config({"fs": 500, "bandpass": True}).preprocessors[0]
+    assert isinstance(default, BandPass)
+    assert repr(default) == repr(PreprocManager.from_config({"fs": 500, "bandpass": {}}).preprocessors[0])
+
+    for value in [0.5, 0, "z-score", [0.5]]:
+        with pytest.raises(
+            TypeError,
+            match=re.escape(f"`normalize` is set to {value!r}, and the settings of a preprocessor are given in a dict"),
+        ):
+            PreprocManager.from_config({"fs": 500, "normalize": value})
+
+    # the configuration of a dataset of the package leaves the bandpass filter out with None
+    from torch_ecg.databases.datasets.cinc2021.cinc2021_cfg import CINC2021TrainCfg
+
+    ppm = PreprocManager.from_config(deepcopy(CINC2021TrainCfg))
+    assert [type(pp).__name__ for pp in ppm.preprocessors] == ["Normalize"]
 
 
 def test_bandpass():

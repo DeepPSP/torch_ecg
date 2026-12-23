@@ -1,6 +1,8 @@
 """ """
 
+import re
 import warnings
+from copy import deepcopy
 
 import numpy as np
 import pytest
@@ -134,6 +136,37 @@ def test_preproc_manager_warns_of_a_misspelt_name() -> None:
             CFG(random=False, fs=500, bandpass={"lowcut": 0.5}, baseline_wander={}, random_renormalize={}, db_dir="nowhere")
         )
     assert len(ppm.preprocessors) == 1
+
+
+def test_preproc_manager_reads_a_bare_value_of_a_name() -> None:
+    """The value of a key that names a preprocessor is a dict of its settings, True for its default settings, or False or None to leave it out; any other value raises TypeError, naming the key and its value. None used to be taken for True, which raised on a preprocessor that needs `fs` when the configuration has none, and a number gave the default settings without a word."""
+    for value in [False, None]:
+        with pytest.warns(RuntimeWarning, match="No preprocessors added"):
+            assert PreprocManager.from_config(CFG(fs=500, normalize=value)).empty
+
+    default = PreprocManager.from_config(CFG(fs=500, bandpass=True)).preprocessors[0]
+    assert isinstance(default, BandPass) and default.fs == 500
+    assert repr(default) == repr(PreprocManager.from_config(CFG(fs=500, bandpass={})).preprocessors[0])
+    # the default settings do not do when the configuration gives no `fs`
+    with pytest.raises(TypeError, match=re.escape("`bandpass` is set to `True`, and its default settings do not do")):
+        PreprocManager.from_config(CFG(bandpass=True))
+
+    for value in [0.5, 0, "z-score", [0.5]]:
+        with pytest.raises(
+            TypeError,
+            match=re.escape(f"`normalize` is set to {value!r}, and the settings of a preprocessor are given in a dict"),
+        ):
+            PreprocManager.from_config(CFG(fs=500, normalize=value))
+
+    # a setting of the wrong type in a dict is reported as the preprocessor reports it
+    with pytest.raises(TypeError, match="^unsupported operand type"):
+        PreprocManager.from_config(CFG(resample={"fs": 500, "dst_fs": "x"}))
+
+    # the configuration of a dataset of the package leaves the bandpass filter out with None
+    from torch_ecg.databases.datasets.cinc2020.cinc2020_cfg import CINC2020TrainCfg
+
+    ppm = PreprocManager.from_config(deepcopy(CINC2020TrainCfg))
+    assert [type(pp).__name__ for pp in ppm.preprocessors] == ["Normalize"]
 
 
 def test_bandpass() -> None:
