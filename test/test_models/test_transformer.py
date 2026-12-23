@@ -170,7 +170,9 @@ def test_backward_gradients():
     model.train()
     x = torch.randn(2, 8, 10, requires_grad=True)
     out = model(x)
-    out.sum().backward()
+    # Use a nonconstant objective: with post-norm (norm_first=False) and default
+    # LayerNorm parameters (weight=1, bias=0), each token's output sums to zero.
+    out.square().sum().backward()
 
     assert x.grad is not None
     assert torch.isfinite(x.grad).all()
