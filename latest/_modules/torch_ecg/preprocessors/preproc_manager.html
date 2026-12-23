@@ -519,13 +519,14 @@
 <span></span><span class="sd">""" """</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReprMixin</span><span class="p">,</span> <span class="n">misspellings_of</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReprMixin</span><span class="p">,</span> <span class="n">build_from_config</span><span class="p">,</span> <span class="n">misspellings_of</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">PREPROCESSORS</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
@@ -647,22 +648,28 @@
 <span class="sd">        config : dict</span>
 <span class="sd">            The configuration of the preprocessors,</span>
 <span class="sd">            better to be an :class:`~collections.OrderedDict`.</span>
-<span class="sd">            A key that names no preprocessor is passed over, since</span>
-<span class="sd">            `config` can be the whole training configuration; one that</span>
-<span class="sd">            is a misspelling of the name of a preprocessor raises a</span>
-<span class="sd">            ``RuntimeWarning``, since it would leave the preprocessor</span>
-<span class="sd">            out.</span>
+<span class="sd">            The value of a key that names a preprocessor is a dict of</span>
+<span class="sd">            its settings, ``True`` for its default settings, or</span>
+<span class="sd">            ``False`` or ``None`` to leave it out; any other value</span>
+<span class="sd">            raises ``TypeError``. A key that names no preprocessor is</span>
+<span class="sd">            passed over, since `config` can be the whole training</span>
+<span class="sd">            configuration; one that is a misspelling of the name of a</span>
+<span class="sd">            preprocessor raises a ``RuntimeWarning``, since it would</span>
+<span class="sd">            leave the preprocessor out.</span>
+
+<span class="sd">            .. versionchanged:: 0.0.34</span>
+
+<span class="sd">                A key that is a misspelling of the name of a registered</span>
+<span class="sd">                preprocessor raises ``RuntimeWarning``; it used to be passed</span>
+<span class="sd">                over in silence. ``None`` leaves the preprocessor out, as</span>
+<span class="sd">                ``False`` does, and a value that is none of a dict,</span>
+<span class="sd">                ``True``, ``False`` and ``None`` raises ``TypeError``; both</span>
+<span class="sd">                used to be taken for ``True``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ppm : PreprocManager</span>
 <span class="sd">            A new instance of :class:`PreprocManager`.</span>
-
-<span class="sd">        .. versionchanged:: 0.0.34</span>
-
-<span class="sd">            A key that is a misspelling of the name of a registered</span>
-<span class="sd">            preprocessor raises ``RuntimeWarning``; it used to be passed</span>
-<span class="sd">            over in silence.</span>
 
 <span class="sd">        """</span>
         <span class="n">ppm</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">random</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"random"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="n">inplace</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inplace"</span><span class="p">,</span> <span class="kc">True</span><span class="p">))</span>
@@ -676,15 +683,7 @@
             <span class="k">if</span> <span class="n">pp_name</span> <span class="ow">in</span> <span class="n">PREPROCESSORS</span> <span class="ow">or</span> <span class="n">pp_name</span> <span class="ow">in</span> <span class="p">[</span>
                 <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">w</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">k</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">PREPROCESSORS</span><span class="o">.</span><span class="n">list_all</span><span class="p">()</span>
             <span class="p">]:</span>
-                <span class="k">if</span> <span class="n">pp_config</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-                    <span class="k">continue</span>
-                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">pp_config</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-                    <span class="c1"># add default fs from config if not specified in pp_config</span>
-                    <span class="k">if</span> <span class="s2">"fs"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">pp_config</span> <span class="ow">and</span> <span class="s2">"fs"</span> <span class="ow">in</span> <span class="n">config</span><span class="p">:</span>
-                        <span class="n">pp_config</span><span class="p">[</span><span class="s2">"fs"</span><span class="p">]</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"fs"</span><span class="p">]</span>
-                    <span class="n">ppm</span><span class="o">.</span><span class="n">add_</span><span class="p">(</span><span class="n">pp_name</span><span class="p">,</span> <span class="o">**</span><span class="n">pp_config</span><span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">ppm</span><span class="o">.</span><span class="n">add_</span><span class="p">(</span><span class="n">pp_name</span><span class="p">)</span>
+                <span class="n">build_from_config</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="n">ppm</span><span class="o">.</span><span class="n">add_</span><span class="p">,</span> <span class="n">pp_name</span><span class="p">),</span> <span class="n">config</span><span class="p">,</span> <span class="n">pp_name</span><span class="p">,</span> <span class="n">pp_config</span><span class="p">,</span> <span class="s2">"a preprocessor"</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="c1"># the other keys are passed over, for `config` can be the whole training configuration;</span>
                 <span class="c1"># a key one character away from the name of a preprocessor is most likely misspelt</span>

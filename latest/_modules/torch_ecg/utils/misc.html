@@ -1365,6 +1365,56 @@
     <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">matches</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">candidate</span><span class="p">:</span> <span class="p">(</span><span class="ow">not</span> <span class="n">candidate</span><span class="o">.</span><span class="n">islower</span><span class="p">(),</span> <span class="n">candidate</span><span class="p">))</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">build_from_config</span><span class="p">(</span><span class="n">build</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Call `build` with the settings that the `value` of the key `name` of</span>
+<span class="sd">    a configuration gives, or not at all.</span>
+
+<span class="sd">    ``False`` and ``None`` leave the augmenter or the preprocessor out,</span>
+<span class="sd">    ``True`` gives it its default settings, and a dict gives it those</span>
+<span class="sd">    settings; ``fs`` is taken from `config` when the settings do not give</span>
+<span class="sd">    it. Any other value raises ``TypeError``, since it can only be a</span>
+<span class="sd">    setting written the wrong way, as ``0.8`` written for ``{"prob":</span>
+<span class="sd">    0.8}``, and would leave the augmenter or the preprocessor with other</span>
+<span class="sd">    settings than the ones meant, without a word.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    build : Callable</span>
+<span class="sd">        What adds the augmenter or the preprocessor, taking its settings</span>
+<span class="sd">        as keyword arguments.</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        The configuration, for its ``fs``.</span>
+<span class="sd">    name : str</span>
+<span class="sd">        The key of `config`, the name of an augmenter or of a</span>
+<span class="sd">        preprocessor.</span>
+<span class="sd">    value : Any</span>
+<span class="sd">        The value of that key.</span>
+<span class="sd">    kind : str</span>
+<span class="sd">        "an augmenter" or "a preprocessor", for the messages.</span>
+
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">False</span> <span class="ow">or</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">default</span> <span class="o">=</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">True</span>
+    <span class="k">if</span> <span class="n">default</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"`</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">` is set to </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">, and the settings of </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2"> are given in a dict, "</span>
+            <span class="s2">"or `True` for its default settings, or `False` or `None` to leave it out."</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"fs"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value</span> <span class="ow">and</span> <span class="s2">"fs"</span> <span class="ow">in</span> <span class="n">config</span><span class="p">:</span>
+        <span class="n">value</span><span class="p">[</span><span class="s2">"fs"</span><span class="p">]</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"fs"</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">build</span><span class="p">(</span><span class="o">**</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">default</span><span class="p">:</span>
+            <span class="k">raise</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"`</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">` is set to `True`, and its default settings do not do: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">. Give its settings in a dict."</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+
+
 <div class="viewcode-block" id="add_docstring">
 <a class="viewcode-back" href="../../../api/generated/torch_ecg.utils.add_docstring.html#torch_ecg.utils.add_docstring">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">add_docstring</span><span class="p">(</span><span class="n">doc</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"replace"</span><span class="p">,</span> <span class="s2">"append"</span><span class="p">,</span> <span class="s2">"prepend"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"replace"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
@@ -2353,6 +2403,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Select elements from an array along a specified axis of specific rankings.</span>
 
+<span class="sd">    .. note::</span>
+
+<span class="sd">        For integer k, this function has the same functionality as :func:`torch.topk`.</span>
+
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    arr : array_like</span>
@@ -2373,10 +2427,6 @@
 <span class="sd">        The selected values along each axis.</span>
 <span class="sd">    indices : numpy.ndarray</span>
 <span class="sd">        The indices of the selected values along each axis.</span>
-
-<span class="sd">    .. note::</span>
-
-<span class="sd">        For integer k, this function has the same functionality as :func:`torch.topk`.</span>
 
 <span class="sd">    """</span>
     <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>  <span class="c1"># copy to avoid modifying the input array</span>
@@ -2411,6 +2461,11 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">np_topk</span><span class="p">(</span><span class="n">arr</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">largest</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Find the k largest elements of an array along a specified axis.</span>
 
+<span class="sd">    .. note::</span>
+
+<span class="sd">        This function has the same functionality as :func:`torch.topk`,</span>
+<span class="sd">        but is implemented using only numpy.</span>
+
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    arr : array_like</span>
@@ -2430,11 +2485,6 @@
 <span class="sd">        The k largest values along each axis.</span>
 <span class="sd">    indices : numpy.ndarray</span>
 <span class="sd">        The indices of the k largest values along each axis.</span>
-
-<span class="sd">    .. note::</span>
-
-<span class="sd">        This function has the same functionality as :func:`torch.topk`,</span>
-<span class="sd">        but is implemented using only numpy.</span>
 
 <span class="sd">    """</span>
     <span class="c1"># arr = np.asarray(arr).copy()  # copy to avoid modifying the input array</span>

@@ -661,6 +661,16 @@ same name in another case or with other underscores. It used to be
 passed over in silence, which left the augmenter or the preprocessor
 out of the training. The other keys are passed over as before, for
 the configuration can be the whole training configuration.</p></li>
+<li><p>The same three methods read the other values of a key that names an
+augmenter or a preprocessor the same way: <code class="docutils literal notranslate"><span class="pre">False</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>
+leaves it out, <code class="docutils literal notranslate"><span class="pre">True</span></code> gives it its default settings, and any other
+value raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>, naming the key and its value.
+<code class="docutils literal notranslate"><span class="pre">AugmenterManager.from_config</span></code> and <code class="docutils literal notranslate"><span class="pre">PreprocManager.from_config</span></code>
+in <code class="docutils literal notranslate"><span class="pre">torch_ecg.preprocessors</span></code> used to take <code class="docutils literal notranslate"><span class="pre">None</span></code> for <code class="docutils literal notranslate"><span class="pre">True</span></code>,
+which raised on the <code class="docutils literal notranslate"><span class="pre">bandpass</span> <span class="pre">=</span> <span class="pre">None</span></code> of the training
+configurations of CINC2020 and CINC2021, and used to give the default
+settings for a number or a string without a word. In
+<code class="docutils literal notranslate"><span class="pre">torch_ecg._preprocessors</span></code>, <code class="docutils literal notranslate"><span class="pre">True</span></code> used to build no preprocessor.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SHHS.get_subject_id</span></code> drops a check of the visit of the record
 that never raised: the number of the visit is an <code class="docutils literal notranslate"><span class="pre">int</span></code>, and was
 compared with a string. The id of a record of the second visit is

@@ -136,6 +136,16 @@ Fixed
   passed over in silence, which left the augmenter or the preprocessor
   out of the training. The other keys are passed over as before, for
   the configuration can be the whole training configuration.
+- The same three methods read the other values of a key that names an
+  augmenter or a preprocessor the same way: ``False`` or ``None``
+  leaves it out, ``True`` gives it its default settings, and any other
+  value raises ``TypeError``, naming the key and its value.
+  ``AugmenterManager.from_config`` and ``PreprocManager.from_config``
+  in ``torch_ecg.preprocessors`` used to take ``None`` for ``True``,
+  which raised on the ``bandpass = None`` of the training
+  configurations of CINC2020 and CINC2021, and used to give the default
+  settings for a number or a string without a word. In
+  ``torch_ecg._preprocessors``, ``True`` used to build no preprocessor.
 - ``SHHS.get_subject_id`` drops a check of the visit of the record
   that never raised: the number of the visit is an ``int``, and was
   compared with a string. The id of a record of the second visit is

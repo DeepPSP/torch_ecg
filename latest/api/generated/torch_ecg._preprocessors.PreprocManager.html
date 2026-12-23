@@ -798,21 +798,30 @@ should be &gt;= -1, with -1 the indicator of the end.</p></li>
 <a class="reference internal" href="#torch_ecg._preprocessors.PreprocManager" title="torch_ecg._preprocessors.PreprocManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">PreprocManager</span></code></a> from a configuration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>config</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – The configuration of the preprocessors,
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – <p>The configuration of the preprocessors,
 better to be an <a class="reference external" href="https://docs.python.org/3/library/collections.html#collections.OrderedDict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">OrderedDict</span></code></a>.
-A key that names no preprocessor is passed over; one that is
-a misspelling of the name of a preprocessor raises a
-<code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code>, since it would leave the preprocessor
-out.</p>
+The value of a key that names a preprocessor is a dict of
+its settings, <code class="docutils literal notranslate"><span class="pre">True</span></code> for its default settings, or
+<code class="docutils literal notranslate"><span class="pre">False</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code> to leave it out; any other value
+raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. A key that names no preprocessor is
+passed over; one that is a misspelling of the name of a
+preprocessor raises a <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code>, since it would
+leave the preprocessor out.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.0.34: </span>A key that is a misspelling of the name of a preprocessor
+raises <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code>; it used to be passed over in
+silence. <code class="docutils literal notranslate"><span class="pre">True</span></code> gives the preprocessor its default
+settings, where it used to be passed over in silence and no
+preprocessor built; a value that is none of a dict, <code class="docutils literal notranslate"><span class="pre">True</span></code>,
+<code class="docutils literal notranslate"><span class="pre">False</span></code> and <code class="docutils literal notranslate"><span class="pre">None</span></code> raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p>
+</div>
+</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><ul class="simple">
-<li><p><strong>ppm</strong> (<em>PreprocManager</em>) – A new instance of <a class="reference internal" href="#torch_ecg._preprocessors.PreprocManager" title="torch_ecg._preprocessors.PreprocManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">PreprocManager</span></code></a>.</p></li>
-<li><p><em>.. versionchanged:: 0.0.34</em> – A key that is a misspelling of the name of a preprocessor
-raises <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code>; it used to be passed over in
-silence.</p></li>
-</ul>
-</p>
+<dd class="field-even"><p><strong>ppm</strong> – A new instance of <a class="reference internal" href="#torch_ecg._preprocessors.PreprocManager" title="torch_ecg._preprocessors.PreprocManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">PreprocManager</span></code></a>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#torch_ecg._preprocessors.PreprocManager" title="torch_ecg._preprocessors.PreprocManager">PreprocManager</a></p>
 </dd>
 </dl>
 </dd></dl>
