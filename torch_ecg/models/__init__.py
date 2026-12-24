@@ -47,8 +47,8 @@ Saliency analysis
 
     GradCam
 
-Transformer backbones
----------------------
+Transformer attention layer
+---------------------------
 .. autosummary::
     :toctree: generated/
     :recursive:

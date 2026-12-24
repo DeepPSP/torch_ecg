@@ -9,7 +9,11 @@ import types
 import urllib.parse
 from pathlib import Path
 
+import boto3
 import pytest
+from botocore import UNSIGNED
+from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
 
 import torch_ecg.utils.download as dl
 
@@ -21,6 +25,28 @@ _TMP_DIR.mkdir(parents=True, exist_ok=True)
 _DROPBOX_HOSTS = ("www.dropbox.com",)
 _GITHUB_HOSTS = ("github.com", "raw.githubusercontent.com")
 _GOOGLE_HOSTS = ("drive.google.com",)
+# The public bucket of PhysioNet that the real downloads read. S3 at times
+# answers `NoSuchBucket` for it, as it did in one run of the core suite,
+# while the HTTPS address of its objects was reachable. A listing by boto3
+# itself, before the code under test runs, tells whether the bucket can be
+# read from this network: the test skips when it cannot, and fails on the
+# code only.
+_PHYSIONET_OPEN = "physionet-open"
+_PHYSIONET_OPEN_PROBE_PREFIX = "ludb/1.0.1/RECORDS/"
+
+
+def _skip_unless_physionet_open_listable():
+    """Skip the test when the public bucket `physionet-open` cannot be listed anonymously."""
+    s3 = boto3.client(
+        "s3",
+        config=Config(
+            signature_version=UNSIGNED, connect_timeout=10, read_timeout=30, retries={"max_attempts": 2, "mode": "standard"}
+        ),
+    )
+    try:
+        s3.list_objects_v2(Bucket=_PHYSIONET_OPEN, Prefix=_PHYSIONET_OPEN_PROBE_PREFIX, MaxKeys=1)
+    except (BotoCoreError, ClientError) as error:
+        pytest.skip(f"the public bucket {_PHYSIONET_OPEN} cannot be listed anonymously: {error}")
 
 
 def test_http_get(monkeypatch):
@@ -380,8 +406,7 @@ def test_download_from_aws_s3_using_boto3_small_prefix(tmp_path):
     paths (the ``aws s3 sync`` layout that the database readers expect),
     and a second run must skip the existing files without errors.
     """
-    if not dl.url_is_reachable("https://physionet-open.s3.amazonaws.com/ludb/1.0.1/RECORDS"):
-        pytest.skip("physionet-open S3 unreachable")
+    _skip_unless_physionet_open_listable()
 
     # single-file prefix
     dl._download_from_aws_s3_using_boto3("s3://physionet-open/ludb/1.0.1/RECORDS", tmp_path)
