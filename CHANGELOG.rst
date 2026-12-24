@@ -150,6 +150,9 @@ Fixed
   ``torch.float64``, and gives a new tensor whatever ``inplace`` says.
   Such a tensor raised ``RuntimeError`` or ``NotImplementedError``, as
   did the ``Normalize`` preprocessor of ``torch_ecg.preprocessors``.
+- ``normalize`` of ``torch_ecg.utils.utils_signal_t`` takes a scalar
+  tensor for `mean` and for `std`, as its docstring says. Such a tensor
+  raised ``ValueError`` about the shape.
 - ``GradCam`` never returned a map, and raised on the models of this
   package: it indexed the activation of the target layer as if it had
   two spatial dimensions, and ran the top-level modules of the model
