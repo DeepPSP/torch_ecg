@@ -44,6 +44,18 @@ def normalize(
     ----------
     sig : torch.Tensor
         Signal to be normalized, assumed to have shape ``(..., n_leads, siglen)``.
+        An integer or boolean tensor is converted to a floating-point dtype
+        first, as ``normalize`` of ``torch_ecg.utils.utils_signal`` converts
+        an array: ``torch.float32``, or ``torch.float64`` for ``torch.int32``,
+        ``torch.int64``, ``torch.uint32`` and ``torch.uint64``, whose values
+        a ``torch.float32`` cannot all hold. The result is then a new tensor,
+        whatever `inplace` says.
+
+        .. versionchanged:: 0.0.34
+
+            An integer or boolean tensor used to raise ``RuntimeError``
+            with a message about casting the result.
+
     method : {"z-score", "min-max", "naive"}, default "z-score"
         Normalization method, case insensitive.
     mean : int or float or array_like, default 0.0
@@ -60,7 +72,8 @@ def normalize(
         If True, normalization will be done per channel, not strictly required per channel;
         if False, normalization will be done per sample, strictly required per sample.
     inplace : bool, default True
-        If True, normalization will be done inplace (on `sig`).
+        If True, normalization will be done inplace (on `sig`), unless
+        `sig` is an integer or boolean tensor, which is converted first.
 
     Returns
     -------
@@ -106,8 +119,20 @@ def normalize(
         "min-max",
     ], f"method `{method}` not supported, choose from 'z-score', 'naive', 'min-max'"
     ori_shape = sig.shape
-    if not inplace:
-        sig = sig.clone()
+    if sig.is_floating_point() or sig.is_complex():
+        if not inplace:
+            sig = sig.clone()
+    else:
+        # an integer or boolean tensor cannot hold the result in place: it is
+        # converted first, as `normalize` of `utils_signal` converts an array,
+        # and the result is a new tensor whatever `inplace` says.
+        # `torch.float32` holds an integer of a magnitude up to 2**24 exactly,
+        # so only the wider dtypes get `torch.float64`
+        if sig.dtype is torch.bool:
+            sig = sig.to(torch.float32)
+        else:
+            info = torch.iinfo(sig.dtype)
+            sig = sig.to(torch.float64 if max(info.max, -info.min) > 2**24 else torch.float32)
     n_leads, siglen = sig.shape[-2:]
     sig = sig.reshape((-1, n_leads, siglen))  # add batch dim if necessary
     bs = sig.shape[0]

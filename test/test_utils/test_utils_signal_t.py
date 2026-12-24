@@ -64,6 +64,63 @@ def test_normalize():
         nm_sig = normalize(torch.randn(b, l, s), mean=torch.rand(b, l, s), per_channel=True)
 
 
+# `torch.uint16`, `torch.uint32` and `torch.uint64` exist since torch 2.3
+_INTEGER_DTYPES = [
+    (torch.bool, torch.float32),
+    (torch.uint8, torch.float32),
+    (torch.int8, torch.float32),
+    (torch.int16, torch.float32),
+    (torch.int32, torch.float64),
+    (torch.int64, torch.float64),
+] + [
+    (dtype, expected_dtype)
+    for dtype, expected_dtype in [
+        (getattr(torch, "uint16", None), torch.float32),
+        (getattr(torch, "uint32", None), torch.float64),
+        (getattr(torch, "uint64", None), torch.float64),
+    ]
+    if dtype is not None
+]
+
+
+@pytest.mark.parametrize("dtype, expected_dtype", _INTEGER_DTYPES)
+@pytest.mark.parametrize("inplace", [True, False])
+def test_normalize_integer_dtypes(dtype, expected_dtype, inplace):
+    """An integer or boolean tensor is converted to floating-point first, as an array is by `normalize` of `utils_signal`.
+
+    The tensor given cannot hold the result: it is left as it is, whatever `inplace` says.
+    """
+    for shape in [(12, 200), (2, 12, 200)]:
+        torch.manual_seed(0)
+        if dtype is torch.bool:
+            sig = torch.rand(shape) > 0.5
+        else:
+            # the values are drawn as int64 and cast, which works for every integer dtype
+            sig = torch.randint(0, min(torch.iinfo(dtype).max, 1000) + 1, shape).to(dtype)
+        original = sig.clone()
+        for method in ["naive", "min-max", "z-score"]:
+            for per_channel in [False, True]:
+                if method == "min-max":
+                    mean, std = 0.0, 1.0
+                elif per_channel:
+                    # fractional, one for each lead
+                    mean, std = [0.5] * shape[-2], [2.5] * shape[-2]
+                else:
+                    mean, std = 0.5, 2.5
+                kwargs = dict(method=method, mean=mean, std=std, per_channel=per_channel, inplace=inplace)
+                out = normalize(sig, **kwargs)
+                # a new oracle each time, as `inplace` acts on it
+                expected = normalize(sig.to(torch.float64), **kwargs)
+                assert out.dtype == expected_dtype
+                assert out.shape == expected.shape
+                torch.testing.assert_close(out, expected, rtol=1e-4, atol=1e-5, check_dtype=False)
+                assert torch.equal(sig, original)
+
+    # floating-point tensors keep their dtype
+    for dtype in [torch.float16, torch.float32, torch.float64]:
+        assert normalize(torch.randn(2, 12, 20).to(dtype), method="min-max").dtype == dtype
+
+
 def test_resample():
     sig = torch.randn(2, 12, 2000)
 
