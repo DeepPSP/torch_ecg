@@ -144,6 +144,12 @@ Fixed
   greater number an assertion of PyTorch that did not say why. A keyword
   argument that it does not read raises ``RuntimeWarning``, where it
   used to be passed over in silence.
+- ``normalize`` of ``torch_ecg.utils.utils_signal_t``, the one for
+  tensors, converts an integer or boolean tensor to a floating-point
+  dtype first, ``torch.float32`` or, for the dtypes of 32 and 64 bits,
+  ``torch.float64``, and gives a new tensor whatever ``inplace`` says.
+  Such a tensor raised ``RuntimeError`` or ``NotImplementedError``, as
+  did the ``Normalize`` preprocessor of ``torch_ecg.preprocessors``.
 - ``GradCam`` never returned a map, and raised on the models of this
   package: it indexed the activation of the target layer as if it had
   two spatial dimensions, and ran the top-level modules of the model
