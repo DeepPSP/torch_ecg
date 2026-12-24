@@ -121,6 +121,26 @@ def test_normalize_integer_dtypes(dtype, expected_dtype, inplace):
         assert normalize(torch.randn(2, 12, 20).to(dtype), method="min-max").dtype == dtype
 
 
+@pytest.mark.parametrize("per_channel", [False, True])
+def test_normalize_scalar_tensor(per_channel):
+    """A scalar tensor for `mean` or `std` is a scalar, as the table of the shapes says."""
+    torch.manual_seed(0)
+    for shape in [(12, 200), (2, 12, 200)]:
+        for method in ["naive", "z-score"]:
+            for mean, std in [(torch.tensor(0.5), 2.5), (0.5, torch.tensor(2.5)), (torch.tensor(0.5), torch.tensor(2.5))]:
+                sig = torch.randn(shape)
+                out = normalize(sig.clone(), method=method, mean=mean, std=std, per_channel=per_channel)
+                expected = normalize(sig, method=method, mean=0.5, std=2.5, per_channel=per_channel)
+                torch.testing.assert_close(out, expected)
+                if method == "z-score":
+                    # each part that is normalized has the mean and the standard deviation given
+                    dims = (-1,) if per_channel else (-1, -2)
+                    assert torch.allclose(out.mean(dim=dims), torch.full(out.mean(dim=dims).shape, 0.5), atol=1e-5)
+                    assert torch.allclose(out.std(dim=dims), torch.full(out.std(dim=dims).shape, 2.5), atol=1e-4)
+    with pytest.raises(AssertionError, match="standard deviation should be positive"):
+        normalize(torch.randn(2, 12, 20), std=torch.tensor(0.0))
+
+
 def test_resample():
     sig = torch.randn(2, 12, 2000)
 
