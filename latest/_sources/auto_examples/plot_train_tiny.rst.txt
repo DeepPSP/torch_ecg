@@ -427,7 +427,7 @@ model directory holds the best model only.
 
  .. code-block:: none
 
-    checkpoint: BestModel_MultiLabelECG_CRNN_epoch3_12-23_16-30_metric_0.44.safetensors
+    checkpoint: BestModel_MultiLabelECG_CRNN_epoch3_12-24_05-28_metric_0.44.safetensors
     probabilities of shape (10, 26) for 10 validation records
 
 
@@ -486,7 +486,7 @@ threshold), and a red frame marks a statement of the reference labels.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 28.049 seconds)
+   **Total running time of the script:** (0 minutes 27.888 seconds)
 
 
 .. _sphx_glr_download_auto_examples_plot_train_tiny.py:
