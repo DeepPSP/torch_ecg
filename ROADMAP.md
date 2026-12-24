@@ -14,7 +14,7 @@ This document outlines the architectural upgrades and future development plans f
 
 ### 2. Standardized Backbone API ✅ Done (PR #30)
 **Objective**: Provide a unified feature extraction interface for Self-Supervised Learning (SSL) and multi-task learning.
-- **Status**: Done. All CNN backbones (`ResNet`, `VGG16`, `DenseNet`, `MobileNetV1/V2/V3`, `MultiScopicCNN`, `RegNet`, `Xception`) and the `Transformer` now implement `forward_features(x)` (returns feature maps before the classifier head) and `compute_features_output_shape(seq_len, batch_size)` for shape inference without running a forward pass.
+- **Status**: Done. All CNN backbones (`ResNet`, `VGG16`, `DenseNet`, `MobileNetV1/V2/V3`, `MultiScopicCNN`, `RegNet`, `Xception`) now implement `forward_features(x)` (returns feature maps before the classifier head) and `compute_features_output_shape(seq_len, batch_size)` for shape inference without running a forward pass.
 - **Strategy**: Follow the convention used in the `timm` library by providing a `forward_features(x)` method for all CNN and Transformer backbones.
 - **Features**:
   - Unified return of feature maps instead of classification logits.
@@ -72,9 +72,9 @@ The `torch_ecg/ssl/` module is an empty shell. `ssl/README.md` contains a survey
 
 ## Other Tasks
 
-- [ ] Improve test coverage, especially for the Transformer modules and for `GradCam` (`models/grad_cam.py`), which is implemented and exported but has no dedicated test.
+- [x] Improve test coverage for the Transformer modules and for `GradCam`: both have a test file of their own now, `test_models/test_transformer.py` (#125, #127) and `test_models/test_grad_cam.py` (#121).
 - [ ] Resume an interrupted training. `BaseTrainer.resume_from_checkpoint` raises `NotImplementedError`: a checkpoint keeps the weights of the model and its configuration, but not the state of the optimizer, of the scheduler or of the random generators.
-- [ ] Catch misspelled keys in the configurations. `AugmenterManager.from_config` passes over a key that is not the name of a registered augmenter without a word, so a misspelled name leaves the augmenter out of the training. A first step is a warning for a key that is close to a registered name.
+- [x] Catch misspelled keys in the configurations: `AugmenterManager.from_config` and `PreprocManager.from_config`, in `torch_ecg.preprocessors` as in `torch_ecg._preprocessors`, raise `RuntimeWarning` for a key that is a misspelling of the name of a registered augmenter or preprocessor, and name the name it is closest to (#121).
 - [ ] Move the remaining 7 jobs from `ubuntu-22.04` to `ubuntu-24.04`, before the image is removed on 2027-04-17.
 - [ ] Run the tests on Python 3.15 once `h5py` has wheels for it; the lane is skipped until then.
 - [ ] Optimize automated documentation generation.
