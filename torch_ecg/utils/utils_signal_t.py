@@ -67,8 +67,9 @@ def normalize(
         .. versionchanged:: 0.0.34
 
             A scalar tensor is accepted, for `mean` as for `std`, as the
-            table of the shapes says. It used to raise ``ValueError`` about
-            the shape.
+            table of the shapes says, and a gradient reaches it, as to a
+            tensor of any other shape. It used to raise ``ValueError``
+            about the shape.
 
     std : int or float or array_like, default 1.0
         Standard deviation of the normalized signal,
@@ -146,8 +147,9 @@ def normalize(
     device = sig.device
     dtype = sig.dtype
     if isinstance(std, torch.Tensor) and std.ndim == 0:
-        # a scalar tensor is a scalar, as the table of the shapes says
-        std = std.item()
+        # a scalar tensor is a scalar, as the table of the shapes says, and
+        # it stays a tensor, so that a gradient reaches it
+        std = std.reshape(1, 1, 1).expand(sig.shape[0], 1, 1)
     if isinstance(std, (int, float)):
         assert std > 0, "standard deviation should be positive"
         _std = torch.full((sig.shape[0], 1, 1), std, dtype=dtype, device=device)
@@ -163,7 +165,7 @@ def normalize(
         else:
             raise ValueError(f"shape of `sig` = {sig.shape} and `std` = {_std.shape} mismatch")
     if isinstance(mean, torch.Tensor) and mean.ndim == 0:
-        mean = mean.item()
+        mean = mean.reshape(1, 1, 1).expand(sig.shape[0], 1, 1)
     if isinstance(mean, (int, float)):
         _mean = torch.full((sig.shape[0], 1, 1), mean, dtype=dtype, device=device)
     else:

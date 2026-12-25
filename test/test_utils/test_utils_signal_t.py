@@ -123,7 +123,7 @@ def test_normalize_integer_dtypes(dtype, expected_dtype, inplace):
 
 @pytest.mark.parametrize("per_channel", [False, True])
 def test_normalize_scalar_tensor(per_channel):
-    """A scalar tensor for `mean` or `std` is a scalar, as the table of the shapes says."""
+    """A scalar tensor for `mean` or `std` is a scalar, as the table of the shapes says, and a gradient reaches it."""
     torch.manual_seed(0)
     for shape in [(12, 200), (2, 12, 200)]:
         for method in ["naive", "z-score"]:
@@ -137,7 +137,22 @@ def test_normalize_scalar_tensor(per_channel):
                     dims = (-1,) if per_channel else (-1, -2)
                     assert torch.allclose(out.mean(dim=dims), torch.full(out.mean(dim=dims).shape, 0.5), atol=1e-5)
                     assert torch.allclose(out.std(dim=dims), torch.full(out.std(dim=dims).shape, 2.5), atol=1e-4)
-    with pytest.raises(AssertionError, match="standard deviation should be positive"):
+
+    # a scalar tensor keeps its gradient, as a tensor of the shape (batch,) does
+    for method in ["naive", "z-score"]:
+        sig = torch.randn(2, 12, 20)
+        results = []
+        for make in (
+            lambda value: torch.tensor(value, requires_grad=True),
+            lambda value: torch.full((2,), value, requires_grad=True),
+        ):
+            mean, std = make(0.5), make(2.5)
+            out = normalize(sig.clone(), method=method, mean=mean, std=std, per_channel=per_channel)
+            out.sum().backward()
+            results.append((out.detach(), std.grad.sum(), mean.grad.sum()))
+        for got, expected in zip(results[0], results[1]):
+            torch.testing.assert_close(got, expected)
+    with pytest.raises(AssertionError, match="standard deviations should all be positive"):
         normalize(torch.randn(2, 12, 20), std=torch.tensor(0.0))
 
 
