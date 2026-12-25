@@ -535,6 +535,11 @@ Versioning</a>.</p>
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Transformer</span></code> takes <code class="docutils literal notranslate"><span class="pre">norm_first</span></code>, the place of the layer
+normalization: after each residual addition by default (post-LN),
+which trains steadily with a learning rate warm-up, or before the
+attention and the feed-forward layer, with a final layer normalization
+(pre-LN), which trains without one.</p></li>
 <li><p>Add a pure-Python <code class="docutils literal notranslate"><span class="pre">boto3</span></code> downloader for <code class="docutils literal notranslate"><span class="pre">s3://</span></code> URLs, used by
 <code class="docutils literal notranslate"><span class="pre">http_get</span></code> when the AWS CLI is not installed.</p></li>
 <li><p>Add a user guide (reading databases, preprocessing and augmentation,
@@ -643,6 +648,33 @@ run the modules of a model, nothing in the package used them, and
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">torch_ecg.utils.utils_signal.normalize</span></code> now promotes integer (and
+boolean) inputs to a floating-point dtype before computing statistics
+and returning the result, avoiding integer overflow in <code class="docutils literal notranslate"><span class="pre">min-max</span></code>
+scaling, integer truncation of fractional <code class="docutils literal notranslate"><span class="pre">mean</span></code>/<code class="docutils literal notranslate"><span class="pre">std</span></code> values, and
+truncation of the normalized output back to integers (floating-point
+inputs keep their dtype).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ECG_CRNN</span></code> and <code class="docutils literal notranslate"><span class="pre">ECG_CRNN_v1</span></code> build the attention that
+<code class="docutils literal notranslate"><span class="pre">config.attn.name</span></code> names, under whichever of its registered names,
+and read its settings under that name or under another name of the
+same attention. With the default config, 15 of the 20 registered names
+raised <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>, as the config gives no settings under them; with
+the settings copied under each name, <code class="docutils literal notranslate"><span class="pre">cbam</span></code> and <code class="docutils literal notranslate"><span class="pre">attentive_pooling</span></code>
+were among the nine that still raised, and so was an attention of
+one’s own. A name that names no registered attention built the
+attention whose name it contains, and raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>
+now, with the nearest registered name if it is a misspelling.
+<code class="docutils literal notranslate"><span class="pre">attentive_pooling</span></code> pools over the time steps, so it is followed by
+no global pooling, with a warning if the config asks for one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ECG_CRNN_v1.compute_output_shape</span></code> gives the shape of the output,
+which it did not with <code class="docutils literal notranslate"><span class="pre">self_attention</span></code> or <code class="docutils literal notranslate"><span class="pre">transformer</span></code> and no
+global pooling, nor with <code class="docutils literal notranslate"><span class="pre">rnn.name</span> <span class="pre">=</span> <span class="pre">&quot;linear&quot;</span></code>, nor with
+<code class="docutils literal notranslate"><span class="pre">rnn.lstm.retseq</span></code> False.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Transformer</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a number of heads that is
+not from 1 to <code class="docutils literal notranslate"><span class="pre">input_size</span></code>: 0 gave <code class="docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code>, and a
+greater number an assertion of PyTorch that did not say why. A keyword
+argument that it does not read raises <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code>, where it
+used to be passed over in silence.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">GradCam</span></code> never returned a map, and raised on the models of this
 package: it indexed the activation of the target layer as if it had
 two spatial dimensions, and ran the top-level modules of the model

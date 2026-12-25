@@ -534,15 +534,95 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">..cfg</span><span class="w"> </span><span class="kn">import</span> <span class="n">CFG</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..components.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOutput</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..model_configs.ecg_crnn</span><span class="w"> </span><span class="kn">import</span> <span class="n">ECG_CRNN_CONFIG</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">CitationMixin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">CitationMixin</span><span class="p">,</span> <span class="n">misspellings_of</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..utils.utils_nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">CkptMixin</span><span class="p">,</span> <span class="n">SizeMixin</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._nets</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLP</span><span class="p">,</span> <span class="n">StackedLSTM</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._nets</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLP</span><span class="p">,</span> <span class="n">AttentivePooling</span><span class="p">,</span> <span class="n">CBAMBlock</span><span class="p">,</span> <span class="n">SelfAttention</span><span class="p">,</span> <span class="n">StackedLSTM</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">ATTN_LAYERS</span><span class="p">,</span> <span class="n">BACKBONES</span><span class="p">,</span> <span class="n">MODELS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transformer</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"ECG_CRNN"</span><span class="p">,</span>
     <span class="s2">"ECG_CRNN_v1"</span><span class="p">,</span>
 <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_attention</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">attn_config</span><span class="p">:</span> <span class="n">CFG</span><span class="p">,</span> <span class="n">input_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Build the attention that `name` names, with its settings.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    name : str</span>
+<span class="sd">        A name that the attention is registered under in ``ATTN_LAYERS``,</span>
+<span class="sd">        in any case.</span>
+<span class="sd">    attn_config : dict</span>
+<span class="sd">        The configurations of the attentions, `config.attn` of the model.</span>
+<span class="sd">        The settings are those under `name`, or under another name of the</span>
+<span class="sd">        same attention.</span>
+<span class="sd">    input_size : int</span>
+<span class="sd">        Number of channels of the features that the attention takes. It goes</span>
+<span class="sd">        to the attention under the name of its parameter: `gate_channels`</span>
+<span class="sd">        of :class:`CBAMBlock`, `embed_dim` of :class:`SelfAttention`,</span>
+<span class="sd">        `input_size` of :class:`Transformer`, and `in_channels` of the</span>
+<span class="sd">        others.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    attention : torch.nn.Module</span>
+<span class="sd">        The attention built.</span>
+
+<span class="sd">    """</span>
+    <span class="n">registered</span> <span class="o">=</span> <span class="p">{</span><span class="n">registered_name</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span> <span class="n">registered_name</span> <span class="k">for</span> <span class="n">registered_name</span> <span class="ow">in</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">list_all</span><span class="p">()}</span>
+    <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">registered</span><span class="p">:</span>
+        <span class="n">misspelt</span> <span class="o">=</span> <span class="n">misspellings_of</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">registered</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
+        <span class="n">hint</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" Did you mean `</span><span class="si">{</span><span class="n">misspelt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">`?"</span> <span class="k">if</span> <span class="n">misspelt</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'Attention "</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">" not implemented yet: no attention is registered under this name in `ATTN_LAYERS`.</span><span class="si">{</span><span class="n">hint</span><span class="si">}</span><span class="s1">'</span>
+        <span class="p">)</span>
+    <span class="n">registered_name</span> <span class="o">=</span> <span class="n">registered</span><span class="p">[</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()]</span>
+    <span class="n">attention_class</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">registered_name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">attention_class</span><span class="p">,</span> <span class="n">CBAMBlock</span><span class="p">):</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"gate_channels"</span><span class="p">:</span> <span class="n">input_size</span><span class="p">}</span>
+    <span class="k">elif</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">attention_class</span><span class="p">,</span> <span class="n">SelfAttention</span><span class="p">):</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"embed_dim"</span><span class="p">:</span> <span class="n">input_size</span><span class="p">}</span>
+    <span class="k">elif</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">attention_class</span><span class="p">,</span> <span class="n">Transformer</span><span class="p">):</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"input_size"</span><span class="p">:</span> <span class="n">input_size</span><span class="p">}</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"in_channels"</span><span class="p">:</span> <span class="n">input_size</span><span class="p">}</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">list_all</span><span class="p">()</span> <span class="k">if</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="ow">is</span> <span class="n">attention_class</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">attn_config</span><span class="p">:</span>
+            <span class="n">settings</span> <span class="o">=</span> <span class="n">attn_config</span><span class="p">[</span><span class="n">candidate</span><span class="p">]</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">registered_name</span><span class="p">,</span> <span class="o">**</span><span class="n">width</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_attention_layout</span><span class="p">(</span><span class="n">attention</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Tell how `attention` takes and gives the features.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    attention : torch.nn.Module</span>
+<span class="sd">        An attention built by :func:`_build_attention`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    layout : str</span>
+<span class="sd">        "channels_first": the features go in and come out as</span>
+<span class="sd">        ``(batch_size, channels, seq_len)``, as they do for :class:`SEBlock`</span>
+<span class="sd">        and for an attention of one's own; "seq_first": as</span>
+<span class="sd">        ``(seq_len, batch_size, channels)``; "batch_first": as</span>
+<span class="sd">        ``(batch_size, seq_len, channels)``; "pooled": in as</span>
+<span class="sd">        ``(batch_size, channels, seq_len)``, out with the time steps pooled</span>
+<span class="sd">        away, as ``(batch_size, channels)``.</span>
+
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attention</span><span class="p">,</span> <span class="n">AttentivePooling</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"pooled"</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attention</span><span class="p">,</span> <span class="n">SelfAttention</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"seq_first"</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attention</span><span class="p">,</span> <span class="n">Transformer</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"batch_first"</span> <span class="k">if</span> <span class="n">attention</span><span class="o">.</span><span class="n">batch_first</span> <span class="k">else</span> <span class="s2">"seq_first"</span>
+    <span class="k">return</span> <span class="s2">"channels_first"</span>
 
 
 <div class="viewcode-block" id="ECG_CRNN">
@@ -570,8 +650,25 @@
 <span class="sd">        Number of leads (number of input channels).</span>
 <span class="sd">    config : dict</span>
 <span class="sd">        Other hyper-parameters, including kernel sizes, etc.</span>
-<span class="sd">        Refer to corresponding config files.</span>
+<span class="sd">        Refer to corresponding config files. `attn.name` names the attention</span>
+<span class="sd">        as it is registered in ``ATTN_LAYERS``, in any case, and `attn`</span>
+<span class="sd">        gives its settings under that name, or under another name of the</span>
+<span class="sd">        same attention. An attention of one's own takes the features as</span>
+<span class="sd">        ``(batch_size, channels, seq_len)`` and gives them in the same</span>
+<span class="sd">        shape, unless it subclasses one of the registered attentions.</span>
 
+<span class="sd">        .. versionchanged:: 0.0.34</span>
+
+<span class="sd">            Every name that an attention is registered under works, and</span>
+<span class="sd">            the settings are read under another name of the same</span>
+<span class="sd">            attention if the name given has none. Only the names of three</span>
+<span class="sd">            fixed lists worked before, each with settings under that very</span>
+<span class="sd">            name: ``cbam`` and ``attentive_pooling`` never did, nor an</span>
+<span class="sd">            attention of one's own. A name that names no registered</span>
+<span class="sd">            attention raises ``NotImplementedError``, where it used to</span>
+<span class="sd">            build the attention whose name it contains. An attention that</span>
+<span class="sd">            pools over the time steps, as ``attentive_pooling`` does, is</span>
+<span class="sd">            followed by no global pooling, with a warning.</span>
 
 <span class="sd">    .. footbibliography::</span>
 
@@ -649,6 +746,7 @@
             <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RNN </span><span class="se">\042</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="se">\042</span><span class="s2"> not implemented yet"</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
 
         <span class="c1"># attention</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__attn_pools</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"lstm"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">lstm</span><span class="o">.</span><span class="n">retseq</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">attn_in_rearrange</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
@@ -667,47 +765,37 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">attn_out_rearrange</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
             <span class="n">clf_input_size</span> <span class="o">=</span> <span class="n">attn_input_size</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">attn_choice</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-            <span class="n">attn_config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">list_all</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="nb">len</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">attn_choice</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"transformer"</span><span class="p">,</span> <span class="s2">"transformer_encoder"</span><span class="p">]:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">input_size</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"sa"</span><span class="p">,</span> <span class="s2">"self_attention"</span><span class="p">,</span> <span class="s2">"multi_head_attention"</span><span class="p">]:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">embed_dim</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"attentive_pooling"</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">in_features</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">in_channels</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">break</span>
-
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Attention </span><span class="se">\042</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="se">\042</span><span class="s2"> not implemented yet"</span><span class="p">)</span>
-
-            <span class="k">if</span> <span class="n">attn_choice</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"nl"</span><span class="p">,</span> <span class="s2">"non_local"</span><span class="p">,</span> <span class="s2">"se"</span><span class="p">,</span> <span class="s2">"se_block"</span><span class="p">,</span> <span class="s2">"gc"</span><span class="p">,</span> <span class="s2">"global_context"</span><span class="p">,</span> <span class="s2">"cbam"</span><span class="p">,</span> <span class="s2">"cbam_block"</span><span class="p">]:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">_build_attention</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="p">,</span> <span class="n">attn_input_size</span><span class="p">)</span>
+            <span class="n">layout</span> <span class="o">=</span> <span class="n">_attention_layout</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__attn_pools</span> <span class="o">=</span> <span class="n">layout</span> <span class="o">==</span> <span class="s2">"pooled"</span>
+            <span class="k">if</span> <span class="n">layout</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"channels_first"</span><span class="p">,</span> <span class="s2">"pooled"</span><span class="p">]:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">attn_in_rearrange</span> <span class="o">=</span> <span class="n">Rearrange</span><span class="p">(</span><span class="s2">"seq_len batch_size channels -&gt; batch_size channels seq_len"</span><span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">attn_out_rearrange</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
                 <span class="n">clf_input_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
-            <span class="k">elif</span> <span class="n">attn_choice</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"sa"</span><span class="p">,</span> <span class="s2">"self_attention"</span><span class="p">]:</span>
+            <span class="k">elif</span> <span class="n">layout</span> <span class="o">==</span> <span class="s2">"seq_first"</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">attn_in_rearrange</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="mi">0</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">attn_out_rearrange</span> <span class="o">=</span> <span class="n">Rearrange</span><span class="p">(</span><span class="s2">"seq_len batch_size channels -&gt; batch_size channels seq_len"</span><span class="p">)</span>
-                <span class="n">clf_input_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-            <span class="k">elif</span> <span class="n">attn_choice</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"transformer"</span><span class="p">,</span> <span class="s2">"transformer_encoder"</span><span class="p">]:</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">batch_first</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">attn_in_rearrange</span> <span class="o">=</span> <span class="n">Rearrange</span><span class="p">(</span><span class="s2">"seq_len batch_size channels -&gt; batch_size seq_len channels"</span><span class="p">)</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">attn_out_rearrange</span> <span class="o">=</span> <span class="n">Rearrange</span><span class="p">(</span><span class="s2">"batch_size seq_len channels -&gt; batch_size channels seq_len"</span><span class="p">)</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="mi">1</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">attn_in_rearrange</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">attn_out_rearrange</span> <span class="o">=</span> <span class="n">Rearrange</span><span class="p">(</span><span class="s2">"seq_len batch_size channels -&gt; batch_size channels seq_len"</span><span class="p">)</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="mi">0</span>
-                <span class="n">clf_input_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">clf_input_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+            <span class="k">else</span><span class="p">:</span>  <span class="c1"># batch_first</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">attn_in_rearrange</span> <span class="o">=</span> <span class="n">Rearrange</span><span class="p">(</span><span class="s2">"seq_len batch_size channels -&gt; batch_size seq_len channels"</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="mi">1</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">attn_out_rearrange</span> <span class="o">=</span> <span class="n">Rearrange</span><span class="p">(</span><span class="s2">"batch_size seq_len channels -&gt; batch_size channels seq_len"</span><span class="p">)</span>
+                <span class="n">clf_input_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
 
         <span class="c1"># global pooling</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"lstm"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">lstm</span><span class="o">.</span><span class="n">retseq</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__attn_pools</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pool</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">global_pool</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"none"</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"since the attention `</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">` pools over the time steps, "</span>  <span class="c1"># type: ignore</span>
+                    <span class="sa">f</span><span class="s2">"hence global pooling `</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">global_pool</span><span class="si">}</span><span class="s2">` is ignored"</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
+                    <span class="ne">RuntimeWarning</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pool_rearrange</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__clf_input_seq</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"lstm"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">lstm</span><span class="o">.</span><span class="n">retseq</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">pool</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">global_pool</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"none"</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
@@ -881,7 +969,8 @@
             <span class="n">_seq_len</span> <span class="o">=</span> <span class="n">output_shape</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">__rnn_seqlen_dim</span><span class="p">]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">!=</span> <span class="s2">"Identity"</span><span class="p">:</span>
             <span class="n">output_shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="n">_seq_len</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">)</span>
-            <span class="n">_seq_len</span> <span class="o">=</span> <span class="n">output_shape</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span><span class="p">]</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__attn_pools</span><span class="p">:</span>
+                <span class="n">_seq_len</span> <span class="o">=</span> <span class="n">output_shape</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span><span class="p">]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">clf</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">!=</span> <span class="s2">"Identity"</span><span class="p">:</span>
             <span class="n">output_shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clf</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="n">_seq_len</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">,</span> <span class="n">input_seq</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__clf_input_seq</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">output_shape</span></div>
@@ -975,7 +1064,14 @@
 <span class="sd">        Number of leads (number of input channels).</span>
 <span class="sd">    config : dict</span>
 <span class="sd">        Other hyper-parameters, including kernel sizes, etc.</span>
-<span class="sd">        Refer to corresponding config files.</span>
+<span class="sd">        Refer to corresponding config files. `attn.name` names the attention</span>
+<span class="sd">        as in :class:`ECG_CRNN`.</span>
+
+<span class="sd">        .. versionchanged:: 0.0.34</span>
+
+<span class="sd">            Every name that an attention is registered under works, and an</span>
+<span class="sd">            attention that pools over the time steps is followed by no</span>
+<span class="sd">            global pooling, with a warning, as in :class:`ECG_CRNN`.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -1063,6 +1159,7 @@
 
         <span class="c1"># attention</span>
         <span class="n">clf_input_size</span> <span class="o">=</span> <span class="n">attn_input_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__attn_pools</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"lstm"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">lstm</span><span class="o">.</span><span class="n">retseq</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="mi">0</span>
@@ -1075,35 +1172,28 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">attn_choice</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-            <span class="n">attn_config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">list_all</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="nb">len</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">attn_choice</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"transformer"</span><span class="p">,</span> <span class="s2">"transformer_encoder"</span><span class="p">]:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">input_size</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"sa"</span><span class="p">,</span> <span class="s2">"self_attention"</span><span class="p">,</span> <span class="s2">"multi_head_attention"</span><span class="p">]:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">embed_dim</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">elif</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"attentive_pooling"</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">in_features</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">ATTN_LAYERS</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">in_channels</span><span class="o">=</span><span class="n">attn_input_size</span><span class="p">,</span> <span class="o">**</span><span class="n">attn_config</span><span class="p">)</span>
-                    <span class="k">break</span>
-
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Attention </span><span class="se">\042</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="se">\042</span><span class="s2"> not implemented yet"</span><span class="p">)</span>
-
-            <span class="k">if</span> <span class="n">attn_choice</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"nl"</span><span class="p">,</span> <span class="s2">"non_local"</span><span class="p">,</span> <span class="s2">"se"</span><span class="p">,</span> <span class="s2">"se_block"</span><span class="p">,</span> <span class="s2">"gc"</span><span class="p">,</span> <span class="s2">"global_context"</span><span class="p">,</span> <span class="s2">"cbam"</span><span class="p">,</span> <span class="s2">"cbam_block"</span><span class="p">]:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">_build_attention</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="p">,</span> <span class="n">attn_input_size</span><span class="p">)</span>
+            <span class="n">layout</span> <span class="o">=</span> <span class="n">_attention_layout</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__attn_pools</span> <span class="o">=</span> <span class="n">layout</span> <span class="o">==</span> <span class="s2">"pooled"</span>
+            <span class="k">if</span> <span class="n">layout</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"channels_first"</span><span class="p">,</span> <span class="s2">"pooled"</span><span class="p">]:</span>
                 <span class="n">clf_input_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
-            <span class="k">elif</span> <span class="n">attn_choice</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"sa"</span><span class="p">,</span> <span class="s2">"self_attention"</span><span class="p">]:</span>
+            <span class="k">elif</span> <span class="n">layout</span> <span class="o">==</span> <span class="s2">"seq_first"</span><span class="p">:</span>
                 <span class="n">clf_input_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="mi">0</span>
-            <span class="k">elif</span> <span class="n">attn_choice</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"transformer"</span><span class="p">,</span> <span class="s2">"transformer_encoder"</span><span class="p">]:</span>
+            <span class="k">else</span><span class="p">:</span>  <span class="c1"># batch_first</span>
                 <span class="n">clf_input_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">batch_first</span> <span class="k">else</span> <span class="mi">0</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span> <span class="o">=</span> <span class="mi">1</span>
 
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"lstm"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">lstm</span><span class="o">.</span><span class="n">retseq</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__attn_pools</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pool</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">global_pool</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"none"</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"since the attention `</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">` pools over the time steps, "</span>  <span class="c1"># type: ignore</span>
+                    <span class="sa">f</span><span class="s2">"hence global pooling `</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">global_pool</span><span class="si">}</span><span class="s2">` is ignored"</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
+                    <span class="ne">RuntimeWarning</span><span class="p">,</span>
+                <span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"lstm"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">lstm</span><span class="o">.</span><span class="n">retseq</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">pool</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">global_pool</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"none"</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
@@ -1293,12 +1383,15 @@
             <span class="n">_seq_len</span> <span class="o">=</span> <span class="n">seq_len</span>
             <span class="n">output_shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cnn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="n">_seq_len</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">)</span>
             <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_seq_len</span> <span class="o">=</span> <span class="n">output_shape</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rnn</span><span class="p">:</span>
-                <span class="n">output_shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="n">_seq_len</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">)</span>
-                <span class="n">_seq_len</span> <span class="o">=</span> <span class="n">output_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"lstm"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">lstm</span><span class="o">.</span><span class="n">retseq</span><span class="p">:</span>  <span class="c1"># type: ignore</span>
+                <span class="c1"># the final states of the LSTM, one vector for each signal</span>
+                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">clf</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">,</span> <span class="n">input_seq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="c1"># the RNN, if there is one, gives one vector for each time step, as the CNN does</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="p">:</span>
                 <span class="n">output_shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="n">_seq_len</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">)</span>
-                <span class="n">_seq_len</span> <span class="o">=</span> <span class="n">output_shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__attn_pools</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">clf</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">,</span> <span class="n">input_seq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <span class="n">_seq_len</span> <span class="o">=</span> <span class="n">output_shape</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">__attn_seqlen_dim</span><span class="p">]</span>
             <span class="n">output_shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clf</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="n">_seq_len</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">output_shape</span>
 

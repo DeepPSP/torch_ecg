@@ -756,28 +756,30 @@ The models are also used in the PhysioNet/CinC Challenges.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>classes</strong> (<em>List</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – List of the names of the classes.</p></li>
 <li><p><strong>n_leads</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of leads (number of input channels).</p></li>
-<li><p><strong>config</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – Other hyper-parameters, including kernel sizes, etc.
-Refer to corresponding config files.</p></li>
+<li><p><strong>config</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – <p>Other hyper-parameters, including kernel sizes, etc.
+Refer to corresponding config files. <cite>attn.name</cite> names the attention
+as it is registered in <code class="docutils literal notranslate"><span class="pre">ATTN_LAYERS</span></code>, in any case, and <cite>attn</cite>
+gives its settings under that name, or under another name of the
+same attention. An attention of one’s own takes the features as
+<code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">channels,</span> <span class="pre">seq_len)</span></code> and gives them in the same
+shape, unless it subclasses one of the registered attentions.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.0.34: </span>Every name that an attention is registered under works, and
+the settings are read under another name of the same
+attention if the name given has none. Only the names of three
+fixed lists worked before, each with settings under that very
+name: <code class="docutils literal notranslate"><span class="pre">cbam</span></code> and <code class="docutils literal notranslate"><span class="pre">attentive_pooling</span></code> never did, nor an
+attention of one’s own. A name that names no registered
+attention raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>, where it used to
+build the attention whose name it contains. An attention that
+pools over the time steps, as <code class="docutils literal notranslate"><span class="pre">attentive_pooling</span></code> does, is
+followed by no global pooling, with a warning.</p>
+</div>
+</p></li>
+<li><p><strong>footbibliography::</strong> (<em>..</em>)</p></li>
 </ul>
 </dd>
 </dl>
-<p class="rubric">References</p>
-<div class="docutils container" id="id4">
-<aside class="footnote-list brackets">
-<aside class="footnote brackets" id="footcite-yao2018ti-cnn" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
-<p>Qihang Yao, Xiaomao Fan, Yunpeng Cai, Ruxin Wang, Liyan Yin, and Ye Li. Time-Incremental Convolutional Neural Network for Arrhythmia Detection in Varied-Length Electrocardiogram. In <em>2018 IEEE 16th Intl Conf on Dependable, Autonomic and Secure Computing, 16th Intl Conf on Pervasive Intelligence and Computing, 4th Intl Conf on Big Data Intelligence and Computing and Cyber Science and Technology Congress (DASC/PiCom/DataCom/CyberSciTech)</em>, 754–761. Institute of Electrical and Electronics Engineers (IEEE), 8 2018. <a class="reference external" href="https://doi.org/10.1109/dasc/picom/datacom/cyberscitec.2018.00131">doi:10.1109/dasc/picom/datacom/cyberscitec.2018.00131</a>.</p>
-</aside>
-<aside class="footnote brackets" id="footcite-yao2020ati-cnn" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
-<p>Qihang Yao, Ruxin Wang, Xiaomao Fan, Jikui Liu, and Ye Li. Multi-Class Arrhythmia Detection from 12-Lead Varied-Length ECG using Attention-Based Time-Incremental Convolutional Neural Network. <em>Information Fusion</em>, 53:174–182, 1 2020. <a class="reference external" href="https://doi.org/10.1016/j.inffus.2019.06.024">doi:10.1016/j.inffus.2019.06.024</a>.</p>
-</aside>
-<aside class="footnote brackets" id="footcite-awni2019stanford-ecg" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
-<p>Awni Y Hannun, Pranav Rajpurkar, Masoumeh Haghpanahi, Geoffrey H Tison, Codie Bourn, Mintu P Turakhia, and Andrew Y Ng. Cardiologist-Level Arrhythmia Detection and Classification in Ambulatory Electrocardiograms using a Deep Neural Network. <em>Nature Medicine</em>, 25(1):65–69, 1 2019. <a class="reference external" href="https://doi.org/10.1038/s41591-018-0268-3">doi:10.1038/s41591-018-0268-3</a>.</p>
-</aside>
-</aside>
-</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch_ecg.models.ECG_CRNN.compute_output_shape">
 <span class="sig-name descname"><span class="pre">compute_output_shape</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seq_len</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/torch_ecg/models/ecg_crnn.html#ECG_CRNN.compute_output_shape"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch_ecg.models.ECG_CRNN.compute_output_shape" title="Link to this definition">#</a></dt>

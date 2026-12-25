@@ -525,7 +525,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">einops.layers.torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rearrange</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.misc</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_kwargs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...utils.utils_nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizeMixin</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">ATTN_LAYERS</span>
 
@@ -540,26 +539,58 @@
 <span class="nd">@ATTN_LAYERS</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"transformer_encoder"</span><span class="p">)</span>
 <span class="nd">@ATTN_LAYERS</span><span class="o">.</span><span class="n">register</span><span class="p">()</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Transformer</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">,</span> <span class="n">SizeMixin</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Transformer feature extractor.</span>
+<span class="w">    </span><span class="sd">"""Transformer encoder over the time steps of a feature sequence.</span>
+
+<span class="sd">    The layer is registered in ``ATTN_LAYERS`` as an attention of</span>
+<span class="sd">    :class:`~torch_ecg.models.ECG_CRNN`: it takes the features that the CNN,</span>
+<span class="sd">    and the RNN if there is one, give, one token per time step. It is no</span>
+<span class="sd">    backbone, as it takes no raw signal; and it adds no positional</span>
+<span class="sd">    information, so the order of the time steps reaches it only as the CNN,</span>
+<span class="sd">    or the RNN, encoded it.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    input_size : int</span>
-<span class="sd">        Number of input channels.</span>
+<span class="sd">        Number of input channels, the width of a token.</span>
 <span class="sd">    hidden_size : int</span>
-<span class="sd">        Number of hidden units in the encoding layer.</span>
+<span class="sd">        Width of the feed-forward layer of each encoding layer. The usual</span>
+<span class="sd">        choice is four times `input_size`.</span>
 <span class="sd">    num_heads : int, default 8</span>
-<span class="sd">        Number of attention heads.</span>
+<span class="sd">        Number of attention heads. It divides `input_size`, or `input_size`</span>
+<span class="sd">        is rounded down to a multiple of it by a linear projection, with a</span>
+<span class="sd">        warning. It is from 1 to `input_size`.</span>
+
+<span class="sd">        .. versionchanged:: 0.0.34</span>
+
+<span class="sd">            A number out of this range raises ``ValueError``; a number</span>
+<span class="sd">            greater than `input_size` used to round the width down to 0,</span>
+<span class="sd">            with an error that did not say why.</span>
+
 <span class="sd">    num_layers : int, default 1</span>
-<span class="sd">        Number of encoding layers.</span>
+<span class="sd">        Number of encoding layers. They start from the same random weights,</span>
+<span class="sd">        as :class:`~torch.nn.TransformerEncoder` copies one layer.</span>
 <span class="sd">    dropout : float, default 0.1</span>
-<span class="sd">        Dropout probability</span>
+<span class="sd">        Dropout probability.</span>
 <span class="sd">    batch_first : bool, default True</span>
 <span class="sd">        If True, the input is of shape ``(batch_size, seq_len, input_size)``,</span>
-<span class="sd">        otherwise, the input is of shape ``(seq_len, batch_size, input_size)``.</span>
-<span class="sd">    kwargs : dict</span>
-<span class="sd">        Other hyper-parameters of the Module, including</span>
-<span class="sd">        activation, kernel_initializer, etc.</span>
+<span class="sd">        otherwise ``(seq_len, batch_size, input_size)``.</span>
+<span class="sd">    norm_first : bool, default False</span>
+<span class="sd">        Where the layer normalization stands: after each residual addition</span>
+<span class="sd">        (post-LN) if ``False``, before the attention and the feed-forward</span>
+<span class="sd">        layer (pre-LN), with a final layer normalization, if ``True``.</span>
+<span class="sd">        Post-LN needs a learning rate warm-up to train steadily, pre-LN</span>
+<span class="sd">        trains without one.</span>
+
+<span class="sd">        .. versionadded:: 0.0.34</span>
+
+<span class="sd">    **kwargs : dict, optional</span>
+<span class="sd">        Other hyper-parameters. Only `activation` is read, the activation</span>
+<span class="sd">        of the feed-forward layer; any other key raises ``RuntimeWarning``.</span>
+
+<span class="sd">        .. versionchanged:: 0.0.34</span>
+
+<span class="sd">            A key that is not read raises ``RuntimeWarning``; it used to be</span>
+<span class="sd">            passed over in silence, as ``norm_first`` was.</span>
 
 <span class="sd">    """</span>
 
@@ -573,13 +604,23 @@
         <span class="n">num_layers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">dropout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span>
         <span class="n">batch_first</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">norm_first</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">num_heads</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"`num_heads` must be at least 1, but got </span><span class="si">{</span><span class="n">num_heads</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">num_heads</span> <span class="o">&gt;</span> <span class="n">input_size</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"`num_heads` (</span><span class="si">{</span><span class="n">num_heads</span><span class="si">}</span><span class="s2">) is greater than `input_size` (</span><span class="si">{</span><span class="n">input_size</span><span class="si">}</span><span class="s2">), "</span>
+                <span class="s2">"so that a head would have less than one channel. "</span>
+                <span class="s2">"Give a `num_heads` that is not greater than `input_size`."</span>
+            <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span> <span class="o">=</span> <span class="n">input_size</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__hidden_size</span> <span class="o">=</span> <span class="n">hidden_size</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__num_layers</span> <span class="o">=</span> <span class="n">num_layers</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__num_heads</span> <span class="o">=</span> <span class="n">num_heads</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__norm_first</span> <span class="o">=</span> <span class="n">norm_first</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__batch_first</span> <span class="o">=</span> <span class="n">batch_first</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__num_heads</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
@@ -587,7 +628,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">__num_heads</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">__num_heads</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"`input_size` </span><span class="si">{</span><span class="n">input_size</span><span class="si">}</span><span class="s2"> is not divisible by `num_heads` </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">__num_heads</span><span class="si">}</span><span class="s2">, "</span>
-                <span class="sa">f</span><span class="s2">"adjusted to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"so a linear projection first brings its </span><span class="si">{</span><span class="n">input_size</span><span class="si">}</span><span class="s2"> channels down to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
                 <span class="ne">RuntimeWarning</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__batch_first</span><span class="p">:</span>
@@ -601,30 +642,27 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">project</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span>
 
-        <span class="k">if</span> <span class="s2">"batch_first"</span> <span class="ow">in</span> <span class="n">get_kwargs</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">TransformerEncoderLayer</span><span class="p">):</span>
-            <span class="n">encoder_layer</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">TransformerEncoderLayer</span><span class="p">(</span>
-                <span class="n">d_model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span><span class="p">,</span>
-                <span class="n">nhead</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__num_heads</span><span class="p">,</span>
-                <span class="n">dim_feedforward</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__hidden_size</span><span class="p">,</span>
-                <span class="n">dropout</span><span class="o">=</span><span class="n">dropout</span><span class="p">,</span>
-                <span class="n">batch_first</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__batch_first</span><span class="p">,</span>
-                <span class="n">activation</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"activation"</span><span class="p">,</span> <span class="s2">"relu"</span><span class="p">),</span>
+        <span class="n">ignored</span> <span class="o">=</span> <span class="p">[</span><span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="k">if</span> <span class="n">key</span> <span class="o">!=</span> <span class="s2">"activation"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">ignored</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"`Transformer` reads `activation` only of its keyword arguments; "</span>
+                <span class="sa">f</span><span class="s2">"it ignores the others: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">ignored</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+                <span class="ne">RuntimeWarning</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">encoder_layer</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">TransformerEncoderLayer</span><span class="p">(</span>
-                <span class="n">d_model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span><span class="p">,</span>
-                <span class="n">nhead</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__num_heads</span><span class="p">,</span>
-                <span class="n">dim_feedforward</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__hidden_size</span><span class="p">,</span>
-                <span class="n">dropout</span><span class="o">=</span><span class="n">dropout</span><span class="p">,</span>
-                <span class="n">activation</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"activation"</span><span class="p">,</span> <span class="s2">"relu"</span><span class="p">),</span>
-            <span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__batch_first</span><span class="p">:</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="s2">"`batch_first` only supports torch &gt;= 1.9, defaults to False"</span><span class="p">,</span>
-                    <span class="ne">RuntimeWarning</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">__batch_first</span> <span class="o">=</span> <span class="kc">False</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">TransformerEncoder</span><span class="p">(</span><span class="n">encoder_layer</span><span class="p">,</span> <span class="n">num_layers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__num_layers</span><span class="p">)</span>
+        <span class="n">encoder_layer</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">TransformerEncoderLayer</span><span class="p">(</span>
+            <span class="n">d_model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span><span class="p">,</span>
+            <span class="n">nhead</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__num_heads</span><span class="p">,</span>
+            <span class="n">dim_feedforward</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__hidden_size</span><span class="p">,</span>
+            <span class="n">dropout</span><span class="o">=</span><span class="n">dropout</span><span class="p">,</span>
+            <span class="n">norm_first</span><span class="o">=</span><span class="n">norm_first</span><span class="p">,</span>
+            <span class="n">batch_first</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__batch_first</span><span class="p">,</span>
+            <span class="n">activation</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"activation"</span><span class="p">,</span> <span class="s2">"relu"</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">TransformerEncoder</span><span class="p">(</span>
+            <span class="n">encoder_layer</span><span class="p">,</span>
+            <span class="n">num_layers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__num_layers</span><span class="p">,</span>
+            <span class="n">norm</span><span class="o">=</span><span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__input_size</span><span class="p">)</span> <span class="k">if</span> <span class="n">norm_first</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="p">)</span>
 
 <div class="viewcode-block" id="Transformer.forward">
 <a class="viewcode-back" href="../../../../api/generated/torch_ecg.models.Transformer.html#torch_ecg.models.Transformer.forward">[docs]</a>
@@ -642,8 +680,8 @@
 <span class="sd">        -------</span>
 <span class="sd">        torch.Tensor</span>
 <span class="sd">            Output tensor,</span>
-<span class="sd">            of shape ``(seq_len, batch_size, output_size)`` if `batch_first` is False,</span>
-<span class="sd">            else ``(batch_size, seq_len, output_size)``.</span>
+<span class="sd">            of shape ``(seq_len, batch_size, input_size)`` if `batch_first` is False,</span>
+<span class="sd">            else ``(batch_size, seq_len, input_size)``.</span>
 
 <span class="sd">        """</span>
         <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
