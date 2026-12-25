@@ -164,6 +164,26 @@ def test_augmenter_manager_warns_of_a_misspelt_name():
     assert len(am.augmenters) == 1
 
 
+def test_augmenter_manager_reads_a_bare_value_of_a_name():
+    """The value of a key that names an augmenter is a dict of its settings, True for its default settings, or False or None to leave it out; any other value raises TypeError, naming the key and its value, since it can only be a setting written the wrong way, as 0.8 for {"prob": 0.8}. None used to give the augmenter its default settings, and so did a number, without a word."""
+    for value in [False, None]:
+        assert len(AugmenterManager.from_config(CFG(fs=500, random_flip=value)).augmenters) == 0
+
+    default = AugmenterManager.from_config(CFG(fs=500, random_flip=True)).augmenters[0]
+    assert isinstance(default, RandomFlip) and default.fs == 500
+    # the augmenter that an empty dict gives, with the `fs` of the configuration
+    assert repr(default) == repr(AugmenterManager.from_config(CFG(fs=500, random_flip={})).augmenters[0])
+    set_ = AugmenterManager.from_config(CFG(fs=500, random_flip={"prob": 0.8})).augmenters[0]
+    assert np.allclose(set_.prob, 0.8)
+
+    for value in [0.8, 0, "on", [0.8]]:
+        with pytest.raises(
+            TypeError,
+            match=re.escape(f"`random_flip` is set to {value!r}, and the settings of an augmenter are given in a dict"),
+        ):
+            AugmenterManager.from_config(CFG(fs=500, random_flip=value))
+
+
 def test_the_training_configurations_of_the_package_are_passed_over_in_silence():
     """The trainer and the datasets hand their whole training configuration to the two managers: no key of the configurations of the package is taken for a misspelling."""
     configurations = []

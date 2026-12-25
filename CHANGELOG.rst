@@ -14,6 +14,11 @@ Versioning <https://semver.org/spec/v2.0.0.html>`__.
 Added
 ~~~~~
 
+- ``Transformer`` takes ``norm_first``, the place of the layer
+  normalization: after each residual addition by default (post-LN),
+  which trains steadily with a learning rate warm-up, or before the
+  attention and the feed-forward layer, with a final layer normalization
+  (pre-LN), which trains without one.
 - Add a pure-Python ``boto3`` downloader for ``s3://`` URLs, used by
   ``http_get`` when the AWS CLI is not installed.
 - Add a user guide (reading databases, preprocessing and augmentation,
@@ -124,6 +129,27 @@ Fixed
   scaling, integer truncation of fractional ``mean``/``std`` values, and
   truncation of the normalized output back to integers (floating-point
   inputs keep their dtype).
+- ``ECG_CRNN`` and ``ECG_CRNN_v1`` build the attention that
+  ``config.attn.name`` names, under whichever of its registered names,
+  and read its settings under that name or under another name of the
+  same attention. With the default config, 15 of the 20 registered names
+  raised ``KeyError``, as the config gives no settings under them; with
+  the settings copied under each name, ``cbam`` and ``attentive_pooling``
+  were among the nine that still raised, and so was an attention of
+  one's own. A name that names no registered attention built the
+  attention whose name it contains, and raises ``NotImplementedError``
+  now, with the nearest registered name if it is a misspelling.
+  ``attentive_pooling`` pools over the time steps, so it is followed by
+  no global pooling, with a warning if the config asks for one.
+- ``ECG_CRNN_v1.compute_output_shape`` gives the shape of the output,
+  which it did not with ``self_attention`` or ``transformer`` and no
+  global pooling, nor with ``rnn.name = "linear"``, nor with
+  ``rnn.lstm.retseq`` False.
+- ``Transformer`` raises ``ValueError`` for a number of heads that is
+  not from 1 to ``input_size``: 0 gave ``ZeroDivisionError``, and a
+  greater number an assertion of PyTorch that did not say why. A keyword
+  argument that it does not read raises ``RuntimeWarning``, where it
+  used to be passed over in silence.
 - ``GradCam`` never returned a map, and raised on the models of this
   package: it indexed the activation of the target layer as if it had
   two spatial dimensions, and ran the top-level modules of the model
@@ -142,6 +168,16 @@ Fixed
   passed over in silence, which left the augmenter or the preprocessor
   out of the training. The other keys are passed over as before, for
   the configuration can be the whole training configuration.
+- The same three methods read the other values of a key that names an
+  augmenter or a preprocessor the same way: ``False`` or ``None``
+  leaves it out, ``True`` gives it its default settings, and any other
+  value raises ``TypeError``, naming the key and its value.
+  ``AugmenterManager.from_config`` and ``PreprocManager.from_config``
+  in ``torch_ecg.preprocessors`` used to take ``None`` for ``True``,
+  which raised on the ``bandpass = None`` of the training
+  configurations of CINC2020 and CINC2021, and used to give the default
+  settings for a number or a string without a word. In
+  ``torch_ecg._preprocessors``, ``True`` used to build no preprocessor.
 - ``SHHS.get_subject_id`` drops a check of the visit of the record
   that never raised: the number of the visit is an ``int``, and was
   compared with a string. The id of a record of the second visit is
