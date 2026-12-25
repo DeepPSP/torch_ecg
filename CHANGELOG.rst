@@ -123,6 +123,12 @@ Removed
 Fixed
 ~~~~~
 
+- ``torch_ecg.utils.utils_signal.normalize`` now promotes integer (and
+  boolean) inputs to a floating-point dtype before computing statistics
+  and returning the result, avoiding integer overflow in ``min-max``
+  scaling, integer truncation of fractional ``mean``/``std`` values, and
+  truncation of the normalized output back to integers (floating-point
+  inputs keep their dtype).
 - ``ECG_CRNN`` and ``ECG_CRNN_v1`` build the attention that
   ``config.attn.name`` names, under whichever of its registered names,
   and read its settings under that name or under another name of the
