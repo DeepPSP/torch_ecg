@@ -59,11 +59,20 @@ on any machine:
 
 .. code-block:: python
 
-    model.save("ckpt_dir", train_config=..., model_config=config)
+    ckpt = model.save("ckpt", train_config=..., model_config=config)
+    # `ckpt` is a single `.safetensors` file, or a directory with the
+    # weights and the two configs if `safetensors_single_file=False`
 
     from torch_ecg.models import ECG_CRNN
-    model, train_config = ECG_CRNN.from_checkpoint("ckpt_dir")
-    preds = model.inference(sig)     # database-agnostic inference helpers
+    model, train_config = ECG_CRNN.from_checkpoint(ckpt)
+    out = model(sig)     # the forward pass, as before the model was saved
+
+``train_config`` is the configuration the model was trained with, from
+which the preprocessing steps are read.  Turning ``out`` into
+predictions (the R peaks of a record, its diagnoses, ...) is task
+specific: :meth:`~torch_ecg.models.ECG_CRNN.inference` raises
+``NotImplementedError``, and a model of one's own gives it, as the
+benchmarks do, for example ``benchmarks/train_unet_ludb/model.py``.
 
 Remote (pre-trained) checkpoints work the same way via
 ``from_remote(url, model_dir)``.  See the ``test_seq_lab_net`` /
