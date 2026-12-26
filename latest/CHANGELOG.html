@@ -675,6 +675,15 @@ not from 1 to <code class="docutils literal notranslate"><span class="pre">input
 greater number an assertion of PyTorch that did not say why. A keyword
 argument that it does not read raises <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code>, where it
 used to be passed over in silence.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normalize</span></code> of <code class="docutils literal notranslate"><span class="pre">torch_ecg.utils.utils_signal_t</span></code>, the one for
+tensors, converts an integer or boolean tensor to a floating-point
+dtype first, <code class="docutils literal notranslate"><span class="pre">torch.float32</span></code> or, for the dtypes of 32 and 64 bits,
+<code class="docutils literal notranslate"><span class="pre">torch.float64</span></code>, and gives a new tensor whatever <code class="docutils literal notranslate"><span class="pre">inplace</span></code> says.
+Such a tensor raised <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> or <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>, as
+did the <code class="docutils literal notranslate"><span class="pre">Normalize</span></code> preprocessor of <code class="docutils literal notranslate"><span class="pre">torch_ecg.preprocessors</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normalize</span></code> of <code class="docutils literal notranslate"><span class="pre">torch_ecg.utils.utils_signal_t</span></code> takes a scalar
+tensor for <cite>mean</cite> and for <cite>std</cite>, as its docstring says. Such a tensor
+raised <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> about the shape.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">GradCam</span></code> never returned a map, and raised on the models of this
 package: it indexed the activation of the target layer as if it had
 two spatial dimensions, and ran the top-level modules of the model

@@ -328,15 +328,15 @@ their progress on the console; the output is discarded here
  .. code-block:: none
 
     training set: 38 records, validation set: 10 records
-    best model: epoch 3, challenge_metric = 0.444
+    best model: epoch 1, challenge_metric = 0.457
     metrics of the best model on the validation split:
-      auroc             0.566
-      auprc             0.388
+      auroc             0.477
+      auprc             0.304
       accuracy          0.000
-      f_measure         0.184
-      f_beta_measure    0.228
-      g_beta_measure    0.111
-      challenge_metric  0.444
+      f_measure         0.204
+      f_beta_measure    0.258
+      g_beta_measure    0.113
+      challenge_metric  0.457
 
 
 
@@ -427,7 +427,7 @@ model directory holds the best model only.
 
  .. code-block:: none
 
-    checkpoint: BestModel_MultiLabelECG_CRNN_epoch3_12-26_03-06_metric_0.44.safetensors
+    checkpoint: BestModel_MultiLabelECG_CRNN_epoch1_12-26_05-28_metric_0.46.safetensors
     probabilities of shape (10, 26) for 10 validation records
 
 
@@ -486,7 +486,7 @@ threshold), and a red frame marks a statement of the reference labels.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 25.080 seconds)
+   **Total running time of the script:** (0 minutes 31.422 seconds)
 
 
 .. _sphx_glr_download_auto_examples_plot_train_tiny.py:
