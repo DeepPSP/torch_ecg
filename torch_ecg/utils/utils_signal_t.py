@@ -44,6 +44,18 @@ def normalize(
     ----------
     sig : torch.Tensor
         Signal to be normalized, assumed to have shape ``(..., n_leads, siglen)``.
+        An integer or boolean tensor is converted to a floating-point dtype
+        first, as ``normalize`` of ``torch_ecg.utils.utils_signal`` converts
+        an array: ``torch.float32``, or ``torch.float64`` for ``torch.int32``,
+        ``torch.int64``, ``torch.uint32`` and ``torch.uint64``, whose values
+        a ``torch.float32`` cannot all hold. The result is then a new tensor,
+        whatever `inplace` says.
+
+        .. versionchanged:: 0.0.34
+
+            An integer or boolean tensor used to raise ``RuntimeError``
+            with a message about casting the result.
+
     method : {"z-score", "min-max", "naive"}, default "z-score"
         Normalization method, case insensitive.
     mean : int or float or array_like, default 0.0
@@ -51,6 +63,14 @@ def normalize(
         or mean values for each lead of the normalized signal, if `method` is "z-score";
         mean values to be subtracted from the original signal, if `method` is "naive".
         Useless if `method` is "min-max".
+
+        .. versionchanged:: 0.0.34
+
+            A scalar tensor is accepted, for `mean` as for `std`, as the
+            table of the shapes says, and a gradient reaches it, as to a
+            tensor of any other shape. It used to raise ``ValueError``
+            about the shape.
+
     std : int or float or array_like, default 1.0
         Standard deviation of the normalized signal,
         or standard deviations for each lead of the normalized signal, if `method` is "z-score";
@@ -60,7 +80,8 @@ def normalize(
         If True, normalization will be done per channel, not strictly required per channel;
         if False, normalization will be done per sample, strictly required per sample.
     inplace : bool, default True
-        If True, normalization will be done inplace (on `sig`).
+        If True, normalization will be done inplace (on `sig`), unless
+        `sig` is an integer or boolean tensor, which is converted first.
 
     Returns
     -------
@@ -106,13 +127,29 @@ def normalize(
         "min-max",
     ], f"method `{method}` not supported, choose from 'z-score', 'naive', 'min-max'"
     ori_shape = sig.shape
-    if not inplace:
-        sig = sig.clone()
+    if sig.is_floating_point() or sig.is_complex():
+        if not inplace:
+            sig = sig.clone()
+    else:
+        # an integer or boolean tensor cannot hold the result in place: it is
+        # converted first, as `normalize` of `utils_signal` converts an array,
+        # and the result is a new tensor whatever `inplace` says.
+        # `torch.float32` holds an integer of a magnitude up to 2**24 exactly,
+        # so only the wider dtypes get `torch.float64`
+        if sig.dtype is torch.bool:
+            sig = sig.to(torch.float32)
+        else:
+            info = torch.iinfo(sig.dtype)
+            sig = sig.to(torch.float64 if max(info.max, -info.min) > 2**24 else torch.float32)
     n_leads, siglen = sig.shape[-2:]
     sig = sig.reshape((-1, n_leads, siglen))  # add batch dim if necessary
     bs = sig.shape[0]
     device = sig.device
     dtype = sig.dtype
+    if isinstance(std, torch.Tensor) and std.ndim == 0:
+        # a scalar tensor is a scalar, as the table of the shapes says, and
+        # it stays a tensor, so that a gradient reaches it
+        std = std.reshape(1, 1, 1).expand(sig.shape[0], 1, 1)
     if isinstance(std, (int, float)):
         assert std > 0, "standard deviation should be positive"
         _std = torch.full((sig.shape[0], 1, 1), std, dtype=dtype, device=device)
@@ -127,6 +164,8 @@ def normalize(
             _std = _std.view((-1, sig.shape[1], 1))
         else:
             raise ValueError(f"shape of `sig` = {sig.shape} and `std` = {_std.shape} mismatch")
+    if isinstance(mean, torch.Tensor) and mean.ndim == 0:
+        mean = mean.reshape(1, 1, 1).expand(sig.shape[0], 1, 1)
     if isinstance(mean, (int, float)):
         _mean = torch.full((sig.shape[0], 1, 1), mean, dtype=dtype, device=device)
     else:

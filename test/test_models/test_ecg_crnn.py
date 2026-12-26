@@ -222,6 +222,7 @@ def test_crnn_lstm_without_sequences():
                 assert rnn_output.shape == (inp.shape[0], 2 * hidden_size)
                 assert features.shape == rnn_output.shape
                 assert out.shape == (inp.shape[0], len(classes))
+                assert out.shape == model.compute_output_shape(inp.shape[-1], inp.shape[0])
                 # the classifier takes the output of the LSTM as it is
                 assert torch.equal(out, model.clf(features))  # type: ignore
                 clf_in_features = [module for module in model.clf if isinstance(module, torch.nn.Linear)][0].in_features
