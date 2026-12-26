@@ -32,8 +32,11 @@ class Resample(torch.nn.Module):
     NOTE
     ----
     One and only one of `fs` and `siglen` should be set.
-    If `fs` is set, `src_fs` should also be set.
-
+    To resample to another sampling frequency, set `fs`, the sampling frequency
+    of the source signal, together with `dst_fs`.
+    To resample to a fixed number of samples, set `siglen` alone.
+    This differs from the NumPy ``Resample``, where `fs` is the target
+    sampling frequency.
 
     TODO
     ----
