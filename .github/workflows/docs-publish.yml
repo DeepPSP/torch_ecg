@@ -30,8 +30,11 @@ permissions:
 # a single global group with `cancel-in-progress` let the docs build of any
 # PR cancel the builds of master/dev and of every other PR (all their
 # required "build" checks then report cancelled/failure).
+# The weekly scheduled build gets a group of its own. It does not publish,
+# and in the group of its ref it cancelled the build of a push to master
+# once, so that the pages of the new commit were not published at all.
 concurrency:
-  group: "pages-${{ github.ref }}"
+  group: "pages-${{ github.ref }}${{ github.event_name == 'schedule' && '-schedule' || '' }}"
   cancel-in-progress: true
 
 jobs:
