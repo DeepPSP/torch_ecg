@@ -53,9 +53,21 @@ deviation statistics; LUDB additionally provides
 
 .. code-block:: python
 
+    import numpy as np
     from torch_ecg.utils.utils_metrics import compute_wave_delineation_metrics
 
-    metrics = compute_wave_delineation_metrics(truth_masks, pred_masks, class_map, fs=500)
+    class_map = {"pwave": 1, "qrs": 2, "twave": 3}    # 0 is the background
+    fs = 500
+    # one mask per record, of shape (n_leads, n_samples)
+    truth_masks = [np.zeros((12, 5000), dtype=int) for _ in range(2)]
+    pred_masks = [np.zeros((12, 5000), dtype=int) for _ in range(2)]
+    for mask in truth_masks + pred_masks:    # one P, QRS and T wave per second, on every lead
+        for t in range(500, 5000, 1000):
+            mask[:, t - 40 : t + 40] = 1     # P wave
+            mask[:, t + 100 : t + 140] = 2   # QRS complex
+            mask[:, t + 300 : t + 440] = 3   # T wave
+    metrics = compute_wave_delineation_metrics(truth_masks, pred_masks, class_map, fs=fs)
+    # sensitivity, precision, F1 and onset/offset errors of the P waves, QRS complexes, T waves
 
 R-peak detection
 ----------------

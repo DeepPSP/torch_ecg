@@ -21,7 +21,9 @@ Anatomy of a trainer subclass
 
 .. code-block:: python
 
+    import torch
     from torch_ecg.components.trainer import BaseTrainer
+    from torch_ecg.databases.datasets.cinc2021 import CINC2021Dataset
 
     class CINC2021Trainer(BaseTrainer):
         __name__ = "CINC2021Trainer"
@@ -67,19 +69,34 @@ Start from a library ``TrainCfg``, adapt, inherit the rest:
     TrainCfg.monitor = "weighted_f1"     # early stopping + checkpoint selection
     TrainCfg.early_stopping = {"min_delta": 0.001, "patience": 10}
 
+The model
+---------
+
+The model takes the class list of the train config and its own config,
+which is handed to the trainer as well, so that the checkpoints keep it:
+
+.. code-block:: python
+
+    from torch_ecg.models import ECG_CRNN
+    from torch_ecg.model_configs import ECG_CRNN_CONFIG
+    from torch_ecg.cfg import DEFAULTS
+
+    ModelCfg = deepcopy(ECG_CRNN_CONFIG)
+    ModelCfg.cnn.name = "resnet_nature_comm_bottle_neck_se"
+    model = ECG_CRNN(classes=TrainCfg.classes, n_leads=12, config=ModelCfg)
+    device = DEFAULTS.device
+
 Construction and launch:
 
 .. code-block:: python
 
     trainer = CINC2021Trainer(
         model,
-        dataset_cls=CINC2021Dataset,
         model_config=ModelCfg,
         train_config=TrainCfg,
-        collate_fn=collate_fn,
         device=device,
     )
-    best = trainer.train()   # the best checkpoint dict; blocks until done
+    best = trainer.train()   # the state dict of the best model; blocks until done
 
 Provided by the base class
 --------------------------

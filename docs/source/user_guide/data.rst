@@ -15,10 +15,10 @@ loading; it never assumes the data is already present:
     from torch_ecg.databases import CPSC2018
 
     reader = CPSC2018("~/data/cpsc2018")
-    print(len(reader))          # 45 records
+    print(len(reader))          # 6877 records
     print(reader[0])            # 'A0001' -- records are addressed by name or index
     data = reader.load_data(0)  # float32 ndarray, shape (n_leads=12, n_samples)
-    ann = reader.load_ann(0)    # database-specific annotation structure
+    ann = reader.load_ann(0)    # database-specific: the labels of the record
 
 Readers expose a uniform surface (:meth:`~torch_ecg.databases.base._DataBase.get_absolute_path`,
 ``fs``, ``all_leads``, database metadata via ``database_info``) so that
@@ -69,18 +69,9 @@ few fields, and keep everything else at its tested default:
     config.model_dir = ...
     config.checkpoints = ...
 
-    ds = CPSC2021Dataset(config, task="qrs_detection", training=True, lazy=False)
-    dl = DataLoader(ds, batch_size=32, shuffle=True, collate_fn=collate_fn, num_workers=4)
-
-The dataset classes pre-load and slice the signals (``lazy=False``) and
-apply the configured leads/classes/segment length; ``collate_fn``
-handles the (signal, label) pairs.
-
-One-time offline preparation
-----------------------------
-
-Some databases derive per-segment files once, up front.  The pattern
-(idempotent -- re-runs are skipped):
+Some databases derive per-segment files once, up front, and their
+datasets read these files rather than the records: the preparation is
+done before the first training run (idempotent -- re-runs are skipped):
 
 .. code-block:: python
 
@@ -88,7 +79,14 @@ Some databases derive per-segment files once, up front.  The pattern
     ds.persistence()            # bandpass + slicing + RR sequences, one time only
     del ds
 
+A dataset pre-loads its data (``lazy=False``) and applies the
+configured leads/classes/segment length; ``collate_fn`` handles the
+(signal, label) pairs:
+
+.. code-block:: python
+
     ds = CPSC2021Dataset(config, task="qrs_detection", training=True, lazy=False)
+    dl = DataLoader(ds, batch_size=32, shuffle=True, collate_fn=collate_fn, num_workers=4)
 
 Train/validation splits follow the config's ratio and are deterministic
 given the seed.  See the ``train_hybrid_cpsc2021`` example for the full
