@@ -344,6 +344,13 @@ Fixed
   both views, not a plain ``dict``. The mish and swish blocks of the
   VGG and CPSC backbones have no ``kw_activation`` now, as their
   configs say.
+- ``CkptMixin.from_checkpoint`` raises ``ValueError`` and says why
+  when the checkpoint stores no train config, as one saved with a
+  ``train_config`` that is not a dict does: it raised an
+  ``AssertionError`` without a message, or said that the file may be
+  corrupted. An error of the model rebuilt from the stored model
+  config, as with a block that is not registered when loading, is
+  reported as one of the model, not of the file.
 
 `0.0.33 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.32...v0.0.33>`__ - 2026-10-11
 ----------------------------------------------------------------------------------------
