@@ -1182,6 +1182,66 @@ _SFT_EXTRA_TENSOR_PREFIX = "__extra__/"  # Tensor extras grouped under this pref
 _SFT_META_EXTRA_TENSOR_GROUPS = "__extra_tensor_groups__"  # JSON list of groups
 
 
+def _rebuild_from_stored_configs(
+    cls: type,
+    model_config: dict,
+    train_config: Any,
+    path: Path,
+) -> Tuple[nn.Module, CFG]:
+    """Rebuild a model of `cls` from the configs stored next to its weights, as :meth:`CkptMixin.from_checkpoint` does.
+
+    Parameters
+    ----------
+    cls : type
+        The class of the model, which rebuilds the model from
+        ``cls(config=model_config, classes=..., n_leads=...)``.
+    model_config : dict
+        The full model config stored with the weights.
+    train_config : Any
+        The train config stored with the weights, from which `classes` and
+        `n_leads` are read when it has them.
+    path : pathlib.Path
+        The checkpoint the configs were read from, for the messages.
+
+    Returns
+    -------
+    model : torch.nn.Module
+        The model, with the class of the checkpoint and without weights.
+    aux_config : CFG
+        The train config.
+
+    Raises
+    ------
+    ValueError
+        If `train_config` is not a dict: a checkpoint saved without a train
+        config may not say of which classes and how many leads the model is.
+    RuntimeError
+        If the constructor of the model fails, e.g. because the config names
+        a block that is not registered at the time of the loading.
+
+    """
+    if not isinstance(train_config, dict):
+        raise ValueError(
+            f"The checkpoint {path.name} stores no train config, so the model cannot be rebuilt from it: "
+            "the model was saved with a `train_config` that is not a dict. "
+            "Save it again with its train config, or load its weights into a model built by hand."
+        )
+    aux_config = CFG(train_config)
+    kwargs = dict(config=CFG(model_config))
+    if "classes" in aux_config:
+        kwargs["classes"] = aux_config["classes"]
+    if "n_leads" in aux_config:
+        kwargs["n_leads"] = aux_config["n_leads"]
+    try:
+        model = cls(**kwargs)
+    except Exception as e:
+        # an error of the model, not of the file: reported as what it is
+        raise RuntimeError(
+            f"Failed to rebuild the model from the model config stored in the checkpoint {path.name}: {type(e).__name__}: {e}"
+        ) from e
+    return model, aux_config  # type: ignore
+
+
 class CkptMixin(object):
     """Mixin class for loading from checkpoint class methods"""
 
@@ -1242,13 +1302,7 @@ class CkptMixin(object):
                 assert model_config_path.exists(), "model_config.json file not found"
                 train_config = json.loads(train_config_path.read_text())
                 model_config = json.loads(model_config_path.read_text())
-                aux_config = CFG(train_config)
-                kwargs = dict(config=CFG(model_config))
-                if "classes" in aux_config:
-                    kwargs["classes"] = aux_config["classes"]
-                if "n_leads" in aux_config:
-                    kwargs["n_leads"] = aux_config["n_leads"]
-                model = cls(**kwargs)
+                model, aux_config = _rebuild_from_stored_configs(cls, model_config, train_config, path)
                 model.load_state_dict(load_file(model_path, device="cpu"))  # type: ignore
                 model.to(_device)  # type: ignore
                 return model, aux_config  # type: ignore
@@ -1261,40 +1315,28 @@ class CkptMixin(object):
             try:
                 with safe_open(str(path), framework="pt", device="cpu") as f:  # type: ignore
                     meta = f.metadata() or {}
+                    state_dict = None
                     if _SFT_META_MODEL_CFG in meta and _SFT_META_TRAIN_CFG in meta:
                         model_config = json.loads(meta[_SFT_META_MODEL_CFG])
                         train_config = json.loads(meta[_SFT_META_TRAIN_CFG])
-                        aux_config = CFG(train_config)
-                        kwargs = dict(config=CFG(model_config))
-                        if "classes" in aux_config:
-                            kwargs["classes"] = aux_config["classes"]
-                        if "n_leads" in aux_config:
-                            kwargs["n_leads"] = aux_config["n_leads"]
-                        model = cls(**kwargs)
-
                         # load only model weights, and ignores extra tensors
-                        state_dict = {}
-                        for key in f.keys():
-                            if not key.startswith(_SFT_EXTRA_TENSOR_PREFIX):
-                                state_dict[key] = f.get_tensor(key)
-                        model.load_state_dict(state_dict, strict=True)  # type: ignore
-                        model.to(_device)  # type: ignore
-                        return model, aux_config  # type: ignore
-            except RuntimeError as e:
-                if "Error(s) in loading state_dict" in str(e):
-                    raise e
-                raise RuntimeError(
-                    "Failed to load the safetensors file. "
-                    "The file may be corrupted, or the version of safetensors is incompatible. "
-                    "Try updating safetensors to the latest version, or check the file integrity."
-                ) from e
+                        state_dict = {
+                            key: f.get_tensor(key) for key in f.keys() if not key.startswith(_SFT_EXTRA_TENSOR_PREFIX)
+                        }
             except Exception as e:
-                # failed to load the safetensors file
+                # failed to read the file, or its metadata
                 raise RuntimeError(
                     "Failed to load the safetensors file. "
                     "The file may be corrupted, or the version of safetensors is incompatible. "
                     "Try updating safetensors to the latest version, or check the file integrity."
                 ) from e
+            if state_dict is not None:
+                # the model is rebuilt outside the block above: an error of the model
+                # is not a failure to read the file, and is reported as what it is
+                model, aux_config = _rebuild_from_stored_configs(cls, model_config, train_config, path)
+                model.load_state_dict(state_dict, strict=True)  # type: ignore
+                model.to(_device)  # type: ignore
+                return model, aux_config  # type: ignore
 
         try:
             ckpt = torch.load(path, map_location=_device, weights_only=weights_only)
