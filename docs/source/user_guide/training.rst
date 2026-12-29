@@ -9,7 +9,9 @@ Overview
 :class:`~torch_ecg.components.trainer.BaseTrainer` implements the
 training loop (epochs, device handling, criterion setup, logging,
 early stopping, checkpoint retention); the subclass defines
-what is trained: the datasets, one optimization step, and the
+what is trained: where the batch dimension of the batches is, which
+fields its task adds to the required ones of the train config, the
+datasets, one optimization step, and the
 evaluation.  The
 complete reference implementation is
 `benchmarks/train_crnn_cinc2021/trainer.py
@@ -27,7 +29,14 @@ Anatomy of a trainer subclass
 
     class CINC2021Trainer(BaseTrainer):
         __name__ = "CINC2021Trainer"
-        _dataset_cls = CINC2021Dataset      # used by _setup_dataloaders
+
+        @property
+        def batch_dim(self):         # the batch dimension of the batches, 0 here
+            return 0
+
+        @property
+        def extra_required_train_config_fields(self):   # none beyond those of the base class
+            return []
 
         def _setup_dataloaders(self, train_dataset=None, val_dataset=None):
             if train_dataset is None:
@@ -92,6 +101,7 @@ Construction and launch:
 
     trainer = CINC2021Trainer(
         model,
+        dataset_cls=CINC2021Dataset,
         model_config=ModelCfg,
         train_config=TrainCfg,
         device=device,
