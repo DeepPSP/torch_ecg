@@ -10,7 +10,8 @@ tested, without network.  The examples that need a database run under
 put it.  The examples that cannot run (signatures, a full training) are
 listed below with the reason.  Every example, run or not, is checked for the
 names of the package it refers to, and for the names it uses that no example
-of its page defines.
+of its page defines.  An example that is not run has, in addition, its calls
+to what the examples before it defined checked against their signatures.
 """
 
 import ast
@@ -153,14 +154,43 @@ def _databases_of(page):
     return sorted({(written, where) for (page_, _), (written, where) in _NEEDS_DB.items() if page_ == page})
 
 
-# runs the examples in order, in one namespace, and writes the outcome of each one to a file
+# runs the examples in order, in one namespace, and writes the outcome of each one to a file;
+# an example that is not run has its calls to the names of the namespace checked against their signatures
 _RUNNER = """
-import json, sys, traceback
+import ast, inspect, json, sys, traceback
+
+def calls_that_do_not_bind(code, line, namespace):
+    problems = []
+    for node in ast.walk(ast.parse(code)):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
+            continue
+        function = namespace.get(node.func.id)
+        if not callable(function) or inspect.isbuiltin(function):
+            continue
+        try:
+            signature = inspect.signature(function)
+        except (TypeError, ValueError):
+            continue
+        keywords = [keyword.arg for keyword in node.keywords]
+        if None in keywords:
+            continue  # a dictionary is unpacked into the call
+        try:
+            signature.bind(*[None] * len(node.args), **dict.fromkeys(keywords))
+        except TypeError as error:
+            problems.append("line %d: `%s(...)`: %s" % (line + node.lineno - 1, node.func.id, error))
+    return problems
+
 with open(sys.argv[1]) as f:
     examples = json.load(f)
 namespace = {"__name__": "doc_example"}
 outcome = []
-for line, code in examples:
+for line, code, run in examples:
+    if not run:
+        try:
+            outcome.append({"line": line, "status": "checked", "problems": calls_that_do_not_bind(code, line, namespace)})
+        except SyntaxError:
+            pass  # a signature, or a session with its outputs
+        continue
     try:
         exec(compile(code, "<example at line %d>" % line, "exec"), namespace)
     except BaseException as error:
@@ -182,8 +212,29 @@ with open(sys.argv[2], "w") as f:
 """
 
 
-def _run_examples(examples, workdir, with_databases=False, timeout=300):
-    """Run examples ``(line, code)`` in order in a fresh interpreter; the first failure as a text, or ``None``.
+def _plan(page, with_databases=False):
+    """The examples of a page in order, each with whether it is run.
+
+    An example that is not run, as one that needs a database while the databases are not tested,
+    has its calls checked instead.
+    """
+    return [
+        (line, code, how is None or (how == "db" and with_databases))
+        for (line, code), how in zip(_BLOCKS[page], _handling(page))
+    ]
+
+
+def _is_python(code):
+    """Whether an example can be parsed as Python."""
+    try:
+        ast.parse(code)
+    except SyntaxError:
+        return False
+    return True
+
+
+def _run_examples(plan, workdir, with_databases=False, timeout=300):
+    """Run the examples of a plan in order in a fresh interpreter; the first failure as a text, or ``None``.
 
     The interpreter starts in `workdir`, with its home, cache and configuration directories under it.
     """
@@ -191,7 +242,7 @@ def _run_examples(examples, workdir, with_databases=False, timeout=300):
     for directory in (home, cache, config):
         directory.mkdir(parents=True, exist_ok=True)
     given, outcome = workdir / "examples.json", workdir / "outcome.json"
-    given.write_text(json.dumps(examples))
+    given.write_text(json.dumps(plan))
     # the coverage of the subprocesses is not collected, and its environment would start one
     env = {k: v for k, v in os.environ.items() if not k.startswith("COV_CORE_")}
     # with another HOME, the interpreter of the subprocess does not see the user site-packages
@@ -216,12 +267,16 @@ def _run_examples(examples, workdir, with_databases=False, timeout=300):
         return f"the examples did not finish within {timeout} s"
     if not outcome.exists():
         return f"the interpreter exited with the status {process.returncode} before the end\n{process.stderr[-2000:]}"
-    for result in json.loads(outcome.read_text()):
+    results = json.loads(outcome.read_text())
+    for result in results:
         if result["status"] == "failed":
             failure = f"the statement at line {result['statement']} failed\n{result['error']}"
             if result["where"]:
                 failure += f"\nraised at {result['where']}"
             return f"{failure}\n{process.stderr[-2000:]}" if process.stderr.strip() else failure
+    problems = [problem for result in results if result["status"] == "checked" for problem in result["problems"]]
+    if problems:
+        return "an example that is not run calls in a way its signature refuses:\n" + "\n".join(problems)
     return None
 
 
@@ -345,11 +400,14 @@ def test_docs_examples_are_consistent(page):
 
 @pytest.mark.parametrize("page", _PAGES)
 def test_docs_examples_run(page, tmp_path):
-    """The examples of a page run as written, those that need a database left out."""
-    examples = [block for block, how in zip(_BLOCKS[page], _handling(page)) if how is None]
-    if not examples:
+    """The examples of a page run as written; of those left out, the calls fit their signatures.
+
+    Left out are the examples that need a database, and those listed as not runnable.
+    """
+    plan = _plan(page)
+    if not any(run for _, _, run in plan) and not any(_is_python(code) for _, code, run in plan if not run):
         pytest.skip("every example of the page needs a database, or is listed as not runnable")
-    failure = _run_examples(examples, tmp_path)
+    failure = _run_examples(plan, tmp_path)
     assert failure is None, failure
 
 
@@ -366,6 +424,5 @@ def test_docs_examples_with_databases(page, tmp_path):
         link = (tmp_path / "home" if written.startswith("~") else tmp_path) / written.lstrip("~/")
         link.parent.mkdir(parents=True, exist_ok=True)
         link.symlink_to(_CWD / where, target_is_directory=True)
-    examples = [block for block, how in zip(_BLOCKS[page], _handling(page)) if how in (None, "db")]
-    failure = _run_examples(examples, tmp_path, with_databases=True, timeout=900)
+    failure = _run_examples(_plan(page, with_databases=True), tmp_path, with_databases=True, timeout=900)
     assert failure is None, failure
