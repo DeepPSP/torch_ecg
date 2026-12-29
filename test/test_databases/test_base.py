@@ -1,5 +1,6 @@
 """ """
 
+import sys
 import types
 import warnings
 from pathlib import Path
@@ -292,14 +293,14 @@ def test_cinc_readers_keep_db_dir_resolved(monkeypatch, tmp_path):
     raised `FileNotFoundError`.  Without `db_dir`, both readers raised
     `TypeError` instead of falling back to the default storage path.
     """
-    import torch_ecg.databases.base as tb
     from torch_ecg.databases import CINC2020, CINC2021
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.chdir(tmp_path)
     default = tmp_path / "default"
-    monkeypatch.setattr(tb, "_DATA_CACHE", default)
+    # `_DATA_CACHE` is read in `torch_ecg.databases.base`, which the file imports from at its top
+    monkeypatch.setattr(sys.modules["torch_ecg.databases.base"], "_DATA_CACHE", default)
 
     def make(reader_cls, **kwargs):
         with warnings.catch_warnings():
