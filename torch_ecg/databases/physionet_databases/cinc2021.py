@@ -318,7 +318,8 @@ class CINC2021(PhysioNetDataBase):
         # currently for simplicity, exceptional records would be ignored
         # fmt: on
 
-        self.db_dir_base = Path(db_dir)
+        # `self.db_dir` is `db_dir` with `~` expanded and resolved, or the default storage path
+        self.db_dir_base = Path(self.db_dir)
         self._all_records = None
         self.__all_records = None
         self._stats = pd.DataFrame()

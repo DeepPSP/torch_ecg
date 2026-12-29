@@ -281,3 +281,36 @@ def test_download_without_awscli_stays_on_s3(monkeypatch, tmp_path):
     monkeypatch.setattr(tb, "wfdb_get_version", lambda db_name: "1.0.0")
     reader.download()
     assert calls == [reader.s3_url]
+
+
+def test_cinc_readers_keep_db_dir_resolved(monkeypatch, tmp_path):
+    """The readers of CinC 2020 and 2021 keep `db_dir` as the base class resolved it.
+
+    `db_dir_base` was built from `db_dir` as it was given.  With `~`, or a
+    relative path, the record lists, the statistics and the split files went
+    somewhere else than the records, and listing the records of CinC 2021
+    raised `FileNotFoundError`.  Without `db_dir`, both readers raised
+    `TypeError` instead of falling back to the default storage path.
+    """
+    import torch_ecg.databases.base as tb
+    from torch_ecg.databases import CINC2020, CINC2021
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    default = tmp_path / "default"
+    monkeypatch.setattr(tb, "_DATA_CACHE", default)
+
+    def make(reader_cls, **kwargs):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            return reader_cls(working_dir=tmp_path / "working", verbose=0, **kwargs)
+
+    for reader_cls, db_name in ((CINC2020, "challenge-2020"), (CINC2021, "challenge-2021")):
+        for db_dir, expected in (
+            ("~/data/db", tmp_path / "data" / "db"),
+            ("relative/db", tmp_path / "relative" / "db"),
+            (None, default / db_name),
+        ):
+            reader = make(reader_cls, db_dir=db_dir)
+            assert reader.db_dir == reader.db_dir_base == expected.resolve(), (reader_cls.__name__, db_dir)
