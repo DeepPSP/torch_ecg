@@ -14,32 +14,18 @@ Versioning <https://semver.org/spec/v2.0.0.html>`__.
 Added
 ~~~~~
 
-- ``Transformer`` takes ``norm_first``, the place of the layer
-  normalization: after each residual addition by default (post-LN),
-  which trains steadily with a learning rate warm-up, or before the
-  attention and the feed-forward layer, with a final layer normalization
-  (pre-LN), which trains without one.
+- Add ``norm_first`` to ``Transformer``: the layer normalization
+  after each residual addition by default (post-LN), or before the
+  attention and the feed-forward layer, with a final layer
+  normalization (pre-LN), which trains without a learning rate warm-up.
 - Add a pure-Python ``boto3`` downloader for ``s3://`` URLs, used by
   ``http_get`` when the AWS CLI is not installed.
-- Add a user guide (reading databases, preprocessing and augmentation,
-  models, training, evaluation) and a concepts section (data
-  representation, the configuration system, the trainer, model
-  assembly) to the documentation, and write the tutorial.
-- Add three how-to guides (a custom loss, an augmenter, and a reader
-  for a database of one's own) and a glossary to the documentation.
-- Add an executable examples gallery (sphinx-gallery) to the
-  documentation: reading and plotting ECG records, preprocessing,
-  augmentation, datasets, models, and a small training run, executed on
-  the bundled sample data at documentation build time.
-- Add versioned documentation: the site builds ``latest`` and every
-  release listed in ``docs/versions.yaml`` (from 0.0.33 on), with a
-  version switcher in the pages and a banner on the pages that are not
-  of the latest release; the pages keep their addresses of the previous
-  layout (``<page>.html`` at the root of the site) as redirects to
-  ``latest/``, and the addresses that resolve to nothing get a page of
-  their own.
-- ``CINC2018.plot_ann`` plots the arousals: a band across the hypnogram
-  for each of them, coloured by its type, with a legend.
+- Add a user guide, a concepts section, a tutorial, how-to guides and
+  a glossary to the documentation, and an executable examples gallery
+  built on the bundled sample data; the site is versioned, with a
+  switcher between ``latest`` and the releases from 0.0.33 on.
+- Add the arousals to ``CINC2018.plot_ann``: a band across the
+  hypnogram for each of them, coloured by its type, with a legend.
 - Add ``CFG.todict()``, the config as a plain ``dict``, the nested
   configs included; a library that takes plain data, ``yaml.safe_dump``
   for one, accepts it and refuses a ``CFG``.
@@ -47,317 +33,197 @@ Added
 Changed
 ~~~~~~~
 
-- ``MITDB.load_ann`` and ``load_rhythm_ann`` number the rhythm types of
-  a mask by the ``rhythm_types`` they are given, instead of by
-  ``rhythm_types`` of the reader; with the default ``rhythm_types``
-  the mask is unchanged. The RR sequences of the ``rr_lstm`` task of
-  ``MITDBDataset`` follow suit: those computed before have to be
-  computed again (``force_recompute=True``).
-- Rewrite all eight contest examples under ``benchmarks/`` on the
-  modern ``torch_ecg`` APIs, runnable as
-  ``python -m benchmarks.train_*.train`` with a ``--smoke`` debug
-  mode; ``test/test_pipelines`` becomes thin wrappers over them.
+- ``MITDB.load_ann`` and ``load_rhythm_ann`` number the rhythm types
+  of a mask by the ``rhythm_types`` they are given, not those of the
+  reader; the RR sequences of the ``rr_lstm`` task of ``MITDBDataset``
+  stored before have to be computed again with ``force_recompute=True``.
+- Rewrite the contest examples under ``benchmarks/`` on the current
+  APIs, runnable as ``python -m benchmarks.train_*.train``, with a
+  ``--smoke`` debug mode.
 - Drop support for Python 3.10 (end-of-life since 2026-10):
-  ``requires-python >= 3.11``, and the CI matrix becomes
-  ``3.11 / 3.12 / 3.13 / 3.14 / 3.15``.
+  ``requires-python >= 3.11``.
 - Remove the upper bound on ``pandas`` (``pandas >= 2.2.2``).
 - ``import torch_ecg`` no longer imports ``biosppy`` and
-  ``matplotlib``: the biosppy-based R-peak detectors,
-  ``filter_signal`` and the ``ecg_plot`` plotting stack import them at
-  first use.
-- Import-time side effects removed (import purity): the AHA aux-data
-  module no longer leaves ``future.no_silent_downcasting`` flipped in
-  the process-global pandas options (saved and restored around the
-  table parsing); ``DEFAULTS.device`` is detected lazily on first
-  access instead of probing the CUDA driver at import (matters for
-  Python 3.14+ multiprocessing workers, which re-import the package,
-  and freezes the device before ``CUDA_VISIBLE_DEVICES`` can be set);
-  the ``TrainCfg`` modules of the 6 datasets no longer create their
-  log/checkpoint/model directories at import -- every consumer
-  (trainer, loggers, ``CkptMixin.save``, ``http_get``) creates them on
-  demand.
-- CI: the documentation job builds on Python 3.14, and the
-  ``test-ppl``, ``test-models`` and ``test-databases`` workflows are
-  retired in favor of the ``run-pytest`` lanes.
-- GitHub releases take the matching changelog section as the body of
-  the release notes, with GitHub's "What's Changed" list appended.
-- GitHub releases now carry the **sdist** as an asset (numpy-style: source
-  on GitHub, wheels stay on PyPI); previously releases attached no files.
-- The legacy-checkpoint test asset of ``test_seq_lab_net`` moved from
-  Google Drive to this repository's release assets (``test-assets-v1``):
-  gdrive quota errors made the test flaky (``gdown`` failures escape
-  as-is instead of the expected ``RuntimeError``).
+  ``matplotlib``: the biosppy-based R-peak detectors, ``filter_signal``
+  and the ``ecg_plot`` plotting stack import them at first use.
+- Remove the import-time side effects: ``DEFAULTS.device`` is detected
+  on first access instead of probing the CUDA driver at import, the
+  AHA aux data parsing no longer flips a pandas option, and the
+  ``TrainCfg`` modules no longer create their directories at import.
 
 Deprecated
 ~~~~~~~~~~
 
-- ``AttentionWithContext``: it does not attend over the time steps (the
-  sum runs over the channels, ``mask`` is ignored, and the normalized
-  weights are not used). Use ``AttentivePooling`` instead. The class
-  raises a ``DeprecationWarning``, and will be removed in a future
-  release.
+- ``AttentionWithContext`` does not attend over the time steps:
+  ``mask`` is ignored and the normalized weights are not used.  Use
+  ``AttentivePooling`` instead; the class raises a
+  ``DeprecationWarning`` and will be removed in a future release.
 
 Removed
 ~~~~~~~
 
-- Remove ``torch_ecg.utils.rdheader``, a copy of ``wfdb.rdheader`` that
-  followed the private parsers of wfdb by hand and broke with wfdb 6.2;
-  call ``wfdb.rdheader`` instead, which takes a ``pathlib.Path`` as
-  well, with the name of the record without the ``.hea`` suffix.
+- Remove ``torch_ecg.utils.rdheader``, which broke with wfdb 6.2;
+  call ``wfdb.rdheader`` instead, which also takes a ``pathlib.Path``,
+  with the name of the record without the ``.hea`` suffix.
 - Remove ``ECG_YOLO_CONFIG``: the package has no detection model, so
   nothing could build it.
-- Remove the settings of the shipped model configs that no model read:
-  the copies, at the top level of the backbones, of settings the
-  backbones take from their blocks (``kernel_initializer``, ``bias``,
-  ``activation``, ``kw_activation``, ``increase_channels_method``,
-  ``ordering``, ``depth_multiplier``, ``groups``, ``expansion``), the
-  ``dilation`` of the VGG blocks, which have none, the ``num_skip`` and
-  ``increase_channels_at`` of the Stanford blocks, which no model read
-  either, and the ``global_pool_size`` of the CRF head, which has no
-  global pooling. The models are unchanged.
+- Remove the settings of the shipped model configs that no model read,
+  as the copies, at the top level of the backbones, of settings the
+  backbones take from their blocks; the models are unchanged.
 - Remove ``FeatureExtractor`` and ``ModelOutputs`` from
-  ``torch_ecg.models.grad_cam``: they served the way ``GradCam`` used to
-  run the modules of a model, nothing in the package used them, and
+  ``torch_ecg.models.grad_cam``: nothing in the package used them, and
   ``__all__`` did not list them.
 
 Fixed
 ~~~~~
 
-- ``torch_ecg.utils.utils_signal.normalize`` now promotes integer (and
-  boolean) inputs to a floating-point dtype before computing statistics
-  and returning the result, avoiding integer overflow in ``min-max``
-  scaling, integer truncation of fractional ``mean``/``std`` values, and
-  truncation of the normalized output back to integers (floating-point
-  inputs keep their dtype).
-- ``ECG_CRNN`` and ``ECG_CRNN_v1`` build the attention that
-  ``config.attn.name`` names, under whichever of its registered names,
-  and read its settings under that name or under another name of the
-  same attention. With the default config, 15 of the 20 registered names
-  raised ``KeyError``, as the config gives no settings under them; with
-  the settings copied under each name, ``cbam`` and ``attentive_pooling``
-  were among the nine that still raised, and so was an attention of
-  one's own. A name that names no registered attention built the
-  attention whose name it contains, and raises ``NotImplementedError``
-  now, with the nearest registered name if it is a misspelling.
-  ``attentive_pooling`` pools over the time steps, so it is followed by
-  no global pooling, with a warning if the config asks for one.
+- Fix the attention of ``ECG_CRNN`` and ``ECG_CRNN_v1``: the one that
+  ``config.attn.name`` names is built under whichever of its
+  registered names, and its settings are read under any of them; with
+  the default config, most of the registered names raised ``KeyError``.
+  A name that names no registered attention raises ``NotImplementedError``.
+- ``attentive_pooling`` pools over the time steps, so it is followed
+  by no global pooling, with a warning if the config asks for one.
 - ``ECG_CRNN_v1.compute_output_shape`` gives the shape of the output,
   which it did not with ``self_attention`` or ``transformer`` and no
   global pooling, nor with ``rnn.name = "linear"``, nor with
   ``rnn.lstm.retseq`` False.
-- ``Transformer`` raises ``ValueError`` for a number of heads that is
-  not from 1 to ``input_size``: 0 gave ``ZeroDivisionError``, and a
-  greater number an assertion of PyTorch that did not say why. A keyword
-  argument that it does not read raises ``RuntimeWarning``, where it
-  used to be passed over in silence.
-- ``normalize`` of ``torch_ecg.utils.utils_signal_t``, the one for
-  tensors, converts an integer or boolean tensor to a floating-point
-  dtype first, ``torch.float32`` or, for the dtypes of 32 and 64 bits,
-  ``torch.float64``, and gives a new tensor whatever ``inplace`` says.
-  Such a tensor raised ``RuntimeError`` or ``NotImplementedError``, as
-  did the ``Normalize`` preprocessor of ``torch_ecg.preprocessors``.
-- ``normalize`` of ``torch_ecg.utils.utils_signal_t`` takes a scalar
-  tensor for `mean` and for `std`, as its docstring says. Such a tensor
-  raised ``ValueError`` about the shape.
-- ``GradCam`` never returned a map, and raised on the models of this
-  package: it indexed the activation of the target layer as if it had
-  two spatial dimensions, and ran the top-level modules of the model
-  one after the other. It returns the map of a class now, for a batch
-  and for several target layers, as pytorch-grad-cam computes it: cut
-  at 0, scaled to run from 0 to 1 and resampled to the length of the
-  signal. The model is run by its own ``forward``, and a model that
-  labels the signal is read too. The map is resampled by linear
-  interpolation, where the reference implementation uses a spline.
-- ``AugmenterManager.from_config`` and ``PreprocManager.from_config``,
-  in ``torch_ecg.preprocessors`` as in ``torch_ecg._preprocessors``,
-  raise ``RuntimeWarning`` for a key that is a misspelling of the name
-  of a registered augmenter or preprocessor, and name the name it is
-  closest to: such a key is one character away from a name, or the
-  same name in another case or with other underscores. It used to be
-  passed over in silence, which left the augmenter or the preprocessor
-  out of the training. The other keys are passed over as before, for
-  the configuration can be the whole training configuration.
-- The same three methods read the other values of a key that names an
-  augmenter or a preprocessor the same way: ``False`` or ``None``
-  leaves it out, ``True`` gives it its default settings, and any other
-  value raises ``TypeError``, naming the key and its value.
-  ``AugmenterManager.from_config`` and ``PreprocManager.from_config``
-  in ``torch_ecg.preprocessors`` used to take ``None`` for ``True``,
-  which raised on the ``bandpass = None`` of the training
-  configurations of CINC2020 and CINC2021, and used to give the default
-  settings for a number or a string without a word. In
-  ``torch_ecg._preprocessors``, ``True`` used to build no preprocessor.
-- ``SHHS.get_subject_id`` drops a check of the visit of the record
-  that never raised: the number of the visit is an ``int``, and was
-  compared with a string. The id of a record of the second visit is
-  made as before, from the visit and the nsrrid, as its docstring
-  says.
-- The challenge score of ``CPSC2021`` takes an episode of AF that
-  lasts to the end of the record: ``ue_calculate`` raised
-  ``IndexError`` for an endpoint at ``len_sig``, where the reference
-  annotations end such an episode, and ``score`` took the record for a
-  paroxysmal AF instead of a persistent one. This differs from the
-  official scoring code, as the docstrings of the two functions say.
-- ``CPSC2021`` and ``CINC2021`` read the stats and the list of the
-  records of each diagnosis that they keep in the folder of the
-  database as they were, whatever records the folder had: a record
-  added later was missing from them, and a record taken out stayed in
-  them. Both are made again when their records are not the records of
-  the folder. ``CPSC2021`` lists the records in one order, by subject
-  then by record, where the list had two. A ``CINC2021`` reader built
-  with ``subsample`` no longer keeps its own stats and list, which
-  cover the subsample alone, in the folder.
-- ``RefInfo`` of ``CPSC2021`` raises ``ValueError``, naming the
-  record, for a record whose header names none of the classes of the
-  challenge; the official scoring code returns ``-1`` there, and the
-  caller fails with ``TypeError``.
-- A ``CPSC2019`` reader built with ``subsample`` no longer writes the
-  records of its subsample into ``records.json``, which lists the
-  records of the folder.
-- ``CPSC2018.get_subject_info`` ignored its ``items`` argument and
-  always returned age and sex; it now returns the requested items, and
-  leaves out the ones it does not have.
-- The ``af_event`` task of ``MITDBDataset`` took AFL for AFIB: the
-  stored rhythm mask numbers the rhythm classes of its config, while
-  the dataset binarized the mask with the numbers of the database
-  reader.
-- ``BidirectionalLSTM`` and ``StackedLSTM`` return the final hidden
-  state of each direction of the last layer when
-  ``return_sequences`` is False. For a bidirectional LSTM, the
-  backward half of the output was the state after the last time step
-  only; the output of a unidirectional LSTM is unchanged. A model with
-  a bidirectional LSTM and ``retseq=False`` trained before
+- Fix ``BidirectionalLSTM`` and ``StackedLSTM``: with
+  ``return_sequences`` False, they return the final hidden state of
+  each direction of the last layer; the backward half of the output of
+  a bidirectional LSTM was the state after the last time step only.
+- A model with a bidirectional LSTM and ``retseq=False`` trained before
   (``ATI_CNN_CONFIG`` is one) gives other outputs now, and has to be
-  trained again. A ``PackedSequence`` input is accepted now, instead
-  of raising ``TypeError`` with ``return_sequences`` False, or with
-  dropout between the layers of ``StackedLSTM``, and ``StackedLSTM``
-  raises ``ValueError`` for an empty ``hidden_sizes``.
-- ``CRF`` decodes a batch of sequences of different lengths: with a
+  trained again.
+- Fix ``CRF`` on a batch of sequences of different lengths: with a
   ``mask`` that ends them at different time steps, the decoder raised
-  ``ValueError``. The time steps after the end of a sequence are all
+  ``ValueError``.  The time steps after the end of a sequence are all
   zero in its output.
-- ``ATI_CNN_CONFIG`` sets the dropout between its LSTM layers under
-  ``rnn.lstm.dropouts``, the key the models read; ``rnn.lstm.dropout``
-  was read by nothing. The value is the same, so the model is the same.
-- ``len`` of a database reader lists the records when they were not
-  listed yet, instead of returning 0.
-- Follow the CPSC challenge websites to their new addresses
-  (``https://www.pastconf.com/icbeb/``) in the readers and the
-  READMEs. ``CPSC2018`` downloads its labels from there; the
-  archives of its training set are still missing at the links of
-  the website.
-- Fix NaN gradients of ``AsymmetricLoss`` with ``gamma_neg`` or
-  ``gamma_pos`` below 1: the focusing factor and its gradient are 0
-  where their base is 0 (a negative label with ``p <= prob_margin``,
-  a positive label with ``p == 1``), where the term of the loss
-  vanishes anyway.
-- Fix ``AsymmetricLoss`` with ``implementation="deep-psp"``: the
-  focusing factor of the negative term used the unshifted probability
-  instead of ``max(p - prob_margin, 0)``, and with
-  ``disable_torch_grad_focal_loss=True`` the focal weights were
+- Fix ``Transformer`` for a number of heads that is not from 1 to
+  ``input_size``, which gave ``ZeroDivisionError`` for 0: it raises
+  ``ValueError``.  A keyword argument that it does not read raises
+  ``RuntimeWarning``, where it used to be passed over in silence.
+- Fix ``SelfAttention`` raising ``KeyError`` when ``kdim`` or ``vdim``
+  is given and differs from ``embed_dim``: the value is replaced by
+  ``embed_dim`` with a ``RuntimeWarning``, as the warning says.
+- Fix ``Conv_Bn_Activation``, which did not keep the length of its
+  input with the "same" padding and ``stride`` 1 for even kernel sizes:
+  it was one sample longer with an even dilation, and one sample
+  shorter with the ordering ``"c"``.
+- Fix ``DownSample``: ``padding`` pads the input of the ``"lp"`` mode,
+  as of the other modes, so that the pooled values are no longer shifted;
+  ``compute_output_shape`` of the ``"conv"`` mode no longer counts
+  the padding it does not use; ``norm`` accepts a normalization layer.
+- Fix ``kernel_initializer`` of the squeeze-and-excitation block (the
+  attention ``se`` of ``ECG_CRNN``, ``ECG_SEQ_LAB_NET`` and the RR LSTM
+  models) and of ``clf`` of ``ECG_CRNN`` and ``ECG_SEQ_LAB_NET``, which
+  never reached the layers.
+- Fix ``GradCam``, which never returned a map and raised on the models
+  of this package: it returns the map of a class now, for a batch and
+  for several target layers, running the model by its own ``forward``,
+  as pytorch-grad-cam computes it.
+- Fix ``AsymmetricLoss``: NaN gradients with ``gamma_neg`` or
+  ``gamma_pos`` below 1; with ``implementation="deep-psp"``, the
+  focusing factor of the negative term ignored ``prob_margin``, and
+  with ``disable_torch_grad_focal_loss=True`` the focal weights were
   missing from the gradients.
-- ``import torch_ecg`` no longer fails when no home directory can be
+- Fix ``normalize``, of ``torch_ecg.utils.utils_signal`` as of
+  ``torch_ecg.utils.utils_signal_t``, for integer and boolean inputs:
+  they are converted to a floating-point dtype first, where a tensor
+  used to raise and arrays got integer overflow in ``min-max`` scaling
+  and truncated ``mean``, ``std`` and output.
+- Fix ``normalize`` of ``torch_ecg.utils.utils_signal_t`` for a scalar
+  tensor given as ``mean`` or ``std``, which raised ``ValueError``
+  about the shape.
+- Fix ``AugmenterManager.from_config`` and ``PreprocManager.from_config``,
+  in ``torch_ecg.preprocessors`` as in ``torch_ecg._preprocessors``: a
+  key that is a misspelling of the name of an augmenter or a
+  preprocessor raises ``RuntimeWarning``, naming the closest; such a
+  key used to leave the augmenter or the preprocessor out, in silence.
+- Fix the values that the same methods take for such a key: ``False``
+  or ``None`` leaves it out, ``True`` gives its defaults, anything else
+  raises ``TypeError``; ``torch_ecg.preprocessors`` used to take
+  ``None`` for ``True``, which raised on the ``bandpass = None`` of the
+  train configs of CinC 2020 and 2021.
+- Fix ``CFG``, whose key and attribute views came apart when items came
+  or went: ``del``, ``clear``, ``popitem``, ``setdefault`` and ``|=``
+  act on both now (``del config.key`` used to leave the key), and
+  ``copy()`` and ``|`` return a ``CFG``, not a plain ``dict``.
+- Fix ``import torch_ecg`` failing when no home directory can be
   determined (``HOME`` unset for a UID without a ``/etc/passwd``
-  entry, as in minimal container images or on HPC nodes). The cache
-  directory is resolved from ``TORCH_ECG_CACHE_DIR``,
+  entry): the cache directory is resolved from ``TORCH_ECG_CACHE_DIR``,
   ``XDG_CACHE_HOME``, ``~/.cache``, or a private temporary directory,
   with one ``RuntimeWarning`` when a fallback directory is selected.
-- Fix ``CkptMixin.save`` storing only the model's inner config (a
-  regression in 0.0.32), which broke ``from_checkpoint`` for models
-  whose ``__init__`` reads the outer config (e.g. ``config.classes``):
-  it takes a ``model_config`` parameter, and
-  ``BaseTrainer.save_checkpoint`` passes the trainer's ``model_config``.
-- ``make_safe_globals`` emits a ``RuntimeWarning`` listing the config
-  fields it drops, which used to vanish silently.
-- Fix the ``append`` and ``prepend`` modes of ``add_docstring``: the
-  two parts could end up with different indentation, depending on
-  the Python version and on whether a part is a plain string or the
-  ``__doc__`` of another object, so that ``sphinx.ext.napoleon`` did
-  not recognise the sections of the joined docstrings.
-- Work around a ``TypeError`` of ``Annotation.get_contained_labels``
-  in wfdb 4.3.1 and older under pandas >= 3, which broke
-  ``rdann(..., summarize_labels=True)`` on the annotation objects
-  returned by the readers.
-- ``PhysioNetDataBase.version`` infers the latest version from the
-  ``s3://physionet-open`` bucket layout, and no longer falls back to
-  "1.0.0" when the PhysioNet website is unreachable (an outdated
-  version can have a file layout the reader cannot parse).
-- The ``url_`` HEAD probe of the static zip URL has a timeout and
-  falls back to the ``get-zip`` endpoint on request errors (it used
-  to hang for minutes).
-- cinc2021 ``_aggregate_stats``: fix ``KeyError: 'diagnosis'`` when no
-  cached stats file exists.
-- cpsc2020 ``compute_metrics``: fix the per-record counters printed
-  uninitialized in verbose mode.
+- Fix two races in the one-time ``database_citation.csv`` migration
+  that crashed the import when several processes imported the package
+  concurrently: the cache is written atomically, and the temp file
+  of its rename carries the process id in its name.
+- Remove the deprecation warnings raised at import time and when
+  building the shipped model configurations; the built models are
+  unchanged.
+- Fix ``CkptMixin.save``, which stored only the inner config of the
+  model (a regression in 0.0.32) and broke ``from_checkpoint`` for
+  models whose ``__init__`` reads the outer config; it takes a
+  ``model_config`` parameter, which ``BaseTrainer.save_checkpoint``
+  passes.
+- Fix the errors of ``CkptMixin.from_checkpoint``: a checkpoint that
+  stores no train config raises ``ValueError`` and says why, where it
+  raised ``AssertionError`` without a message or said that the file
+  may be corrupted; an error of the model it rebuilds is reported as
+  one of the model, not of the file.
+- Fix ``len`` of a database reader, which lists the records when they
+  were not listed yet, instead of returning 0.
+- Fix the ``af_event`` task of ``MITDBDataset``, which took AFL for
+  AFIB: the stored rhythm mask numbers the rhythm classes of its
+  config, while the dataset binarized the mask with the numbers of the
+  database reader.
 - Add the PhysioNet/CinC Challenge databases to the bundled list of
   PhysioNet databases, so that the readers ``CINC2017``, ``CINC2018``,
   ``CINC2020`` and ``CINC2021`` no longer log a missing database and
   their ``url_`` resolves.
-- ``SequenceTaggingOutput.__name__`` is no longer overwritten by the
-  ``SequenceLabellingOutput`` alias.
-- Remove the deprecation warnings raised at import time and when
-  building the shipped model configurations (``inplace=True`` calls in
-  the database readers, ``@torch.jit.script`` on ``_GroupFC``, an
-  ``.at`` enlargement in the CPSC2018 reader, and deprecated keywords
-  passed by the ``mobilenet_v1`` backbone, ``MultiConv`` and
-  ``ECG_CRNN``); the built models are unchanged.
-- Fix a second race in the one-time ``database_citation.csv`` migration
-  (the first one, the ``unlink`` race, was fixed in 0.0.33): when several
-  processes import the package concurrently, one could ``read_csv`` the
-  citation cache while a sibling was still writing it, crashing at import
-  with a parse error (observed on the ubuntu-24.04 CI canary). The cache
-  is now written atomically (temp file + ``os.replace``) and a partially
-  written cache is treated as empty instead of raising.
-- The atomic-rename temp file of that same migration now carries the
-  process id in its name: with a single shared name, a concurrent
-  importer's ``os.replace`` consumed the temp file and the remaining
-  importers' replaces failed with ``FileNotFoundError`` (3/6 concurrent
-  importers crashed in the nightly full suite).
-- ``benchmarks/train_crnn_cinc2023``: under pandas 3, the flags of the
-  auxiliary signals (``ECG``, ``REF``, ``OTHER``) of the record table
-  stayed missing instead of turning into ``False``, since an in-place
-  method on a column no longer updates the table it was taken from;
-  the filled column is assigned.
-- ``SelfAttention`` no longer raises ``KeyError`` when ``kdim`` or
-  ``vdim`` is given and differs from ``embed_dim``: the value is
-  replaced by ``embed_dim`` with a ``RuntimeWarning``, as the warning
-  says.
-- ``DownSample``: ``padding`` pads the input of the ``"lp"`` mode, as
-  it does for the other modes (it used to be added after the pooling,
-  so that ``compute_output_shape`` did not match the output and the
-  pooled values were shifted); ``compute_output_shape`` of the
-  ``"conv"`` mode no longer counts ``padding``, which the mode does not
-  use; and ``norm`` also accepts a normalization layer, as documented.
-- ``Conv_Bn_Activation`` keeps the length of its input with the "same"
-  padding and ``stride`` 1 for even kernel sizes: it used to be one
-  sample longer with an even dilation, and one sample shorter with the
-  ordering ``"c"``.
-- ``kernel_initializer`` of the squeeze-and-excitation block (the
-  attention ``se`` of ``ECG_CRNN``, ``ECG_SEQ_LAB_NET`` and the RR LSTM
-  models) and of ``clf`` of ``ECG_CRNN`` and ``ECG_SEQ_LAB_NET`` reaches
-  the layers now; they were built with the default initializer.
-- A ``CFG`` keeps its two views, the key and the attribute, together
-  when items come or go: ``del config.key`` deletes the key as well (it
-  left it, so that ``**config`` went on passing it on), ``del
-  config[key]`` the attribute, and ``clear``, ``popitem``, ``setdefault``
-  and ``|=`` act on both. ``copy()`` and ``|`` return a ``CFG`` with
-  both views, not a plain ``dict``. The mish and swish blocks of the
-  VGG and CPSC backbones have no ``kw_activation`` now, as their
-  configs say.
-- ``CkptMixin.from_checkpoint`` raises ``ValueError`` and says why
-  when the checkpoint stores no train config, as one saved with a
-  ``train_config`` that is not a dict does: it raised an
-  ``AssertionError`` without a message, or said that the file may be
-  corrupted. An error of the model rebuilt from the stored model
-  config, as with a block that is not registered when loading, is
-  reported as one of the model, not of the file.
-- The readers ``CINC2020`` and ``CINC2021`` keep ``db_dir`` as the base
-  class resolved it. ``db_dir_base``, from which their datasets write
-  the split files, and the reader of CinC 2021 its record lists, was
-  the path as it was given: with ``~``, or a relative path, a path
-  under the working directory, and listing the records of CinC 2021
-  raised ``FileNotFoundError``. Without ``db_dir``, the two readers
-  raised ``TypeError`` instead of using the default storage path.
+- Fix ``PhysioNetDataBase.version``, which infers the latest version
+  from the ``s3://physionet-open`` bucket layout, and no longer falls
+  back to ``1.0.0`` when the PhysioNet website is unreachable.
+- Fix the ``url_`` HEAD probe of the static zip URL, which has a
+  timeout and falls back to the ``get-zip`` endpoint on request errors
+  (it used to hang for minutes).
+- Work around a ``TypeError`` of ``Annotation.get_contained_labels``
+  in wfdb 4.3.1 and older under pandas >= 3, which broke
+  ``rdann(..., summarize_labels=True)`` on the annotation objects
+  returned by the readers.
+- Follow the CPSC challenge websites to their new addresses
+  (``https://www.pastconf.com/icbeb/``) in the readers and the READMEs;
+  ``CPSC2018`` downloads its labels from there, while the archives of
+  its training set are still missing at the links of the website.
+- Fix the challenge score of ``CPSC2021`` for an episode of AF that
+  lasts to the end of the record: ``ue_calculate`` raised
+  ``IndexError`` for an endpoint at ``len_sig``, and the record was
+  scored as paroxysmal AF instead of persistent.  This differs from
+  the official scoring code, as the docstrings say.
+- Fix ``CPSC2021`` and ``CINC2021``, which read the stats and the list
+  of the records of each diagnosis kept in the folder of the database
+  as they were, whatever records the folder had; both are made again
+  when they do not match the folder, and a ``CINC2021`` reader built
+  with ``subsample`` no longer keeps its own there.
+- Fix ``RefInfo`` of ``CPSC2021``, which raises ``ValueError``, naming
+  the record, for a record whose header names none of the classes of
+  the challenge; the official scoring code returns ``-1`` there, and
+  the caller failed with ``TypeError``.
+- Fix a ``CPSC2019`` reader built with ``subsample`` writing the
+  records of its subsample into ``records.json``, which lists the
+  records of the folder.
+- Fix ``CPSC2018.get_subject_info``, which ignored its ``items``
+  argument and always returned age and sex; it returns the requested
+  items now, and leaves out the ones it does not have.
+- Fix ``CINC2021._aggregate_stats``, which raised ``KeyError`` for
+  ``'diagnosis'`` when no cached stats file exists.
+- Fix ``CPSC2020.compute_metrics`` printing the per-record counters
+  uninitialized in verbose mode.
+- Fix the readers ``CINC2020`` and ``CINC2021``, which built
+  ``db_dir_base`` from the path as it was given instead of from the
+  resolved ``db_dir``: with a path under ``~``, listing the records
+  raised ``FileNotFoundError``, and without ``db_dir`` both raised
+  ``TypeError`` instead of using the default storage path.
 
 `0.0.33 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.32...v0.0.33>`__ - 2026-10-11
 ----------------------------------------------------------------------------------------
