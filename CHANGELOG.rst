@@ -239,25 +239,10 @@ Added
   method every worker inherited a copy of the parent's
   ``DEFAULTS.RNG`` and all workers produced identical random streams
   for the augmentations.
-- Add ``codecov.yml`` with flag carry-forward, matching the tiered CI
-  (see below).
-- ``test_download.py``: regression tests for path traversal in tar
-  extraction (sibling directory, ``..``, absolute member names,
-  symlink/hardlink escapes).
 
 Changed
 ~~~~~~~
 
-- CI workflow fixes: the docs workflow's concurrency group is now scoped
-  per ref (the previous global ``pages`` group with ``cancel-in-progress``
-  let any PR's docs build cancel the docs builds of master/dev and of
-  every other open PR); the test workflow also triggers on master pushes
-  (validates the true merge commit and refreshes the codecov baseline);
-  an ``ubuntu-24.04`` canary job paves the way for the ``ubuntu-22.04``
-  runner deprecation (full removal 2027-04); various workflow cleanups
-  (obsolete ``setup.py install_egg_info`` workaround removed, dead
-  ``importlib-metadata`` pin dropped, unused Hatch install removed,
-  archived ``actions-ecosystem`` action replaced with the ``gh`` CLI).
 - Drop support for Python 3.9 (end-of-life since 2025-10; the latest
   torch already requires >=3.10) and add Python 3.14:
   ``requires-python >= 3.10``, classifiers 3.10-3.14, and the CI matrix
@@ -284,18 +269,6 @@ Changed
   ``random`` and ``torch`` but not ``numpy.random``. The legacy
   ``numpy.random`` state is seeded with ``seed % 2**32`` since
   ``np.random.seed`` rejects values beyond 32-bit.
-- Tiered CI (``run-pytest.yml``): pull requests and dev pushes run the
-  fast lane (``pytest -m "not db"``), while the full suite including all
-  database-downloading tests runs nightly and on manual dispatch
-  (``workflow_dispatch`` input ``suite``). All test modules that
-  downloaded databases at import (collection) time now download in
-  session-scoped fixtures marked ``db`` which skip gracefully on
-  download failure. Jobs get an explicit ``timeout-minutes`` so that a
-  job killed by GitHub's 6-hour limit fails visibly instead of showing
-  up as "cancelled".
-- Replace the Dropbox-hosted remote-model test fixtures of
-  ``test_utils_nn.py`` with GitHub release assets
-  (``test-assets-v1``), since the Dropbox links are traffic-suspended.
 
 Fixed
 ~~~~~
