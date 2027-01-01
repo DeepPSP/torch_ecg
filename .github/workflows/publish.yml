@@ -28,22 +28,17 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v7
       with:
-        # a range on purpose, not `3.x`: that is the newest Python on the
-        # runner, 3.15 at the time of writing, where the dependencies do not
-        # install (`h5py` has no wheels for it and needs HDF5 to build from
-        # source), so that the `build` job failed at "Install dependencies"
-        # in a manual run of the workflow.  The range is that of the versions
-        # whose whole dependency chain has wheels, as `requires-python` gives
-        # its lower end; move its upper end with the supported versions.
+        # build on a supported Python version matching `requires-python` and
+        # the supported classifiers (`python -m build` builds in an isolated
+        # PEP 517 environment using hatchling and reads `torch_ecg/version.py`
+        # statically, so runtime dependencies are not installed here)
         python-version: '>=3.11 <3.15'
-        cache: 'pip' # caching pip dependencies
     - name: List existing Python packages
       run: |
         python -m pip list
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip setuptools wheel build
-        pip install -r requirements.txt
     - name: List installed Python packages
       run: |
         python -m pip list
