@@ -63,11 +63,11 @@ dev = [
     "pcg-springer-features",
     "pre-commit",
     "joblib",
-    "myst-parser",
     "pydata-sphinx-theme",
     "pytest",
     "pytest-cov",
     "pytest-xdist",
+    "pyyaml",
     "sphinx-copybutton",
     "sphinx-design",
     "sphinx-emoji-favicon",
@@ -84,8 +84,8 @@ dev = [
 ]
 docs = [
     "joblib",
-    "myst-parser",
     "pydata-sphinx-theme",
+    "pyyaml",
     "sphinx-copybutton",
     "sphinx-design",
     "sphinx-emoji-favicon",
