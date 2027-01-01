@@ -86,8 +86,9 @@ Fixed
   ``rnn.lstm.retseq`` False.
 - Fix ``BidirectionalLSTM`` and ``StackedLSTM``: with
   ``return_sequences`` False, they return the final hidden state of
-  each direction of the last layer; the backward half of the output of
-  a bidirectional LSTM was the state after the last time step only.
+  each direction of the last layer (the backward half was only the
+  last step), and ``PackedSequence`` inputs no longer raise
+  ``TypeError`` with ``return_sequences`` False or inter-layer dropout.
 - A model with a bidirectional LSTM and ``retseq=False`` trained before
   (``ATI_CNN_CONFIG`` is one) gives other outputs now, and has to be
   trained again.
@@ -145,6 +146,11 @@ Fixed
   or went: ``del``, ``clear``, ``popitem``, ``setdefault`` and ``|=``
   act on both now (``del config.key`` used to leave the key), and
   ``copy()`` and ``|`` return a ``CFG``, not a plain ``dict``.
+- Fix ``add_docstring`` in ``append`` and ``prepend`` modes: keep
+  indentation consistent across Python versions so joined docstrings
+  parse cleanly.
+- Fix ``SequenceTaggingOutput.__name__`` being overwritten by its
+  ``SequenceLabellingOutput`` alias.
 - Fix ``import torch_ecg`` failing when no home directory can be
   determined (``HOME`` unset for a UID without a ``/etc/passwd``
   entry): the cache directory is resolved from ``TORCH_ECG_CACHE_DIR``,
