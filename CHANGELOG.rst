@@ -677,7 +677,7 @@ Changed
 Deprecated
 ~~~~~~~~~~
 
-- Drop compability for older versions of ``torch`` (1.5 and below).
+- Drop compatibility for older versions of ``torch`` (1.5 and below).
 
 Removed
 ~~~~~~~
@@ -807,7 +807,7 @@ Fixed
 - Use ``register_buffer`` in custom loss classes for constant tensors
   to avoid potential device mismatch issues.
 - Rename and update the data file ``physionet_dbs.csv.tar.gz`` to
-  ``physionet_dbs.csv.gz`` to comply with the changement of the
+  ``physionet_dbs.csv.gz`` to comply with the change of the
   ``pandas.read_csv`` function from version 1.4.x to 1.5.x.
 
 0.0.24 - 2022-08-13 [YANKED]
@@ -832,7 +832,7 @@ Changed
 - Update utility function ``torch_ecg.utils.utils_nn.adjust_cnn_filter_lengths``:
   avoid assigning unnecessary fs to dict-type config items; change default
   value of the ``pattern`` argument from ``"filter_length|filt_size"`` to
-  ``"filter_length|filter_size"`` to avoid unintended changement of configs
+  ``"filter_length|filter_size"`` to avoid unintended change of configs
   for ``BlurPool`` (in ``torch_ecg.models._nets``).
 - Enhance error message for ``BlurPool`` in ``torch_ecg.models._nets``.
 
@@ -864,9 +864,9 @@ Added
 Changed
 ~~~~~~~
 
-- Enhance data handling (typicall when using the ``load_data`` method of
+- Enhance data handling (typically when using the ``load_data`` method of
   the database reader classes) with precise dtypes via
-  ``torch_ecg.cfg.DEFAUTLS``.
+  ``torch_ecg.cfg.DEFAULTS``.
 - Update the setup of optimizer for the base trainer class
   ``torch_ecg.components.trainers.BaseTrainer``.
 - Update the ``DataBaseInfo`` class for the ``SPH`` database.
@@ -920,7 +920,7 @@ Fixed
 ~~~~~
 
 - Fix bugs in the download utility function ``http_get``.
-- Fix bugs in the database reader classe ``CPSC2021``.
+- Fix bugs in the database reader class ``CPSC2021``.
 
 `0.0.18 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.16...v0.0.18>`__ - 2022-06-05
 ----------------------------------------------------------------------------------------
@@ -928,7 +928,7 @@ Fixed
 Added
 ~~~~~
 
-- Add property ``in_channels`` for the models.The number of input channels
+- Add property ``in_channels`` for the models. The number of input channels
   is stored as a private attribute ``_in_channels``, and the property
   ``in_channels`` makes it easier to access the value.
 - Add warning message to the ``download`` method of the ``CPSC2019`` database
@@ -939,7 +939,7 @@ Added
 Changed
 ~~~~~~~
 
-- Update the ``downlaod`` link for the ``CPSC2019`` database reader class
+- Update the ``download`` link for the ``CPSC2019`` database reader class
   (ref. property ``torch_ecg.databases.CPSC2019.url``).
 
 Removed
@@ -974,7 +974,7 @@ Added
   ``beat_types_records`` and ``rhythm_types_records`` are added.
 - Add method ``_aggregate_stats`` for the ``MITDB`` database reader class.
   Related helper properties ``df_stats`` and ``db_stats`` are added.
-- Add  function ``cls_to_bin`` for converting categorical (typically multi-label)
+- Add function ``cls_to_bin`` for converting categorical (typically multi-label)
   class labels to binary class labels (2D array with 0/1 values).
 - Add context manager ``torch_ecg.utils.misc.timeout`` for setting a timeout for
   a block of code.
@@ -1005,7 +1005,7 @@ Changed
   loading methods.
 - Downloading function ``http_get`` is enhanced to support downloading
   normal files other than compressed files.
-- Database reader class ``CinC2017`` is updated: add property ``_validation_set``.
+- Database reader class ``CINC2017`` is updated: add property ``_validation_set``.
 - The ``ECG_UNET`` model is simplified by removing the unnecessary zero padding
   along the channel axis.
 
@@ -1024,7 +1024,7 @@ Removed
 Fixed
 ~~~~~
 
-- Remove redudant code for the ``ECG_UNET`` model which might cause error in
+- Remove redundant code for the ``ECG_UNET`` model which might cause error in
   computing output shapes.
 
 `0.0.15 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.14...v0.0.15>`__ - 2022-04-14
