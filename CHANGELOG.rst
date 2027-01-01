@@ -373,10 +373,6 @@ Changed
   now point to Zenodo records; SPH and CACHET-CADB now
   use the central `ndownloader.figshare.com` file URLs (portal domains
   put downloads behind a queue that replies 202).
-- Move data downloads in database tests out of the module level (the
-  pytest collection phase) into session-scoped fixtures which skip the
-  test module on download failure, and mark those tests with the new
-  `db` marker.
 - Fix the best-model checkpointing in `BaseTrainer`: the snapshot of the
   best weights is now a detached CPU copy (it used to be a reference to
   the parameter tensors and drifted along with the training), it is
@@ -418,12 +414,6 @@ Changed
 - Enhance the pytorch `preprocessors` module: all preprocessors now have
   pure PyTorch implementations, and NumPy fallbacks for NumPy array inputs.
 
-Deprecated
-~~~~~~~~~~
-
-Removed
-~~~~~~~
-
 Fixed
 ~~~~~
 
@@ -433,7 +423,6 @@ Fixed
   indentation and `NaN` comparisons in dataclasses.
 - Improve error handling and encoding robustness in `CitationMixin` when
   reading cache files.
-- Resolve CodeQL warnings regarding incomplete URL substring sanitization in tests.
 - Correctly update the `_df_metadata` attribute of the `PTBXL` database reader
   classes after filtering records.
 - Enhance the `save` method of the `torch_ecg.utils.utils_nn.CkptMixin` class:
@@ -465,9 +454,6 @@ Fixed
   The trainer now stores the path returned by ``save_checkpoint()``, and handles
   both single-file (``os.remove``) and directory (``shutil.rmtree``) checkpoints.
 
-Security
-~~~~~~~~
-
 `0.0.31 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.30...v0.0.31>`__ - 2025-01-28
 ----------------------------------------------------------------------------------------
 
@@ -484,7 +470,6 @@ Added
 Changed
 ~~~~~~~
 
-- Test files (in the ``sample-data`` directory) are updated.
 - Add keyword argument ``weights_only`` to ``from_checkpoint`` and
   ``from_remote`` methods of the models (indeed the ``CkptMixin``
   class). The default value is ``"auto"``, which means the behavior is
@@ -553,13 +538,6 @@ Deprecated
 - Script ``setup.py`` is deprecated. The package building system is
   switched to ``hatch``.
 
-Removed
-~~~~~~~
-
-- Remove redundancy in base trainer classes: identical ``if`` blocks
-  are removed from the ``_setup_criterion`` method of the ``BaseTrainer``
-  class.
-
 Fixed
 ~~~~~
 
@@ -581,8 +559,6 @@ Added
 - Add ``gdown`` as a dependency in the ``requirements.txt`` file.
 - Add database reader class ``PTBXLPlus`` for the PTB-XL+ database in
   ``torch_ecg.databases.physionet_databases``.
-- Add github-release job to the publish action for creating a release
-  on GitHub automatically.
 
 Changed
 ~~~~~~~
@@ -619,7 +595,6 @@ Security
 Added
 ~~~~~
 
-- Add CD workflow for the publish action with GitHub Action.
 - Add an optional argument ``return_fs`` for the ``load_data``
   method for the database reader classes. If ``True``, the sampling
   frequency of the record is returned along with the data as a tuple.
@@ -640,8 +615,6 @@ Added
   ``torch_ecg.databases.physionet_databases``.
 - Add class method ``from_remote`` for ``CkptMixin`` classes. It is used
   to load a model from a remote location (e.g., a URL) directly.
-- Add ``sphinx-emoji-favicon`` as a dependency for generating the favicon
-  for the documentation.
 - Add utility function ``ecg_plot`` from
   `ecg-image-kit <https://github.com/alphanumericslab/ecg-image-kit/.>`__.
 - Add ``pyarrow`` as a dependency in the ``requirements.txt`` file.
@@ -655,8 +628,6 @@ Changed
   ``True`` to ``False``.
 - Enhance the decorator ``torch_ecg.utils.misc.add_kwargs`` so that
   the signature of the decorated function is also updated.
-- Update the documentation: use ``sphinx_toolbox.collapse`` and
-  ``sphinxcontrib.bibtex``; add citation info in the index page.
 - Make ``Dataset`` classes accept slice index for the ``__getitem__``
   method.
 
@@ -665,12 +636,6 @@ Deprecated
 
 - Support for Python 3.6 is deprecated. The minimum supported Python
   version is updated to 3.7.
-
-Removed
-~~~~~~~
-
-- Remove broken links in the docstrings of the database reader classes.
-- Remove unused scripts ``formatting.sh`` and ``push2pypi.sh``.
 
 Fixed
 ~~~~~
@@ -700,8 +665,6 @@ Added
 - Add ``RegNet`` model in the ``torch_ecg.models.cnn`` module.
 - Add ``CutMix`` augmentor in the ``torch_ecg.augmenters`` module.
 - Add support for ``torch.nn.Dropout1d`` in the models.
-- Add ``.readthedocs.yml`` to the project. The documentation is
-  now hosted on Read the Docs besides GitHub Pages.
 
 Changed
 ~~~~~~~
@@ -710,7 +673,6 @@ Changed
 - Allow ``embed_dim`` of ``SelfAttention`` layer not divisible by
   ``num_heads`` via adding a linear projection layer before the
   multi-head attention layer.
-- Documentation is largely improved.
 
 Deprecated
 ~~~~~~~~~~
@@ -760,10 +722,6 @@ Added
   the names of the ECG leads.
 - Add subsampling functionality for database reader classes.
 - Add benchmark study ``train_mtl_cinc2022`` for the CinC2022 challenge.
-- Add ``CITATIONS.bib`` file for storing BibTeX entries of the
-  papers related to the project.
-- Add 10 sample data from the CPSC2018 database for testing in the
-  ``sample-data`` directory.
 
 Changed
 ~~~~~~~
@@ -785,10 +743,6 @@ Changed
   ``stride = 1`` and ``kernel_size`` is even, strict ``"same"``
   padding is conducted.
 - Use loggers instead of ``print`` in database reader classes.
-- Integrate code coverage into the CI workflow. The coverage report
-  is generated and uploaded to Codecov.
-- More unit tests are added, and the existing ones are updated.
-  Code coverage is largely improved.
 
 Deprecated
 ~~~~~~~~~~
@@ -846,7 +800,6 @@ Changed
 - Change the default behavior of the ``download`` method for
   ``PhysioNetDataBase`` class: default to download the compressed
   version of the database.
-- Update the ``README`` file in the ``torch_ecg/databases`` directory.
 
 Fixed
 ~~~~~
@@ -856,9 +809,6 @@ Fixed
 - Rename and update the data file ``physionet_dbs.csv.tar.gz`` to
   ``physionet_dbs.csv.gz`` to comply with the changement of the
   ``pandas.read_csv`` function from version 1.4.x to 1.5.x.
-- Fix the incorrect usage of ``NoReturn`` type hints. It is replaced
-  with ``None`` to indicate that the function/method does not return
-  anything.
 
 0.0.24 - 2022-08-13 [YANKED]
 -----------------------------
@@ -894,8 +844,6 @@ Changed
 
 - Make utility function ``torch_ecg.utils.utils_data.default_collate_fn``
   support ``dict`` type batched data.
-- Update docstrings of several metrics utility functions in
-  ``torch_ecg.utils.utils_metrics``.
 
 `0.0.21 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.20...v0.0.21>`__ - 2022-08-01
 ----------------------------------------------------------------------------------------
@@ -922,12 +870,8 @@ Changed
 - Update the setup of optimizer for the base trainer class
   ``torch_ecg.components.trainers.BaseTrainer``.
 - Update the ``DataBaseInfo`` class for the ``SPH`` database.
-- Update the ``README`` file in the ``torch_ecg/databases`` directory.
-- Update plotted figures of the benchmark studies.
 - Rename ``SequenceLabelingOutput`` to ``SequenceLabellingOutput``
   (typo fixed) in the ``torch_ecg.components.outputs`` module.
-- Enhance docstring of ``LUDB`` database reader class via updating its
-  ``DataBaseInfo`` class.
 - Append the ``_ls_rec`` method as the last step in the ``download``
   method of the database reader classes.
 - Change ``torch_ecg.utils.utils_data.ECGWaveForm`` from a ``namedtuple``
@@ -939,7 +883,6 @@ Removed
 - ``bib_lookup.py`` is removed from the project. It is now delivered in
   an isolated package ``bib_lookup`` published on PyPI, and added as a
   dependency in the ``requirements.txt`` file.
-- Remove unnecessary script ``exec_git.py``.
 - Remove ``joblib`` in the ``requirements.txt`` file.
 
 `0.0.20 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.19...v0.0.20>`__ - 2022-06-15
@@ -996,8 +939,6 @@ Added
 Changed
 ~~~~~~~
 
-- All all absolute imports are replaced with relative imports.
-- Update citation and images for several benchmark studies
 - Update the ``downlaod`` link for the ``CPSC2019`` database reader class
   (ref. property ``torch_ecg.databases.CPSC2019.url``).
 
@@ -1057,7 +998,6 @@ Changed
 
 - Use ``numpy``'s default ``rng`` for random number generation in place
   of ``np.random`` and Python built-in ``random`` module.
-- Update the ``README`` file.
 - Move the function ``generate_weight_mask`` from ``CPSC2021`` dataset
   to ``torch_ecg.utils.utils_data``.
 - Database reader ``MITDB`` is enhanced: add properties ``df_stats_expanded``;
@@ -1065,11 +1005,9 @@ Changed
   loading methods.
 - Downloading function ``http_get`` is enhanced to support downloading
   normal files other than compressed files.
-- Update ``__init__`` file of the ``torch_ecg.utils`` module.
 - Database reader class ``CinC2017`` is updated: add property ``_validation_set``.
 - The ``ECG_UNET`` model is simplified by removing the unnecessary zero padding
   along the channel axis.
-- Update the ``README`` file.
 
 Deprecated
 ~~~~~~~~~~
@@ -1092,15 +1030,6 @@ Fixed
 `0.0.15 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.14...v0.0.15>`__ - 2022-04-14
 ----------------------------------------------------------------------------------------
 
-Changed
-~~~~~~~
-
-- Use ``pathlib.Path.parents`` instead of sequence of ``pathlib.Path..parent``
-  to get the parent directory of a file path.
-- Type hints and docstrings of some database reader classes are enhanced:
-  ``ApneaECG``, ``CINC2020``, ``CINC2021``.
-- Update the ``README`` file: add citation information for the package.
-
 `0.0.14 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.13...v0.0.14>`__ - 2022-04-10
 ----------------------------------------------------------------------------------------
 
@@ -1111,13 +1040,6 @@ Added
   for the ``Conv_Bn_Activation`` layer in the ``torch_ecg.models._nets`` module.
 - Implements ``assign_weights_lead_wise`` for model ``MultiScopicCNN``
   (in ``torch_ecg.models``).
-- Zenodo configuration file ``.zenodo.json`` is added.
-
-Changed
-~~~~~~~
-
-- Update the ``README`` file: add ``:point_right: [Back to TOC](#torch_ecg)``
-  to the end of long sections.
 
 Fixed
 ~~~~~
@@ -1134,15 +1056,8 @@ Added
   performance of ECG wave delineation models.
 - Add methods for computing the metrics to the output classes (in the module
   ``torch_ecg.components.outputs``).
-- Add script ``push2pypi.sh`` for pushing the package to PyPI.
 - Add attribute ``global_pool_size`` to the configuration of the classification
   models (``torch_ecg.models.ECG_CRNN``).
-
-Changed
-~~~~~~~
-
-- ``flake8`` check ignore list is updated.
-- ``README`` is updated.
 
 Removed
 ~~~~~~~
@@ -1162,21 +1077,11 @@ Fixed
 Changed
 ~~~~~~~
 
-- Some out-of-date ``sample-data`` files are updated, unnecessary files
-  are removed.
 - Passing a path that does not exist to a database reader class now raises
   no error, but a warning is issued instead.
-- Include ``isort`` and ``flake8`` in the code formatting and linting steps.
-  Code are reformatted and linted.
 
 `0.0.11 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.10...v0.0.11>`__ - 2022-04-03
 ----------------------------------------------------------------------------------------
-
-Changed
-~~~~~~~
-
-- Docstrings are cleaned up.
-- Unit tests are updated.
 
 `0.0.10 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.9...v0.0.10>`__ - 2022-04-01
 ----------------------------------------------------------------------------------------
@@ -1188,7 +1093,6 @@ Added
   of papers related to datasets and models.
 - Add ``RPeaksDetectionMetrics`` class to the ``torch_ecg.components.metrics``
   module for evaluating the performance of R-peaks detection models.
-- Add CI workflow for running tests via GitHub Actions.
 
 Changed
 ~~~~~~~
@@ -1237,9 +1141,6 @@ Fixed
 - Bugs in extracting compressed files in the ``http_get`` function
   of the ``utils.download`` module.
 
-Security
-~~~~~~~~
-
 `0.0.7 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.6...v0.0.7>`__ - 2022-03-28
 ----------------------------------------------------------------------------------------
 
@@ -1250,9 +1151,6 @@ Fixed
 - Cached table of PhysioNet databases is added as ``package_data`` in
   ``setup.py`` to avoid the error of missing the table file when
   installing the package.
-
-Security
-~~~~~~~~
 
 `0.0.6 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.5...v0.0.6>`__ - 2022-03-28
 ----------------------------------------------------------------------------------------
@@ -1270,9 +1168,6 @@ Changed
   ``PhysioNetDataBase``.
 - Function ``compute_output_shape`` is enhanced to support different
   paddings in two ends of the input signal.
-- ``README`` is updated.
-- Docstrings of many classes and functions are updated.
-- ``black`` is used for code formatting.
 
 `0.0.5 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.4...v0.0.5>`__ - 2022-03-27
 ----------------------------------------------------------------------------------------
@@ -1314,7 +1209,6 @@ Added
    - ``CPSC2019``
    - ``CPSC2021``
    - ``LUDB``
-- Add ``sample-data`` directory for storing sample data for testing.
 - Add ``url`` property to the database classes.
 - Add utility functions for the computation of metrics.
 - Add ``BeatAnn`` class for better annotation of ECG beats.
@@ -1327,16 +1221,9 @@ Changed
 
 - Manipulation of custom preprocessor classes is enhanced.
 - ``SizeMixin`` class is improved for better computation of the sizes of the models.
-- Replace ``os`` with ``pathlib``, which is more flexible for path operations.
 - Several database reader classes are updated: mitdb, ltafdb.
 - Improve ``PhysioNetDataBase`` by using wfdb built-in methods of
   getting database version string and downloading the database.
-- Update the ``README`` file.
-
-Removed
-~~~~~~~
-
-- Unnecessary imports are removed.
 
 Fixed
 ~~~~~
@@ -1373,9 +1260,6 @@ Added
    - LUDB, wave delineation.
 
   ref. the ``benchmarks`` directory of the project.
-- Add documentation for the project (ref. ``docs`` directory).
-- Add CodeQL action for security analysis (ref. ``.github/workflows``).
-- Add unit tests for the project (ref. ``test`` directory).
 
 0.0.1 - 2022-03-03 [YANKED]
 -----------------------------
