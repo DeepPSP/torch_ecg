@@ -30,9 +30,10 @@ fixed length:
 
 .. code-block:: python
 
+   import numpy as np
    from torch_ecg.utils.utils_data import ensure_lead_fmt
 
-   sig  # (12, 500), lead-first
+   sig = np.random.randn(12, 500)  # lead-first
    ensure_lead_fmt(sig, 12, fmt="lead_last").shape  # (500, 12)
 
 Waveform masks
@@ -49,8 +50,11 @@ Two converters move between masks and explicit waveforms/intervals:
 
   .. code-block:: python
 
+     import numpy as np
+     from torch_ecg.utils import mask_to_intervals
+
      mask = np.zeros(100, dtype=int)
-     mask[10:20] = 1; mask[80:95] = 1; mask[50:60] = 2
+     mask[10:20], mask[80:95], mask[50:60] = 1, 1, 2
      mask_to_intervals(mask, vals=1)        # [[10, 20], [80, 95]]
 
 - :func:`~torch_ecg.utils.masks_to_waveforms` converts the
@@ -61,9 +65,16 @@ Two converters move between masks and explicit waveforms/intervals:
 
   .. code-block:: python
 
+     import numpy as np
+     from torch_ecg.utils import masks_to_waveforms
+
+     class_map = {"pwave": 1, "qrs": 2}
+     mask_2d = np.zeros((2, 100), dtype=int)
+     mask_2d[:, 10:20] = 1     # a P wave, 100 ms at 100 Hz
+     mask_2d[:, 50:60] = 2     # a QRS complex
      wfs = masks_to_waveforms(mask_2d, class_map, fs=100, leads=["I", "II"])
      wfs["I"][0].name, wfs["I"][0].onset, wfs["I"][0].duration
-     # ('pwave', 10, 200.0)
+     # ('pwave', 10, 100.0)
 
 Intervals and generalized intervals
 -----------------------------------

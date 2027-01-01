@@ -25,9 +25,9 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -40,11 +40,11 @@
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=db64d466" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
     <script src="../_static/documentation_options.js?v=565bc8c8"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
@@ -57,7 +57,7 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/models';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'versions.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'latest';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -93,7 +93,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
@@ -108,7 +109,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -250,15 +251,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-2"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-2"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-2">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
       
@@ -409,15 +410,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-3"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-3"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-3">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
         
@@ -458,10 +459,10 @@
     <div class="sidebar-primary-items__start sidebar-primary__section">
         <div class="sidebar-primary-item">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button></div>
         <div class="sidebar-primary-item">
 
@@ -547,12 +548,14 @@ config:</p>
 
 <span class="n">config</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">ECG_CRNN_CONFIG</span><span class="p">)</span>
 <span class="n">config</span><span class="o">.</span><span class="n">cnn</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"resnet_nature_comm_bottle_neck_se"</span>
+<span class="n">classes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"NORM"</span><span class="p">,</span> <span class="s2">"AF"</span><span class="p">,</span> <span class="s2">"MI"</span><span class="p">]</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">ECG_CRNN</span><span class="p">(</span><span class="n">classes</span><span class="o">=</span><span class="n">classes</span><span class="p">,</span> <span class="n">n_leads</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-<span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">4000</span><span class="p">))</span>       <span class="c1"># (2, 26) for 26 classes</span>
-<span class="n">model</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>         <span class="c1"># (2, 26) -- computable without</span>
-                                            <span class="c1"># a forward pass</span>
+<span class="n">sig</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">4000</span><span class="p">)</span>        <span class="c1"># (batch, n_leads, n_samples)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">sig</span><span class="p">)</span>                      <span class="c1"># (2, 3), one score per class</span>
+<span class="n">model</span><span class="o">.</span><span class="n">compute_output_shape</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># (2, 3) -- computable without</span>
+                                      <span class="c1"># a forward pass</span>
 </pre></div>
 </div>
 <p>The full catalogue of task models (classification, sequence labeling,
@@ -567,13 +570,15 @@ made block configs are catalogued in <a class="reference internal" href="../api/
 (VGG / ResNet families / TResNet / DenseNet / Xception / MobileNet /
 MultiScopic CNN / attention modules / RNN / MLP heads).  Custom backbones
 are registered through the same registries:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">BACKBONES</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">BACKBONES</span>
 
 <span class="nd">@BACKBONES</span><span class="o">.</span><span class="n">register</span><span class="p">()</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MyBackbone</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="o">...</span>
 
-<span class="n">config</span><span class="o">.</span><span class="n">cnn</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"MyBackbone"</span>   <span class="c1"># then usable by name in any config</span>
+<span class="n">my_config</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+<span class="n">my_config</span><span class="o">.</span><span class="n">cnn</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"MyBackbone"</span>   <span class="c1"># then usable by name in any config</span>
 </pre></div>
 </div>
 </section>
@@ -583,13 +588,25 @@ are registered through the same registries:</p>
 <a class="reference internal" href="../api/generated/torch_ecg.utils.CkptMixin.html#torch_ecg.utils.CkptMixin.save" title="torch_ecg.utils.CkptMixin.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code></a> carry the <strong>full</strong>
 model config, so a trained model can be reloaded with a single call,
 on any machine:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"ckpt_dir"</span><span class="p">,</span> <span class="n">train_config</span><span class="o">=...</span><span class="p">,</span> <span class="n">model_config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.cfg</span><span class="w"> </span><span class="kn">import</span> <span class="n">CFG</span>
+
+<span class="c1"># the configuration the model was trained with, a `CFG` (see the Training page)</span>
+<span class="n">train_config</span> <span class="o">=</span> <span class="n">CFG</span><span class="p">(</span><span class="n">classes</span><span class="o">=</span><span class="n">classes</span><span class="p">,</span> <span class="n">n_leads</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+<span class="n">ckpt</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"ckpt"</span><span class="p">,</span> <span class="n">train_config</span><span class="o">=</span><span class="n">train_config</span><span class="p">,</span> <span class="n">model_config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+<span class="c1"># `ckpt` is a single `.safetensors` file, or a directory with the</span>
+<span class="c1"># weights and the two configs if `safetensors_single_file=False`</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">ECG_CRNN</span>
-<span class="n">model</span><span class="p">,</span> <span class="n">train_config</span> <span class="o">=</span> <span class="n">ECG_CRNN</span><span class="o">.</span><span class="n">from_checkpoint</span><span class="p">(</span><span class="s2">"ckpt_dir"</span><span class="p">)</span>
-<span class="n">preds</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">inference</span><span class="p">(</span><span class="n">sig</span><span class="p">)</span>     <span class="c1"># database-agnostic inference helpers</span>
+<span class="n">model</span><span class="p">,</span> <span class="n">train_config</span> <span class="o">=</span> <span class="n">ECG_CRNN</span><span class="o">.</span><span class="n">from_checkpoint</span><span class="p">(</span><span class="n">ckpt</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">sig</span><span class="p">)</span>     <span class="c1"># the forward pass, as before the model was saved</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">train_config</span></code> is the configuration the model was trained with, from
+which the preprocessing steps are read.  Turning <code class="docutils literal notranslate"><span class="pre">out</span></code> into
+predictions (the R peaks of a record, its diagnoses, …) is task
+specific: <a class="reference internal" href="../api/generated/torch_ecg.models.ECG_CRNN.html#torch_ecg.models.ECG_CRNN.inference" title="torch_ecg.models.ECG_CRNN.inference"><code class="xref py py-meth docutils literal notranslate"><span class="pre">inference()</span></code></a> raises
+<code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>, and a model of one’s own gives it, as the
+benchmarks do, for example <code class="docutils literal notranslate"><span class="pre">benchmarks/train_unet_ludb/model.py</span></code>.</p>
 <p>Remote (pre-trained) checkpoints work the same way via
 <code class="docutils literal notranslate"><span class="pre">from_remote(url,</span> <span class="pre">model_dir)</span></code>.  See the <code class="docutils literal notranslate"><span class="pre">test_seq_lab_net</span></code> /
 <code class="docutils literal notranslate"><span class="pre">test_mixin_classes</span></code> tests for round-trips of all three on-disk
@@ -662,9 +679,9 @@ formats (single-file safetensors, directory, <code class="docutils literal notra
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -697,7 +714,7 @@ formats (single-file safetensors, directory, <code class="docutils literal notra
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>

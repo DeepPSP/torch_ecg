@@ -25,9 +25,9 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -40,11 +40,11 @@
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=db64d466" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
     <script src="../_static/documentation_options.js?v=565bc8c8"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
@@ -57,7 +57,7 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/data';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'versions.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'latest';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -93,7 +93,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
@@ -108,7 +109,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -250,15 +251,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-2"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-2"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-2">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
       
@@ -409,15 +410,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-3"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-3"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-3">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
         
@@ -458,10 +459,10 @@
     <div class="sidebar-primary-items__start sidebar-primary__section">
         <div class="sidebar-primary-item">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button></div>
         <div class="sidebar-primary-item">
 
@@ -544,10 +545,10 @@ loading; it never assumes the data is already present:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch_ecg.databases</span><span class="w"> </span><span class="kn">import</span> <span class="n">CPSC2018</span>
 
 <span class="n">reader</span> <span class="o">=</span> <span class="n">CPSC2018</span><span class="p">(</span><span class="s2">"~/data/cpsc2018"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="p">))</span>          <span class="c1"># 45 records</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="p">))</span>          <span class="c1"># 6877 records</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">reader</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>            <span class="c1"># 'A0001' -- records are addressed by name or index</span>
 <span class="n">data</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">load_data</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># float32 ndarray, shape (n_leads=12, n_samples)</span>
-<span class="n">ann</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">load_ann</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># database-specific annotation structure</span>
+<span class="n">ann</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">load_ann</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># database-specific: the labels of the record</span>
 </pre></div>
 </div>
 <p>Readers expose a uniform surface (<a class="reference internal" href="../api/generated/torch_ecg.databases.base._DataBase.html#torch_ecg.databases.base._DataBase.get_absolute_path" title="torch_ecg.databases.base._DataBase.get_absolute_path"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_absolute_path()</span></code></a>,
@@ -591,24 +592,21 @@ few fields, and keep everything else at its tested default:</p>
 <span class="n">config</span><span class="o">.</span><span class="n">log_dir</span> <span class="o">=</span> <span class="o">...</span>        <span class="c1"># benchmark-local dirs, see the examples</span>
 <span class="n">config</span><span class="o">.</span><span class="n">model_dir</span> <span class="o">=</span> <span class="o">...</span>
 <span class="n">config</span><span class="o">.</span><span class="n">checkpoints</span> <span class="o">=</span> <span class="o">...</span>
-
-<span class="n">ds</span> <span class="o">=</span> <span class="n">CPSC2021Dataset</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"qrs_detection"</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">dl</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">collate_fn</span><span class="o">=</span><span class="n">collate_fn</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The dataset classes pre-load and slice the signals (<code class="docutils literal notranslate"><span class="pre">lazy=False</span></code>) and
-apply the configured leads/classes/segment length; <code class="docutils literal notranslate"><span class="pre">collate_fn</span></code>
-handles the (signal, label) pairs.</p>
-</section>
-<section id="one-time-offline-preparation">
-<h2>One-time offline preparation<a class="headerlink" href="#one-time-offline-preparation" title="Link to this heading">#</a></h2>
-<p>Some databases derive per-segment files once, up front.  The pattern
-(idempotent – re-runs are skipped):</p>
+<p>Some databases derive per-segment files once, up front, and their
+datasets read these files rather than the records: the preparation is
+done before the first training run (idempotent – re-runs are skipped):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">CPSC2021Dataset</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"qrs_detection"</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">ds</span><span class="o">.</span><span class="n">persistence</span><span class="p">()</span>            <span class="c1"># bandpass + slicing + RR sequences, one time only</span>
 <span class="k">del</span> <span class="n">ds</span>
-
-<span class="n">ds</span> <span class="o">=</span> <span class="n">CPSC2021Dataset</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"qrs_detection"</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A dataset pre-loads its data (<code class="docutils literal notranslate"><span class="pre">lazy=False</span></code>) and applies the
+configured leads/classes/segment length; <code class="docutils literal notranslate"><span class="pre">collate_fn</span></code> handles the
+(signal, label) pairs:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">CPSC2021Dataset</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"qrs_detection"</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">dl</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">collate_fn</span><span class="o">=</span><span class="n">collate_fn</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Train/validation splits follow the config’s ratio and are deterministic
@@ -668,7 +666,6 @@ flow.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#downloading">Downloading</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#subsampling">Subsampling</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#datasets">Datasets</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#one-time-offline-preparation">One-time offline preparation</a></li>
 </ul>
   </nav></div>
 
@@ -684,9 +681,9 @@ flow.</p>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -719,7 +716,7 @@ flow.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>

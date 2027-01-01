@@ -47,6 +47,8 @@ order on every call.
 
     /opt/hostedtoolcache/Python/3.14.11/x64/lib/python3.14/site-packages/bib_lookup/citation_mixin.py:434: RuntimeWarning: Lookup failed, defaults to the DOI(s).
       warnings.warn("Lookup failed, defaults to the DOI(s).", RuntimeWarning)
+    /opt/hostedtoolcache/Python/3.14.11/x64/lib/python3.14/site-packages/bib_lookup/citation_mixin.py:434: RuntimeWarning: Lookup failed, defaults to the DOI(s).
+      warnings.warn("Lookup failed, defaults to the DOI(s).", RuntimeWarning)
     PreprocManager(
         preprocessors = ModuleList(
       (0): BandPass()
@@ -137,7 +139,7 @@ order on every call.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 19.429 seconds)
+   **Total running time of the script:** (0 minutes 18.033 seconds)
 
 
 .. _sphx_glr_download_auto_examples_plot_preprocess.py:
