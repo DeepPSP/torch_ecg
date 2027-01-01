@@ -56,6 +56,12 @@ jobs:
     # publishing is separate from building
     needs: build
     name: Upload release to PyPI
+    # on version tags only, as the `github-release` job below: the workflow
+    # also runs on `workflow_dispatch`, and a manual run on a branch would
+    # upload the version of that branch to PyPI before it is tagged.  A
+    # manual run on a branch builds and stops; the workflow can still be
+    # re-run on the tag of a release that failed halfway.
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     environment:
       name: release
