@@ -12,8 +12,10 @@ whole segments:
 
 .. code-block:: python
 
+    import numpy as np
     from torch_ecg._preprocessors import PreprocManager, preprocess_multi_lead_signal
 
+    raw_sig = np.random.randn(12, 5000)  # (n_leads, n_samples), 10 s at 500 Hz, in mV
     filtered = preprocess_multi_lead_signal(
         raw_sig,
         fs=500,
@@ -21,6 +23,7 @@ whole segments:
         band_fs=[0.5, 45.0],    # band-pass (Hz)
         filter_type="fir",
     )
+    filtered.shape             # (12, 5000), as the input
 
 Each step can also be used standalone via its
 :class:`~torch_ecg._preprocessors.base.PreProcessor` wrapper (function +
@@ -46,6 +49,9 @@ augmenters, e.g. lead flips, permute labels too):
         RandomRenormalize(),
     ]
     am = AugmenterManager(*augs, random=False)
+
+    # a batch of 4 records of 12 leads, 10 s at 500 Hz, and multi-label targets
+    sig, label = torch.randn(4, 12, 5000), torch.randint(0, 2, (4, 3))
     aug_sig, aug_label = am(sig, label)     # (B, L, T), (B, C) in; same shapes out
 
 With ``random=True`` the manager picks a random augmenter per batch
@@ -61,11 +67,13 @@ program plus per-worker reseeding for ``DataLoader`` workers:
 
 .. code-block:: python
 
+    from torch.utils.data import DataLoader, TensorDataset
+
     from torch_ecg.utils import seed_everything, worker_init_fn
-    from torch.utils.data import DataLoader
 
     seed_everything(42)        # python / numpy / torch / DEFAULTS.RNG, all at once
-    dl = DataLoader(ds, batch_size=32, worker_init_fn=worker_init_fn, ...)
+    ds = TensorDataset(torch.randn(100, 12, 5000), torch.zeros(100, dtype=torch.long))
+    dl = DataLoader(ds, batch_size=32, worker_init_fn=worker_init_fn, num_workers=2)
 
 ``worker_init_fn`` seeds each worker from the base seed and the worker
 id, so augmentation inside workers is reproducible across runs.  This is

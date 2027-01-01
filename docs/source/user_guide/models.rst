@@ -18,12 +18,14 @@ config:
 
     config = deepcopy(ECG_CRNN_CONFIG)
     config.cnn.name = "resnet_nature_comm_bottle_neck_se"
+    classes = ["NORM", "AF", "MI"]
     model = ECG_CRNN(classes=classes, n_leads=12, config=config)
 
     import torch
-    out = model(torch.randn(2, 12, 4000))       # (2, 26) for 26 classes
-    model.compute_output_shape(4000, 2)         # (2, 26) -- computable without
-                                                # a forward pass
+    sig = torch.randn(2, 12, 4000)        # (batch, n_leads, n_samples)
+    out = model(sig)                      # (2, 3), one score per class
+    model.compute_output_shape(4000, 2)   # (2, 3) -- computable without
+                                          # a forward pass
 
 The full catalogue of task models (classification, sequence labeling,
 U-Net segmentation, RR-LSTM, ...) is in :mod:`torch_ecg.models`; each
@@ -41,13 +43,15 @@ are registered through the same registries:
 
 .. code-block:: python
 
+    import torch.nn as nn
     from torch_ecg.models import BACKBONES
 
     @BACKBONES.register()
     class MyBackbone(nn.Module):
         ...
 
-    config.cnn.name = "MyBackbone"   # then usable by name in any config
+    my_config = deepcopy(config)
+    my_config.cnn.name = "MyBackbone"   # then usable by name in any config
 
 Checkpoints
 -----------
@@ -59,7 +63,11 @@ on any machine:
 
 .. code-block:: python
 
-    ckpt = model.save("ckpt", train_config=..., model_config=config)
+    from torch_ecg.cfg import CFG
+
+    # the configuration the model was trained with, a `CFG` (see the Training page)
+    train_config = CFG(classes=classes, n_leads=12, fs=500)
+    ckpt = model.save("ckpt", train_config=train_config, model_config=config)
     # `ckpt` is a single `.safetensors` file, or a directory with the
     # weights and the two configs if `safetensors_single_file=False`
 

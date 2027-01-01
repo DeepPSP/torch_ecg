@@ -755,3 +755,39 @@ def test_ckpt_save_full_model_config_roundtrip():
     loaded, _ = Model1D.from_checkpoint(ckpt_dir)
     assert loaded.config["classes"] == ["A", "B", "C"]
     shutil.rmtree(tmp)
+
+
+def test_ckpt_from_checkpoint_without_train_config(tmp_path):
+    """A checkpoint saved without a train config does not rebuild the model, and says why.
+
+    Both forms of the safetensors format store ``null`` for it.  Loading such a
+    checkpoint used to raise an ``AssertionError`` without a message, or one
+    saying that the file may be corrupted.
+    """
+    model = Model1D(12, CFG(out_channels=128))
+    for stem, single_file in ((tmp_path / "single", True), (tmp_path / "dir", False)):
+        saved = model.save(stem, None, safetensors_single_file=single_file)  # type: ignore
+        with pytest.raises(ValueError, match="stores no train config"):
+            Model1D.from_checkpoint(saved)
+
+
+def test_ckpt_from_checkpoint_model_that_does_not_build(tmp_path):
+    """An error of the model rebuilt from a checkpoint is reported as one of the model.
+
+    It used to be reported as a failure to read the file, which may be corrupted.
+    """
+    model = Model1D(12, CFG(out_channels=128))
+    saved = model.save(tmp_path / "ckpt", CFG(n_leads=12), model_config=CFG(out_channels="not a number"))
+    with pytest.raises(
+        RuntimeError, match="Failed to rebuild the model from the model config stored in the checkpoint"
+    ) as info:
+        Model1D.from_checkpoint(saved)
+    assert info.value.__cause__ is not None
+
+
+def test_ckpt_from_checkpoint_file_that_cannot_be_read(tmp_path):
+    """A safetensors file that cannot be read is reported as such."""
+    path = tmp_path / "corrupted.safetensors"
+    path.write_bytes(b"not a safetensors file")
+    with pytest.raises(RuntimeError, match="Failed to load the safetensors file"):
+        Model1D.from_checkpoint(path)

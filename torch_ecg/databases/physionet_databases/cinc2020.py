@@ -258,7 +258,8 @@ class CINC2020(PhysioNetDataBase):
             "E08321",
         ]  # ref. ISSUES 4
 
-        self.db_dir_base = Path(db_dir)
+        # `self.db_dir` is `db_dir` with `~` expanded and resolved, or the default storage path
+        self.db_dir_base = Path(self.db_dir)
         self._all_records = None
         self.__all_records = None
         self._ls_rec()  # loads file system structures into `self._all_records`

@@ -68,10 +68,12 @@ give bit-wise reproducible runs:
 
 .. code-block:: python
 
-   from torch.utils.data import DataLoader
+   import torch
+   from torch.utils.data import DataLoader, TensorDataset
    from torch_ecg.utils import seed_everything, worker_init_fn
 
    seed_everything(42)
+   ds = TensorDataset(torch.randn(100, 12, 5000))
    dl = DataLoader(ds, batch_size=32, num_workers=4,
                    worker_init_fn=worker_init_fn)
 

@@ -344,6 +344,20 @@ Fixed
   both views, not a plain ``dict``. The mish and swish blocks of the
   VGG and CPSC backbones have no ``kw_activation`` now, as their
   configs say.
+- ``CkptMixin.from_checkpoint`` raises ``ValueError`` and says why
+  when the checkpoint stores no train config, as one saved with a
+  ``train_config`` that is not a dict does: it raised an
+  ``AssertionError`` without a message, or said that the file may be
+  corrupted. An error of the model rebuilt from the stored model
+  config, as with a block that is not registered when loading, is
+  reported as one of the model, not of the file.
+- The readers ``CINC2020`` and ``CINC2021`` keep ``db_dir`` as the base
+  class resolved it. ``db_dir_base``, from which their datasets write
+  the split files, and the reader of CinC 2021 its record lists, was
+  the path as it was given: with ``~``, or a relative path, a path
+  under the working directory, and listing the records of CinC 2021
+  raised ``FileNotFoundError``. Without ``db_dir``, the two readers
+  raised ``TypeError`` instead of using the default storage path.
 
 `0.0.33 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.32...v0.0.33>`__ - 2026-10-11
 ----------------------------------------------------------------------------------------
