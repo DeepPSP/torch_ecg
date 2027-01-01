@@ -20,10 +20,6 @@ Added
   normalization (pre-LN), which trains without a learning rate warm-up.
 - Add a pure-Python ``boto3`` downloader for ``s3://`` URLs, used by
   ``http_get`` when the AWS CLI is not installed.
-- Add a user guide, a concepts section, a tutorial, how-to guides and
-  a glossary to the documentation, and an executable examples gallery
-  built on the bundled sample data; the site is versioned, with a
-  switcher between ``latest`` and the releases from 0.0.33 on.
 - Add the arousals to ``CINC2018.plot_ann``: a band across the
   hypnogram for each of them, coloured by its type, with a legend.
 - Add ``CFG.todict()``, the config as a plain ``dict``, the nested
