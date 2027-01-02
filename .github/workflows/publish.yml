@@ -28,15 +28,17 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v7
       with:
-        python-version: '3.x'
-        cache: 'pip' # caching pip dependencies
+        # build on a supported Python version matching `requires-python` and
+        # the supported classifiers (`python -m build` builds in an isolated
+        # PEP 517 environment using hatchling and reads `torch_ecg/version.py`
+        # statically, so runtime dependencies are not installed here)
+        python-version: '>=3.11 <3.15'
     - name: List existing Python packages
       run: |
         python -m pip list
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip setuptools wheel build
-        pip install -r requirements.txt
     - name: List installed Python packages
       run: |
         python -m pip list
@@ -56,6 +58,12 @@ jobs:
     # publishing is separate from building
     needs: build
     name: Upload release to PyPI
+    # on version tags only, as the `github-release` job below: the workflow
+    # also runs on `workflow_dispatch`, and a manual run on a branch would
+    # upload the version of that branch to PyPI before it is tagged.  A
+    # manual run on a branch builds and stops; the workflow can still be
+    # re-run on the tag of a release that failed halfway.
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     environment:
       name: release
