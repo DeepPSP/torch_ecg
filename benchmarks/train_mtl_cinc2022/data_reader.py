@@ -1379,7 +1379,7 @@ class CINC2016Reader(PCGDataBase):
         """
         load annotations of the record `rec`
         """
-        return wfdb.rdheader(self.get_absolute_path(rec)).comments[0]
+        return wfdb.rdheader(self.get_absolute_path(rec)).comments[0].strip()
 
     def play(self, rec: Union[str, int], **kwargs) -> "IPython.display.Audio":
         """ """

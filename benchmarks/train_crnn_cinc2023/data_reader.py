@@ -431,7 +431,7 @@ class CINC2023Reader(PhysioNetDataBase):
                         self._df_records_all.at[idx, "diff_inds"] = diff_inds
                         # assign "start_sec", "end_sec" and "utility_freq" columns
                         # which are comments in the header file
-                        d = re.search(pattern, "\n".join(header.comments)).groupdict()
+                        d = re.search(pattern, "\n".join(c.strip() for c in header.comments)).groupdict()
                         self._df_records_all.at[idx, "start_sec"] = int(d["start_minute"]) * 60 + int(d["start_second"])
                         # plus 1 to end_sec to make it exclusive
                         # i.e. [start_sec, end_sec)

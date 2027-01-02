@@ -98,3 +98,84 @@ class TestWfdbPandas3Compat:
         ann = _make_annotation()
         labels = ann.get_contained_labels(inplace=False)
         assert "symbol" in labels.columns
+
+
+class TestWfdbHeaderComments:
+    """Offline tests for header comment stripping under wfdb >= 7.0.0."""
+
+    def test_ludb_strips_header_comments(self, tmp_path, monkeypatch):
+        wfdb = pytest.importorskip("wfdb")
+        from torch_ecg.databases import LUDB
+
+        data_dir = tmp_path / "data"
+        data_dir.mkdir(parents=True)
+        wfdb.wrsamp(
+            "1",
+            fs=500,
+            units=["mV"],
+            sig_name=["i"],
+            p_signal=np.zeros((100, 1)),
+            fmt=["16"],
+            write_dir=str(data_dir),
+        )
+        hea = data_dir / "1.hea"
+        hea.write_text(
+            hea.read_text() + "# <age>: 62 \n" + "# <sex>: F \n" + "# <diagnoses>: \n" + "# Rhythm: Sinus rhythm. \n"
+        )
+
+        reader = LUDB(tmp_path, verbose=0)
+        real_rdheader = wfdb.rdheader
+
+        def padded_rdheader(*args, **kwargs):
+            hdr = real_rdheader(*args, **kwargs)
+            hdr.comments = [f" {c.strip()} " for c in hdr.comments]
+            return hdr
+
+        monkeypatch.setattr(wfdb, "rdheader", padded_rdheader)
+        header = reader._load_header("1")
+        assert header["age"] == 62
+        assert header["sex"] == "F"
+        assert header["diagnoses"] == ["Rhythm: Sinus rhythm."]
+
+    def test_cinc2020_strips_header_comments(self, tmp_path, monkeypatch):
+        wfdb = pytest.importorskip("wfdb")
+        from torch_ecg.databases import CINC2020
+
+        wfdb.wrsamp(
+            "A0001",
+            fs=500,
+            units=["mV"],
+            sig_name=["I"],
+            p_signal=np.zeros((100, 1)),
+            fmt=["16"],
+            write_dir=str(tmp_path),
+        )
+        (tmp_path / "A0001.mat").touch()
+        hea = tmp_path / "A0001.hea"
+        hea.write_text(
+            hea.read_text()
+            + "# Age: 77 \n"
+            + "# Sex: Female \n"
+            + "# Dx: 426783006 , 427084000 \n"
+            + "# Rx: Unknown \n"
+            + "# Hx: Unknown \n"
+            + "# Sx: Unknown \n"
+        )
+
+        reader = CINC2020(tmp_path, verbose=0)
+        real_rdheader = wfdb.rdheader
+
+        def padded_rdheader(*args, **kwargs):
+            hdr = real_rdheader(*args, **kwargs)
+            hdr.comments = [f" {c.strip()} " for c in hdr.comments]
+            return hdr
+
+        monkeypatch.setattr(wfdb, "rdheader", padded_rdheader)
+        ann = reader.load_ann("A0001")
+        assert ann["age"] == 77
+        assert ann["sex"] == "Female"
+        assert ann["medical_prescription"] == "Unknown"
+        assert ann["history"] == "Unknown"
+        assert ann["symptom_or_surgery"] == "Unknown"
+        assert all(d == d.strip() for d in ann["diagnosis"]["diagnosis_code"])
+        assert ann["diagnosis"]["diagnosis_code"] == ["426783006", "427084000"]

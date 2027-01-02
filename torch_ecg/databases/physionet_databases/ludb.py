@@ -652,16 +652,17 @@ class LUDB(PhysioNetDataBase):
         header_dict["baseline"] = header_reader.baseline
         header_dict["adc_gain"] = header_reader.adc_gain
         header_dict["record_fmt"] = header_reader.fmt
+        comments = [line.strip() for line in header_reader.comments]  # type: ignore
         try:
-            header_dict["age"] = int([line for line in header_reader.comments if "<age>" in line][0].split(": ")[-1])  # type: ignore
+            header_dict["age"] = int([line for line in comments if "<age>" in line][0].split(":")[-1].strip())
         except Exception:
             header_dict["age"] = np.nan
         try:
-            header_dict["sex"] = [line for line in header_reader.comments if "<sex>" in line][0].split(": ")[-1]  # type: ignore
+            header_dict["sex"] = [line for line in comments if "<sex>" in line][0].split(":")[-1].strip()
         except Exception:
             header_dict["sex"] = ""
-        d_start = [idx for idx, line in enumerate(header_reader.comments) if "<diagnoses>" in line][0] + 1  # type: ignore
-        header_dict["diagnoses"] = header_reader.comments[d_start:]  # type: ignore
+        d_start = [idx for idx, line in enumerate(comments) if "<diagnoses>" in line][0] + 1
+        header_dict["diagnoses"] = comments[d_start:]
         return header_dict
 
     def load_subject_info(self, rec: Union[str, int], fields: Optional[Union[str, Sequence[str]]] = None) -> Union[dict, str]:
