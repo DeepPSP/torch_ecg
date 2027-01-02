@@ -616,7 +616,7 @@ class CPSC2021(PhysioNetDataBase):
 
         """
         header = wfdb.rdheader(str(self.get_absolute_path(rec)))
-        label = self._labels_f2a[header.comments[0]]
+        label = self._labels_f2a[header.comments[0].strip()]
         siglen = header.sig_len
         _ann = wfdb.rdann(str(self.get_absolute_path(rec)), extension=self.ann_ext)
         sf, st = self._validate_samp_interval(rec, sampfrom, sampto)
@@ -713,7 +713,7 @@ class CPSC2021(PhysioNetDataBase):
 
         """
         header = wfdb.rdheader(str(self.get_absolute_path(rec)))
-        label = header.comments[0]
+        label = header.comments[0].strip()
         if fmt.lower() in ["a", "abbr", "abbreviation"]:
             label = self._labels_f2a[label]
         elif fmt.lower() in ["n", "num", "number"]:
@@ -1095,7 +1095,7 @@ class RefInfo:
 
         fs = fields["fs"]
         length = len(sig)
-        sample_descrip = fields["comments"]
+        sample_descrip = [c.strip() for c in fields["comments"]]
 
         beat_loc = np.array(ann_ref.sample)  # r-peak locations
         ann_note = np.array(ann_ref.aux_note)  # rhythm change flag

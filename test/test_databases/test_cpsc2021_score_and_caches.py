@@ -162,3 +162,47 @@ def test_lists_have_one_order_whatever_built_them(db_dir):
     reader._ls_diagnoses_records()
     assert {label: list(recs) for label, recs in reader.diagnoses_records_list.items()} == listed
     assert not reader.df_stats.empty
+
+
+def test_header_comments_with_surrounding_whitespace(tmp_path, monkeypatch):
+    """Header comments with leading/trailing spaces (as wfdb >= 7.0.0 returns
+    for `# comment` lines) are stripped by CPSC2021 and RefInfo."""
+    wfdb = pytest.importorskip("wfdb")
+    data = tmp_path / "data"
+    rec = "data_4_1"
+    path = _write_record(data, rec, "AFp", {5 * FS: "(AFIB", SIG_LEN: "(N"})
+    hea = data / f"{rec}.hea"
+    hea.write_text(hea.read_text().replace(f"#{COMMENT['AFp']}", f"# {COMMENT['AFp']} "))
+
+    reader = CPSC2021(data, verbose=0)
+    assert reader.load_label(rec, fmt="a") == "AFp"
+    assert reader.load_label(rec, fmt="n") == 2
+    assert reader.load_label(rec, fmt="f") == "paroxysmal atrial fibrillation"
+    assert reader.load_af_episodes(rec) == [[5 * FS, SIG_LEN]]
+    assert reader.diagnoses_records_list["AFp"] == [rec]
+    assert RefInfo(path).class_true == 2
+
+    # also verify behavior when wfdb returns padded comments directly
+    # (exercises the wfdb >= 7.0.0 path even when running under wfdb < 7)
+    real_rdheader = wfdb.rdheader
+    real_rdsamp = wfdb.rdsamp
+
+    def padded_rdheader(*args, **kwargs):
+        hdr = real_rdheader(*args, **kwargs)
+        hdr.comments = [f" {c} " for c in hdr.comments]
+        return hdr
+
+    def padded_rdsamp(*args, **kwargs):
+        sig, fields = real_rdsamp(*args, **kwargs)
+        fields = dict(fields)
+        fields["comments"] = [f" {c} " for c in fields["comments"]]
+        return sig, fields
+
+    monkeypatch.setattr(wfdb, "rdheader", padded_rdheader)
+    monkeypatch.setattr(wfdb, "rdsamp", padded_rdsamp)
+
+    assert reader.load_label(rec, fmt="a") == "AFp"
+    assert reader.load_label(rec, fmt="n") == 2
+    assert reader.load_label(rec, fmt="f") == "paroxysmal atrial fibrillation"
+    assert reader.load_af_episodes(rec) == [[5 * FS, SIG_LEN]]
+    assert RefInfo(path).class_true == 2

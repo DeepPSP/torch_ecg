@@ -674,27 +674,32 @@ class CINC2020(PhysioNetDataBase):
             except Exception:
                 pass
         try:  # see NOTE. 1.
-            ann_dict["age"] = int([line for line in header_reader.comments if "Age" in line][0].split(": ")[-1])
+            ann_dict["age"] = int([line for line in header_reader.comments if "Age" in line][0].split(":")[-1].strip())
         except Exception:
             ann_dict["age"] = np.nan
         try:
-            ann_dict["sex"] = [line for line in header_reader.comments if "Sex" in line][0].split(": ")[-1]
+            ann_dict["sex"] = [line for line in header_reader.comments if "Sex" in line][0].split(":")[-1].strip()
         except Exception:
             ann_dict["sex"] = "Unknown"
         try:
-            ann_dict["medical_prescription"] = [line for line in header_reader.comments if "Rx" in line][0].split(": ")[-1]
+            ann_dict["medical_prescription"] = (
+                [line for line in header_reader.comments if "Rx" in line][0].split(":")[-1].strip()
+            )
         except Exception:
             ann_dict["medical_prescription"] = "Unknown"
         try:
-            ann_dict["history"] = [line for line in header_reader.comments if "Hx" in line][0].split(": ")[-1]
+            ann_dict["history"] = [line for line in header_reader.comments if "Hx" in line][0].split(":")[-1].strip()
         except Exception:
             ann_dict["history"] = "Unknown"
         try:
-            ann_dict["symptom_or_surgery"] = [line for line in header_reader.comments if "Sx" in line][0].split(": ")[-1]
+            ann_dict["symptom_or_surgery"] = [line for line in header_reader.comments if "Sx" in line][0].split(":")[-1].strip()
         except Exception:
             ann_dict["symptom_or_surgery"] = "Unknown"
 
-        l_Dx = [line for line in header_reader.comments if "Dx" in line][0].split(": ")[-1].split(",")
+        l_Dx = [
+            d.strip() for d in [line for line in header_reader.comments if "Dx" in line][0].split(":")[-1].strip().split(",")
+        ]
+        l_Dx = [d for d in l_Dx if len(d) > 0]
         ann_dict["diagnosis"], ann_dict["diagnosis_scored"] = self._parse_diagnosis(l_Dx)
 
         df_leads = pd.DataFrame()
