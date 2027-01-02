@@ -42,7 +42,7 @@ jobs:
     # Don't run on forked repos.
     if: github.repository_owner == 'DeepPSP'
 
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     # sphinx-gallery has no per-example timeout: an example that hangs would
     # otherwise run until GitHub's 6-hour limit
     timeout-minutes: 45

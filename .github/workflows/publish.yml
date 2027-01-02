@@ -14,14 +14,13 @@ on:
 env:
   ARTIFACT_NAME: torch_ecg_dist
   ARTIFACT_DIR: dist
-  # OS_NAME_VERSION: ubuntu-22.04
 
 jobs:
   build:
     # Don't run on forked repos.
     if: github.repository_owner == 'DeepPSP'
 
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
     - uses: actions/checkout@v7
@@ -64,7 +63,7 @@ jobs:
     # manual run on a branch builds and stops; the workflow can still be
     # re-run on the tag of a release that failed halfway.
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     environment:
       name: release
     permissions:
@@ -108,7 +107,7 @@ jobs:
     # generates "What's Changed" at creation time, and PATCHing the body of an
     # existing release never re-appends it.
     needs: build
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
       - name: Checkout
