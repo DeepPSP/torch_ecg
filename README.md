@@ -342,11 +342,6 @@ model = ECG_CRNN(["NSR", "AF", "PVC", "SPB"], 12, my_model_config)
 
 In general, variants of ResNet are the most commonly used architectures, as can be inferred from [CinC2020](https://cinc.org/archives/2020/) and [CinC2021](https://cinc.org/archives/2021/).
 
-#### Ongoing
-
-1. DarkNet
-2. EfficientNet
-
 #### TODO
 
 1. HarDNet
