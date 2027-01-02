@@ -1,81 +1,125 @@
 # Torch-ECG Roadmap
 
-This document outlines the architectural upgrades and future development plans for the `torch_ecg` library.
-
-## Architectural Upgrades
-
-### 1. Introduction of Registry Pattern ✅ Done (PR #29)
-**Objective**: Eliminate lengthy `if-elif` branches in downstream models like `ECG_CRNN` to enhance code maintainability and extensibility.
-- **Status**: Done. `MODELS`, `BACKBONES`, `ATTN_LAYERS` registries are implemented in `models/registry.py`; `OPTIMIZERS`, `SCHEDULERS`, `LOSSES` in `components/registry.py`; `PREPROCESSORS` in `preprocessors/registry.py`. All CNN backbones and downstream models use `@BACKBONES.register()` / `@MODELS.register()` decorators. `Registry.build(name, **kwargs)` is the unified construction interface. Adding a new backbone no longer requires modifying `models/ecg_crnn.py` or any other existing file.
-- **Strategy**: Implement a registry mechanism similar to the one used in the `fl-sim` library. Establish `BACKBONES`, `MODELS`, and `SSL` registries.
-  - Use decorators like `@register_backbone("resnet")` to register modules.
-  - Use a unified `BACKBONES.build(name, **kwargs)` method for module instantiation.
-- **Benefits**: Decouples model definition from construction logic, making it easier for both maintainers and users to inject custom backbones.
-
-### 2. Standardized Backbone API ✅ Done (PR #30)
-**Objective**: Provide a unified feature extraction interface for Self-Supervised Learning (SSL) and multi-task learning.
-- **Status**: Done. All CNN backbones (`ResNet`, `VGG16`, `DenseNet`, `MobileNetV1/V2/V3`, `MultiScopicCNN`, `RegNet`, `Xception`) now implement `forward_features(x)` (returns feature maps before the classifier head) and `compute_features_output_shape(seq_len, batch_size)` for shape inference without running a forward pass.
-- **Strategy**: Follow the convention used in the `timm` library by providing a `forward_features(x)` method for all CNN and Transformer backbones.
-- **Features**:
-  - Unified return of feature maps instead of classification logits.
-  - Support for accessing intermediate activations for feature fusion or saliency analysis (e.g., Grad-CAM).
-
-### 3. Leveraging Lazy Modules for Configuration Optimization ⬜ Not started
-**Objective**: Reduce the burden of manually calculating and specifying `in_channels` in configuration files.
-- **Strategy**: Introduce `nn.LazyLinear` or `nn.LazyConv1d` in complex SSL modules.
-- **Benefits**: Simplifies `model_configs` by allowing the model to automatically infer input dimensions during the first forward pass, reducing boilerplate code.
-
-### 4. Consolidation and Optimization of Preprocessors and Augmenters 🔄 In Progress
-**Objective**: Eliminate redundancy between NumPy and PyTorch implementations and optimize performance by keeping computations on the GPU.
-- **Pure PyTorch Filtering** ✅: `BandPass` now uses a zero-phase FFT-based filter and `BaselineRemove` uses dual `avg_pool1d`, both implemented in `utils/utils_signal_t.py`. No more CPU-GPU data transfers.
-- **Unification of Managers** ⬜: Refactor `PreprocManager` and `AugmenterManager` to share a common base or registry, as their logic for managing sequences of transforms is very similar.
-- **Dimension Agnostic Transforms** ⬜ (augmenters pending): Preprocessors now handle arbitrary leading batch dimensions (`..., n_leads, siglen`). Augmenters still need to be updated.
-- **Numpy Version Maintenance** ✅: `_preprocessors` (NumPy) is kept only for offline data preparation or deployment environments without PyTorch, while making the PyTorch `preprocessors` the primary choice for training pipelines.
-
-### 5. Pandas 3.0 Migration and Dtype Consistency ✅ Compatible
-**Objective**: Ensure compatibility with Pandas 3.0+, particularly concerning Arrow-backed strings and stricter type checking.
-- **Status**: Compatible. `pandas` has no upper bound, and the full test suite passes on CI with pandas 3.1 and pyarrow 26 installed, where the strings of the data frames are Arrow-backed.
-- The three points below were the planned way there. They were not carried out, and the suite passes without them, so they are left as optional cleanup:
-- **Explicit Object Dtypes**: Explicitly set `dtype=object` for DataFrame columns intended to hold list-like objects (e.g., diagnoses, available signals) to prevent errors when Arrow-backed strings are used.
-- **Initialization Refactoring**: Replace patterns of initializing columns with `None` or `""` and then populating with lists via `.at[]` with more robust initializations like `[[] for _ in range(len(df))]` or using `.apply()`.
-- **Vectorized Operations**: Prefer `.apply()` or other vectorized pandas operations over `iterrows()` loops for better performance and type consistency.
+This document is the single authoritative technical roadmap for `torch-ecg` (baseline: `v0.0.34`, January 2027). It consolidates architectural modernization, training and evaluation infrastructure, modern sequence backbones, self-supervised learning (SSL), and deployment export into a unified milestone plan.
 
 ---
 
-## Complete Incomplete Models ⬜
+## 1. Project Positioning & Non-Goals
 
-Several model files in `torch_ecg/models/` are currently stubs (`raise NotImplementedError` throughout). All stubs already inherit the correct mixins (`SizeMixin`, `CitationMixin`) and have backbone API signatures (`forward_features`, `compute_features_output_shape`) scaffolded. None of them is exported by `torch_ecg.models`, so they are not part of the public interface. These should be completed before the SSL phase.
+**Positioning**: `torch-ecg` aims to be a `pip`-installable, well-tested PyTorch library for ECG deep learning and self-supervised representation learning, combining domain-specific data readers, GPU-native preprocessing and augmentations, registered model building blocks, reproducible challenge benchmarks, and versioned pretrained checkpoints within one unified training pipeline.
 
-| File | Classes | Notes |
-|---|---|---|
-| `models/cnn/darknet.py` | `DarkNet` | Backbone for YOLO-style detection |
-| `models/cnn/efficientnet.py` | `EfficientNet`, `EfficientNetV2` | Mobile-efficient compound scaling |
-| `models/cnn/ho_resnet.py` | `MidPointResNet`, `RK4ResNet`, `RK8ResNet` | Higher-Order ODE ResNets |
-| `models/ecg_fcn.py` | `ECG_FCN` | Fully-convolutional segmentation (fully commented out) |
+**Explicit Non-Goals**:
 
----
-
-## Self-Supervised Learning (SSL) Roadmap ⬜
-
-The `torch_ecg/ssl/` module is an empty shell. `ssl/README.md` contains a survey of target architectures (CLOCS, ST-MEM, MAE-ECG, SimCLR, TF-C, 3M-ECG, CMSC, ECG-BERT).
-
-**Prerequisites**: Item 3 (Lazy Modules) and the model stubs above should be completed first.
-
-- [ ] Define base classes: `BaseContrastiveLearner`, `BaseMaskedAutoencoder` (in `ssl/base.py`).
-- [ ] Implement a base contrastive learning framework (supporting paradigms like SimCLR, MoCo).
-- [ ] Implement Masked Autoencoder (MAE) logic optimized for 1D physiological signals.
-- [ ] Official implementation of classic models: CLOCS, ST-MEM, MAE-ECG.
-- [ ] Provide a unified Fine-tuning API for seamless integration with downstream tasks in `torch_ecg.models`.
-- [ ] Add `SSL` registry (analogous to `MODELS`, `BACKBONES`).
+1. **No new large-scale proprietary ECG foundation model**: Multi-million-ECG foundation models already exist in the literature (e.g., HuBERT-ECG, ECGFounder, ECG-FM, DeepECG-SSL). `torch-ecg` focuses on reproducible, modular SSL methods and compact-to-mid-scale pretrained baselines rather than competing on raw pretraining scale.
+2. **No standalone cross-FM benchmarking harness**: Standardized multi-dataset foundation-model evaluation harnesses already exist (e.g., *Reality Check*, ICLR 2026; *BenchECG*). `torch-ecg` validates loading/inference compatibility with selected public checkpoints and evaluates its own SSL models under established external protocols rather than reinventing another global leaderboard harness.
+3. **No `torch.nn.Lazy*` modules in core models**: Lazy layers (`nn.LazyLinear`, `nn.LazyConv1d`) were previously proposed to reduce channel configuration boilerplate, but they leave weights as `UninitializedParameter` until a dummy forward pass, conflicting with `SizeMixin`, static `compute_features_output_shape()`, `torch.compile`, `DistributedDataParallel`, ONNX export, and `safetensors` checkpoint loading. Static shape inference via `compute_features_output_shape()` remains the standard contract.
 
 ---
 
-## Other Tasks
+## 2. Completed Foundations (`<= 0.0.34`)
 
-- [x] Improve test coverage for the Transformer modules and for `GradCam`: both have a test file of their own now, `test_models/test_transformer.py` (#125, #127) and `test_models/test_grad_cam.py` (#121).
-- [ ] Resume an interrupted training. `BaseTrainer.resume_from_checkpoint` raises `NotImplementedError`: a checkpoint keeps the weights of the model and its configuration, but not the state of the optimizer, of the scheduler or of the random generators.
-- [x] Catch misspelled keys in the configurations: `AugmenterManager.from_config` and `PreprocManager.from_config`, in `torch_ecg.preprocessors` as in `torch_ecg._preprocessors`, raise `RuntimeWarning` for a key that is a misspelling of the name of a registered augmenter or preprocessor, and name the name it is closest to (#121).
-- [ ] Move the remaining 7 jobs from `ubuntu-22.04` to `ubuntu-24.04`, before the image is removed on 2027-04-17.
-- [ ] Run the tests on Python 3.15 once `h5py` has wheels for it; the lane is skipped until then.
-- [ ] Optimize automated documentation generation.
-- [ ] Release more pre-trained weights for SOTA models from PhysioNet/CinC challenges.
+The architectural foundations below are complete and shipped:
+
+- **Registry Pattern** (PR #29): Unified `Registry.build(name, **kwargs)` construction across `MODELS`, `BACKBONES`, `ATTN_LAYERS` (`models/registry.py`), `OPTIMIZERS`, `SCHEDULERS`, `LOSSES` (`components/registry.py`), `PREPROCESSORS` (`preprocessors/registry.py`), and `AUGMENTERS` (`augmenters/registry.py`), with misspelling diagnostics in config managers (PR #121, #123).
+- **Standardized Backbone API** (PR #30): All 8 shipped CNN backbones (`ResNet`, `VGG16`, `DenseNet`, `MobileNetV1/V2/V3`, `MultiScopicCNN`, `RegNet`, `Xception`) implement `forward_features(x)` and static `compute_features_output_shape(seq_len, batch_size)`.
+- **GPU-Native Preprocessing**: Pure-PyTorch `BandPass` (zero-phase FFT) and `BaselineRemove` (dual `avg_pool1d`) in `utils/utils_signal_t.py`, with arbitrary leading batch dimensions (`..., n_leads, siglen`); NumPy `_preprocessors` retained for offline/non-PyTorch preparation.
+- **Modern Dependency & Runtime Hygiene**: Python `>= 3.11` (tested through 3.14), Pandas 3.0+ compatibility (no upper bound, Arrow-backed strings verified), `wfdb >= 7.0.0` header compatibility, lazy imports for `biosppy` and `matplotlib`, and import-time side-effect removal.
+- **Reproducible Benchmarks, Documentation & Release Pipeline**: All 8 challenge benchmarks under `benchmarks/` updated to current APIs with `--smoke` mode; multi-version Sphinx documentation with executable `sphinx-gallery` examples; Trusted Publishing (OIDC) PyPI and automated GitHub Release workflow.
+
+---
+
+## 3. Milestone 1 (`0.0.35`) — Modern Training & Evaluation Core
+
+This milestone removes the core engineering bottlenecks shared by both supervised training and SSL pretraining.
+
+### 3.1 Modernize `BaseTrainer` (`torch_ecg/components/trainer.py`)
+
+- **Mixed precision & optimization stability**: Add optional AMP (`bf16` / `fp16` with `GradScaler`), gradient accumulation, and gradient norm clipping (`clip_grad_norm_`).
+- **Scaling & compilation**: Support `DistributedDataParallel` (replacing the legacy `DataParallel`-only path) and opt-in `torch.compile`.
+- **Separate inference weights from resumable checkpoints**: Keep `.safetensors` + JSON config for portable weight distribution, and add a dedicated resumable training state format (model, optimizer, scheduler, scaler, RNG, epoch, and early-stopping states) so `BaseTrainer.resume_from_checkpoint()` works end to end instead of raising `NotImplementedError`.
+- **Unlabeled & multi-view training contract**: Relax the hard assumption that every batch is `(signals, labels, *extra_tensors)` and that `train_config` always contains `"classes"`, enabling SSL pretraining subclasses to reuse `BaseTrainer` cleanly.
+
+### 3.2 Complete Preprocessor & Augmenter Modernization
+
+- **Dimension-agnostic & unlabeled augmenters**: Extend `Augmenter` subclasses and `AugmenterManager` to handle arbitrary leading dimensions (`..., n_leads, siglen`) and `label=None` cleanly (required for SSL view generation).
+- **RNG consistency**: Switch `PreprocManager(random=True)` from Python's global `random.sample` to `DEFAULTS.RNG` to match `AugmenterManager`.
+- **Keep `forward` contracts distinct**: `PreprocManager` (`sig -> sig`) and `AugmenterManager` (`(sig, label, *extra) -> tuple`) intentionally keep separate `forward` signatures while continuing to share config-building and validation helpers (`build_from_config`, `misspellings_of`).
+
+### 3.3 `PTBXLDataset` & JBHI 2021 Standard Protocol
+
+- Add `torch_ecg/databases/datasets/ptbxl/` built on the existing `PTBXL` reader (`torch_ecg/databases/physionet_databases/ptb_xl.py`).
+- Provide out-of-the-box splits and evaluation following Strodthoff et al. (*IEEE JBHI*, 2021): folds 1–8 train, fold 9 validation, fold 10 test, 5 diagnostic superclasses, macro AUROC, and linear-probe / fine-tuning evaluation hooks.
+
+---
+
+## 4. Milestone 2 (`0.0.36`) — Modern Backbones & ECG SSL (Phase 1)
+
+With the trainer, augmenters, and PTB-XL protocol in place, this milestone delivers an end-to-end, single-GPU-reproducible ECG SSL stack.
+
+### 4.1 Transformer Backbone (`BACKBONES`)
+
+- Implement and register a 1D / 2D spatio-temporal patch **Vision Transformer (ViT)** backbone (patch embedding + temporal positional embedding + lead embedding) in `torch_ecg/models/transformers/` and `BACKBONES`, implementing `forward_features` and `compute_features_output_shape`. (The existing `Transformer` module is registered in `ATTN_LAYERS` as an attention block, not a standalone backbone.)
+
+### 4.2 Core SSL Framework (`torch_ecg/ssl/`)
+
+- **Registry & base abstractions**: Add the `SSL` registry (aligned with `MODELS` and `BACKBONES`) and implement `BaseMaskedAutoencoder` and `BaseContrastiveLearner` in `torch_ecg/ssl/base.py`, along with a unified downstream fine-tuning / linear-probing adapter API for `torch_ecg.models`.
+- **Spatio-temporal patch masking**: Implement a 2D time × lead `PatchMasking` module for MAE-style patch-grid reconstruction, coexisting with the existing signal-level `RandomMasking` augmenter (which remains the signal-domain corruption transform for contrastive views and supervised training).
+- **Flagship methods**:
+  - **MAE** (ST-MEM-style spatio-temporal masked autoencoder on the ViT backbone) as the primary Phase 1 method.
+  - **BYOL** as the secondary non-contrastive baseline (consistent with OpenECG findings that MAE and BYOL outperform SimCLR on large-scale ECG pretraining).
+- **Validation criteria**: Single-GPU end-to-end PTB-XL pipeline (`pretrain -> linear probe / fine-tune`) plus label-efficiency sweeps (`1% / 5% / 10% / 25% / 50% / 100%`) reproducing SSL gains in the low-label regime, backed by a CPU smoke test in the core CI lane.
+
+### 4.3 Moody PhysioNet Challenge 2025 Benchmark
+
+- Add `benchmarks/train_crnn_cinc2025/` implementing the George B. Moody PhysioNet Challenge 2025 Chagas disease detection task (CODE-15% + SaMi-Trop + PTB-XL) with the official top-5% true-positive-rate metric ($\alpha = 0.05$) and `--smoke` support, supporting both supervised CNN and SSL-pretrained backbones.
+
+---
+
+## 5. Milestone 3 (`0.1.0`) — Efficient Architectures, Export & Scale
+
+### 5.1 Compact & Efficient Sequence Backbones
+
+- Recent clinical benchmarks (*Reality Check*, ICLR 2026; *BenchECG* / `xECG`, 2025) show that compact, well-inductive sequence architectures (e.g., structured state-space models and recurrent/xLSTM hybrids) rival or outperform much larger foundation models at a fraction of the compute budget.
+- Add modern parameter- and latency-efficient ECG backbones (e.g., `ConvNeXt1D` and a compact SSM or xLSTM-class sequence encoder) registered in `BACKBONES`, prioritizing inference speed and low-resource deployment.
+
+### 5.2 Model Export & Quantization (`torch_ecg/export/`)
+
+- Replace the current `torch_ecg/export/` placeholder with a working deployment module: ONNX export (with dynamic batch/length axes), dynamic/static post-training quantization, numerical parity checks against PyTorch outputs, and CPU inference latency benchmarks.
+
+### 5.3 Extended SSL Methods & External FM Compatibility
+
+- Expand `torch_ecg/ssl/` with additional paradigms (e.g., CPC, JEPA, and full BYOL configurations).
+- Provide lightweight **compatibility loaders** (weight loading, forward pass, feature-shape verification, and export) for selected publicly licensed ECG foundation models—such as ECG-FM (MIT) and HuBERT-ECG (subject to its CC BY-NC terms)—without building an internal comparison harness. Performance comparisons against external FMs should be submitted to third-party protocols such as BenchECG.
+
+### 5.4 Large-Scale Pretraining I/O & Pretrained Weight Distribution
+
+- Add high-throughput readers and streaming/sharded dataset pipelines (HDF5 / memmap) for mid-to-large pretraining corpora: **CODE-15%** (345k exams, CC BY 4.0) and **MIMIC-IV-ECG** (800k records, ODbL, user-supplied local storage; never downloaded in CI).
+- Publish reproducible pretrained weights (`.safetensors` + metadata) via GitHub Releases / Hugging Face Hub aligned with package releases.
+- Explore multimodal ECG–report alignment prototypes on MIMIC-IV-ECG once single-modality SSL and high-throughput data loading are established.
+
+---
+
+## 6. Deferred, Retained & Retired Items
+
+### Retained as Low-Priority / Deferred (Not Blocking SSL)
+
+- **`HO-ResNet`** (`torch_ecg/models/cnn/ho_resnet.py`: `MidPointResNet`, `RK4ResNet`, `RK8ResNet`): Retained in the repository as deferred research backbones; not a prerequisite for SSL.
+- **Generative ECG Models** (`torch_ecg/models/gan/`): Retained as a deferred exploration track (e.g., BeatGAN / generative augmentation); not a prerequisite for SSL.
+
+### Removed from Main Roadmap / Planned for Removal
+
+The unexported legacy stubs below are no longer on the roadmap and are scheduled for cleanup in a dedicated maintenance PR:
+
+- `DarkNet` (`torch_ecg/models/cnn/darknet.py`): Object-detection backbone (`ECG_YOLO_CONFIG` was already removed in `0.0.34`).
+- `EfficientNet` / `EfficientNetV2` (`torch_ecg/models/cnn/efficientnet.py`): Unimplemented stub; modern 1D efficiency work moves to Milestone 3 (`ConvNeXt1D` / compact sequence models).
+- `ECG_FCN` (`torch_ecg/models/ecg_fcn.py`): Fully commented-out segmentation stub superseded by `ECG_UNet`, `ECG_SUBTRACT_UNET`, and `ECG_SEQ_LAB_NET`.
+
+### Retired Proposals
+
+- **Lazy Modules** (former Architectural Upgrade #3): Retired for core models due to conflicts with static shape inference, `SizeMixin`, `torch.compile`, DDP, ONNX export, and `safetensors` loading (see Section 1).
+
+### Ongoing Maintenance & External Gates
+
+- **CI Runner Migration (`ubuntu-22.04` -> `ubuntu-24.04`)**: In progress (PR #133), ahead of the 2027-04-17 image retirement.
+- **Python 3.15 Support**: The 3.15 CI lane is already wired in `.github/workflows/run-pytest.yml` and will activate automatically once `h5py` publishes `cp315` wheels.
+- **Pretrained Supervised Weights**: Continue releasing reproducible `safetensors` checkpoints for PhysioNet/CinC and PTB-XL baselines alongside major milestones.
