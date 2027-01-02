@@ -226,6 +226,9 @@ Fixed
   resolved ``db_dir``: with a path under ``~``, listing the records
   raised ``FileNotFoundError``, and without ``db_dir`` both raised
   ``TypeError`` instead of using the default storage path.
+- Fix header comment parsing in ``CPSC2021`` (including ``RefInfo``),
+  ``LUDB``, ``CINC2020``, and the CinC benchmarks for ``wfdb >= 7.0.0``,
+  which preserves leading whitespace after ``#`` in ``.hea`` comments.
 
 `0.0.33 <https://github.com/DeepPSP/torch_ecg/compare/v0.0.32...v0.0.33>`__ - 2026-10-11
 ----------------------------------------------------------------------------------------
