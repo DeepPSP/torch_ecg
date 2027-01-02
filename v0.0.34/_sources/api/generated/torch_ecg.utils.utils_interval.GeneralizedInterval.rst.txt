@@ -1,0 +1,6 @@
+﻿torch\_ecg.utils.utils\_interval.GeneralizedInterval
+====================================================
+
+.. currentmodule:: torch_ecg.utils.utils_interval
+
+.. autodata:: GeneralizedInterval

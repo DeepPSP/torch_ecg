@@ -1,0 +1,6 @@
+﻿torch\_ecg.utils.utils\_nn.make\_safe\_globals
+==============================================
+
+.. currentmodule:: torch_ecg.utils.utils_nn
+
+.. autofunction:: make_safe_globals

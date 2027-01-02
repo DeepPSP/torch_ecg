@@ -1,0 +1,6 @@
+﻿torch\_ecg.databases.base.WFDB\_Rhythm\_Annotations
+===================================================
+
+.. currentmodule:: torch_ecg.databases.base
+
+.. autodata:: WFDB_Rhythm_Annotations

@@ -3,5 +3,11 @@
     "name": "latest",
     "version": "latest",
     "url": "latest/"
+  },
+  {
+    "name": "0.0.34",
+    "version": "0.0.34",
+    "url": "v0.0.34/",
+    "preferred": true
   }
 ]
